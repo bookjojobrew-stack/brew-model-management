@@ -1,0 +1,611 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.17"
+  }
+  public: {
+    Tables: {
+      applications: {
+        Row: {
+          admin_notes: string | null
+          bust: string | null
+          city: string | null
+          country: string | null
+          created_at: string
+          date_of_birth: string | null
+          email: string
+          experience: string | null
+          extra_urls: string[]
+          eyes: string | null
+          full_name: string
+          fullbody_url: string | null
+          gender: string | null
+          hair: string | null
+          headshot_url: string | null
+          height: string | null
+          hips: string | null
+          id: string
+          instagram: string | null
+          languages: string | null
+          motivation: string | null
+          phone: string | null
+          prior_agency: string | null
+          profile_url: string | null
+          shoe: string | null
+          status: string
+          tiktok: string | null
+          updated_at: string
+          waist: string | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          bust?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          email: string
+          experience?: string | null
+          extra_urls?: string[]
+          eyes?: string | null
+          full_name: string
+          fullbody_url?: string | null
+          gender?: string | null
+          hair?: string | null
+          headshot_url?: string | null
+          height?: string | null
+          hips?: string | null
+          id?: string
+          instagram?: string | null
+          languages?: string | null
+          motivation?: string | null
+          phone?: string | null
+          prior_agency?: string | null
+          profile_url?: string | null
+          shoe?: string | null
+          status?: string
+          tiktok?: string | null
+          updated_at?: string
+          waist?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          bust?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          email?: string
+          experience?: string | null
+          extra_urls?: string[]
+          eyes?: string | null
+          full_name?: string
+          fullbody_url?: string | null
+          gender?: string | null
+          hair?: string | null
+          headshot_url?: string | null
+          height?: string | null
+          hips?: string | null
+          id?: string
+          instagram?: string | null
+          languages?: string | null
+          motivation?: string | null
+          phone?: string | null
+          prior_agency?: string | null
+          profile_url?: string | null
+          shoe?: string | null
+          status?: string
+          tiktok?: string | null
+          updated_at?: string
+          waist?: string | null
+        }
+        Relationships: []
+      }
+      bookings: {
+        Row: {
+          admin_notes: string | null
+          assigned_models: string | null
+          brand: string | null
+          budget_range: string | null
+          company: string
+          consent: boolean
+          contact_person: string
+          country: string | null
+          created_at: string
+          description: string | null
+          duration: string | null
+          email: string
+          id: string
+          model_id: string | null
+          models_required: string | null
+          phone: string | null
+          preferred_model: string | null
+          project_type: string | null
+          reference: string
+          reference_urls: string[]
+          shoot_date: string | null
+          shoot_location: string | null
+          status: string
+          updated_at: string
+          usage_rights: string | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          assigned_models?: string | null
+          brand?: string | null
+          budget_range?: string | null
+          company: string
+          consent?: boolean
+          contact_person: string
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          email: string
+          id?: string
+          model_id?: string | null
+          models_required?: string | null
+          phone?: string | null
+          preferred_model?: string | null
+          project_type?: string | null
+          reference?: string
+          reference_urls?: string[]
+          shoot_date?: string | null
+          shoot_location?: string | null
+          status?: string
+          updated_at?: string
+          usage_rights?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          assigned_models?: string | null
+          brand?: string | null
+          budget_range?: string | null
+          company?: string
+          consent?: boolean
+          contact_person?: string
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          email?: string
+          id?: string
+          model_id?: string | null
+          models_required?: string | null
+          phone?: string | null
+          preferred_model?: string | null
+          project_type?: string | null
+          reference?: string
+          reference_urls?: string[]
+          shoot_date?: string | null
+          shoot_location?: string | null
+          status?: string
+          updated_at?: string
+          usage_rights?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contact_messages: {
+        Row: {
+          category: string
+          created_at: string
+          email: string
+          id: string
+          message: string
+          name: string
+          status: string
+          subject: string | null
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+          status?: string
+          subject?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          status?: string
+          subject?: string | null
+        }
+        Relationships: []
+      }
+      model_images: {
+        Row: {
+          alt: string | null
+          created_at: string
+          id: string
+          kind: string
+          model_id: string
+          sort_order: number
+          url: string
+        }
+        Insert: {
+          alt?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          model_id: string
+          sort_order?: number
+          url: string
+        }
+        Update: {
+          alt?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          model_id?: string
+          sort_order?: number
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "model_images_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      models: {
+        Row: {
+          age: string | null
+          archived: boolean
+          availability: string
+          bio: string | null
+          bust: string | null
+          categories: string[]
+          cover_image: string | null
+          created_at: string
+          dress_size: string | null
+          eyes: string | null
+          featured: boolean
+          hair: string | null
+          height: string | null
+          hips: string | null
+          id: string
+          instagram: string | null
+          location: string
+          name: string
+          new_face: boolean
+          published: boolean
+          shoe: string | null
+          show_availability: boolean
+          slug: string
+          sort_order: number
+          tiktok: string | null
+          updated_at: string
+          waist: string | null
+        }
+        Insert: {
+          age?: string | null
+          archived?: boolean
+          availability?: string
+          bio?: string | null
+          bust?: string | null
+          categories?: string[]
+          cover_image?: string | null
+          created_at?: string
+          dress_size?: string | null
+          eyes?: string | null
+          featured?: boolean
+          hair?: string | null
+          height?: string | null
+          hips?: string | null
+          id?: string
+          instagram?: string | null
+          location?: string
+          name: string
+          new_face?: boolean
+          published?: boolean
+          shoe?: string | null
+          show_availability?: boolean
+          slug: string
+          sort_order?: number
+          tiktok?: string | null
+          updated_at?: string
+          waist?: string | null
+        }
+        Update: {
+          age?: string | null
+          archived?: boolean
+          availability?: string
+          bio?: string | null
+          bust?: string | null
+          categories?: string[]
+          cover_image?: string | null
+          created_at?: string
+          dress_size?: string | null
+          eyes?: string | null
+          featured?: boolean
+          hair?: string | null
+          height?: string | null
+          hips?: string | null
+          id?: string
+          instagram?: string | null
+          location?: string
+          name?: string
+          new_face?: boolean
+          published?: boolean
+          shoe?: string | null
+          show_availability?: boolean
+          slug?: string
+          sort_order?: number
+          tiktok?: string | null
+          updated_at?: string
+          waist?: string | null
+        }
+        Relationships: []
+      }
+      news: {
+        Row: {
+          body: string | null
+          cover_image: string | null
+          created_at: string
+          excerpt: string | null
+          id: string
+          published: boolean
+          published_at: string | null
+          slug: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body?: string | null
+          cover_image?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          published?: boolean
+          published_at?: string | null
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string | null
+          cover_image?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          published?: boolean
+          published_at?: string | null
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: Json
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value?: Json
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: Json
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_admin: { Args: never; Returns: boolean }
+    }
+    Enums: {
+      app_role: "admin" | "staff"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      app_role: ["admin", "staff"],
+    },
+  },
+} as const
