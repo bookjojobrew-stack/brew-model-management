@@ -1,0 +1,84 @@
+import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { getSiteSettings } from "@/lib/public.functions";
+
+export function SiteFooter() {
+  const { data } = useQuery({
+    queryKey: ["site-settings"],
+    queryFn: () => getSiteSettings(),
+    staleTime: 5 * 60 * 1000,
+  });
+  const contact = data?.["contact"] ?? {};
+
+  return (
+    <footer className="bg-ink text-paper">
+      <div className="mx-auto max-w-[1600px] px-5 py-16 md:px-10 md:py-24">
+        <div className="grid gap-12 md:grid-cols-4">
+          <div className="md:col-span-2">
+            <p className="brew-display text-2xl md:text-4xl">BREW MODEL MANAGEMENT</p>
+            <p className="mt-4 max-w-sm text-sm opacity-60">
+              Representing distinctive talent from Africa to the world.
+            </p>
+          </div>
+
+          <div>
+            <p className="brew-eyebrow opacity-50">Offices</p>
+            <p className="mt-4 text-sm">{contact["accra"] ?? "Accra, Ghana"}</p>
+            <p className="text-sm opacity-60">{contact["phone_gh"]}</p>
+            <p className="mt-3 text-sm">{contact["capetown"] ?? "Cape Town, South Africa"}</p>
+            <p className="text-sm opacity-60">{contact["phone_za"]}</p>
+          </div>
+
+          <div>
+            <p className="brew-eyebrow opacity-50">Connect</p>
+            <div className="mt-4 flex flex-col gap-2 text-sm">
+              {contact["email"] && (
+                <a href={`mailto:${contact["email"]}`} className="hover:underline">
+                  {contact["email"]}
+                </a>
+              )}
+              {contact["instagram"] && (
+                <a
+                  href={contact["instagram"]}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="hover:underline"
+                >
+                  Instagram
+                </a>
+              )}
+              {contact["tiktok"] && (
+                <a
+                  href={contact["tiktok"]}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="hover:underline"
+                >
+                  TikTok
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-16 flex flex-col gap-4 border-t border-paper/15 pt-8 text-xs opacity-60 md:flex-row md:items-center md:justify-between">
+          <p>© {new Date().getFullYear()} Brew Model Management. All rights reserved.</p>
+          <div className="flex flex-wrap gap-6">
+            <Link to="/models" className="brew-eyebrow">
+              Models
+            </Link>
+            <Link to="/book" className="brew-eyebrow">
+              Book a Model
+            </Link>
+            <Link to="/become-a-model" className="brew-eyebrow">
+              Become a Model
+            </Link>
+            <Link to="/auth" className="brew-eyebrow">
+              Agency Login
+            </Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
