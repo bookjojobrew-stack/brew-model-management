@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { CONTACT_CATEGORIES } from "@/lib/brew";
+import { notifyContactMessage } from "@/lib/notifications.functions";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -34,17 +35,24 @@ function ContactPage() {
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
     setBusy(true);
-    const { error } = await supabase.from("contact_messages").insert({
+    const payload = {
       name: data["name"] ?? "",
       email: data["email"] ?? "",
       category: data["category"] ?? "",
       message: data["message"] ?? "",
-    });
-    setBusy(false);
+    };
+    const { error } = await supabase.from("contact_messages").insert(payload);
     if (error) {
+      setBusy(false);
       toast.error("Message could not be sent. Please try again.");
       return;
     }
+    try {
+      await notifyContactMessage({ data: payload });
+    } catch {
+      // stored in the database even if the notification email fails
+    }
+    setBusy(false);
     form.reset();
     toast.success("Thank you — we'll be in touch shortly.");
   };
