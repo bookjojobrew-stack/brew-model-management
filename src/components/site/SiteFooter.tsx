@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getSiteSettings } from "@/lib/public.functions";
+import brewLogo from "@/assets/brew-logo.png.asset.json";
 
 export function SiteFooter() {
   const { data } = useQuery({
