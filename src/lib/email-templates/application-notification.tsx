@@ -45,7 +45,7 @@ const label = {
 }
 const value = { fontSize: '15px', color: '#111111', margin: '2px 0 16px' }
 
-function Row({ title, text }: { title: string; text?: string }) {
+function Row({ title, text }: { title: string; text?: string | undefined }) {
   return (
     <>
       <Text style={label}>{title}</Text>
