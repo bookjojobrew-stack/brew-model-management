@@ -2,7 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { BUDGET_RANGES, PROJECT_TYPES } from "@/lib/brew";
+import { CURRENCIES, budgetRangesFor, type CurrencyCode, PROJECT_TYPES } from "@/lib/brew";
+import { cn } from "@/lib/utils";
+
 
 export const Route = createFileRoute("/book")({
   validateSearch: (search: Record<string, unknown>): { model?: string } =>
@@ -31,6 +33,8 @@ const field =
 function BookPage() {
   const { model } = Route.useSearch();
   const [busy, setBusy] = useState(false);
+  const [currency, setCurrency] = useState<CurrencyCode>("USD");
+
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -77,13 +81,34 @@ function BookPage() {
             </option>
           ))}
         </select>
-        <select name="budget_range" required aria-label="Budget range" className={field}>
-          {BUDGET_RANGES.map((b) => (
-            <option key={b} value={b}>
-              {b}
-            </option>
-          ))}
-        </select>
+        <div className="flex flex-col gap-2">
+          <div className="flex gap-2" role="group" aria-label="Budget currency">
+            {CURRENCIES.map((c) => (
+              <button
+                key={c.code}
+                type="button"
+                onClick={() => setCurrency(c.code)}
+                aria-pressed={currency === c.code}
+                className={cn(
+                  "h-9 border px-4 brew-eyebrow transition-colors",
+                  currency === c.code
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border text-muted-foreground hover:border-foreground hover:text-foreground",
+                )}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+          <select name="budget_range" required aria-label="Budget range" className={field}>
+            {budgetRangesFor(currency).map((b) => (
+              <option key={b} value={b}>
+                {b}
+              </option>
+            ))}
+          </select>
+        </div>
+
         <input name="shoot_date" type="date" aria-label="Shoot date" className={field} />
         <input name="location" placeholder="Shoot location" aria-label="Shoot location" className={field} />
         <input

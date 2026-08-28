@@ -20,14 +20,36 @@ export const PROJECT_TYPES = [
   "Other",
 ] as const;
 
-export const BUDGET_RANGES = [
-  "Under $1,000",
-  "$1,000 – $5,000",
-  "$5,000 – $15,000",
-  "$15,000 – $50,000",
-  "$50,000+",
-  "To be discussed",
+export const CURRENCIES = [
+  { code: "USD", label: "USD", symbol: "$" },
+  { code: "GHS", label: "GHS", symbol: "GH₵" },
+  { code: "ZAR", label: "ZAR", symbol: "R" },
 ] as const;
+
+export type CurrencyCode = (typeof CURRENCIES)[number]["code"];
+
+const BUDGET_TIERS_USD = [1000, 5000, 15000, 50000];
+const RATES: Record<CurrencyCode, number> = { USD: 1, GHS: 12, ZAR: 18 };
+
+function fmt(symbol: string, amount: number) {
+  return `${symbol}${amount.toLocaleString("en-US")}`;
+}
+
+export function budgetRangesFor(currency: CurrencyCode): string[] {
+  const c = CURRENCIES.find((x) => x.code === currency) ?? CURRENCIES[0];
+  const tiers = BUDGET_TIERS_USD.map((t) => t * RATES[c.code]);
+  return [
+    `Under ${fmt(c.symbol, tiers[0]!)}`,
+    `${fmt(c.symbol, tiers[0]!)} – ${fmt(c.symbol, tiers[1]!)}`,
+    `${fmt(c.symbol, tiers[1]!)} – ${fmt(c.symbol, tiers[2]!)}`,
+    `${fmt(c.symbol, tiers[2]!)} – ${fmt(c.symbol, tiers[3]!)}`,
+    `${fmt(c.symbol, tiers[3]!)}+`,
+    "To be discussed",
+  ];
+}
+
+export const BUDGET_RANGES = budgetRangesFor("USD");
+
 
 export const BOOKING_STATUSES = [
   "new",
