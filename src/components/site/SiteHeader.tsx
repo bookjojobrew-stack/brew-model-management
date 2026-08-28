@@ -38,9 +38,12 @@ export function SiteHeader() {
         )}
       >
         <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between px-5 md:h-20 md:px-10">
-          <Link to="/" className="brew-display text-sm leading-none md:text-base">
-            BREW
-            <span className="hidden md:inline"> MODEL MANAGEMENT</span>
+          <Link to="/" aria-label="Brew Model Management home" className="flex items-center">
+            <img
+              src={brewLogo.url}
+              alt="Brew Model Management"
+              className={cn("h-4 w-auto md:h-5", light ? "" : "invert")}
+            />
           </Link>
 
           <nav className="hidden items-center gap-8 lg:flex">
