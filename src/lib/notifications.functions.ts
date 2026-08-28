@@ -27,7 +27,7 @@ export const notifyContactMessage = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const { sendTemplateEmail } = await import('./email-templates/send-email')
     try {
-      await sendTemplateEmail('contact-notification', 'brewmodelmanagement@gmail.com', {
+      await sendTemplateEmail('contact-notification', 'info@brewmodels.com', {
         templateData: data,
         replyTo: data.email,
       })
@@ -43,7 +43,7 @@ export const notifyModelApplication = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const { sendTemplateEmail } = await import('./email-templates/send-email')
     try {
-      await sendTemplateEmail('application-notification', 'brewmodelmanagement@gmail.com', {
+      await sendTemplateEmail('application-notification', 'info@brewmodels.com', {
         templateData: data,
         replyTo: data.email,
       })
