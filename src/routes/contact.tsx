@@ -35,10 +35,10 @@ function ContactPage() {
     const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
     setBusy(true);
     const { error } = await supabase.from("contact_messages").insert({
-      name: data["name"],
-      email: data["email"],
-      category: data["category"],
-      message: data["message"],
+      name: data["name"] ?? "",
+      email: data["email"] ?? "",
+      category: data["category"] ?? "",
+      message: data["message"] ?? "",
     });
     setBusy(false);
     if (error) {

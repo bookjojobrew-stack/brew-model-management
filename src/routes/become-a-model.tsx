@@ -35,11 +35,11 @@ function ApplyPage() {
     const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
     setBusy(true);
     const { error } = await supabase.from("applications").insert({
-      full_name: d["full_name"],
-      email: d["email"],
+      full_name: d["full_name"] ?? "",
+      email: d["email"] ?? "",
       phone: d["phone"] || null,
       age: d["age"] || null,
-      location: d["location"],
+      location: d["location"] ?? "",
       height: d["height"] || null,
       bust: d["bust"] || null,
       waist: d["waist"] || null,

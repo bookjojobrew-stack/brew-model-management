@@ -5,9 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { BUDGET_RANGES, PROJECT_TYPES } from "@/lib/brew";
 
 export const Route = createFileRoute("/book")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    model: typeof search["model"] === "string" ? (search["model"] as string) : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { model?: string } =>
+    typeof search["model"] === "string" ? { model: search["model"] } : {},
   head: () => ({
     meta: [
       { title: "Book a Model — Brew Model Management" },
@@ -39,16 +38,16 @@ function BookPage() {
     const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
     setBusy(true);
     const { error } = await supabase.from("bookings").insert({
-      client_name: d["client_name"],
-      company: d["company"] || null,
-      email: d["email"],
+      client_name: d["client_name"] ?? "",
+      company: d["company"] ?? "",
+      email: d["email"] ?? "",
       phone: d["phone"] || null,
-      project_type: d["project_type"],
-      budget_range: d["budget_range"],
+      project_type: d["project_type"] ?? "",
+      budget_range: d["budget_range"] ?? "",
       shoot_date: d["shoot_date"] || null,
       location: d["location"] || null,
       model_slug: d["model_slug"] || null,
-      details: d["details"],
+      details: d["details"] ?? "",
     });
     setBusy(false);
     if (error) {
