@@ -73,7 +73,7 @@ export function SiteHeader() {
       {open && (
         <div className="fixed inset-0 z-[60] bg-ink text-paper brew-fade lg:hidden">
           <div className="flex h-16 items-center justify-between px-5">
-            <span className="brew-display text-sm">BREW</span>
+            <img src={brewLogo.url} alt="Brew Model Management" className="h-4 w-auto" />
             <button
               type="button"
               onClick={() => setOpen(false)}
