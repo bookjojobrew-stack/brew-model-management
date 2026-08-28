@@ -50,7 +50,7 @@ function ModelsPage() {
   }, [models, active, location, query]);
 
   const setFilter = (value?: string) =>
-    navigate({ to: ".", search: { filter: value }, replace: true });
+    navigate({ to: ".", search: value ? { filter: value } : {}, replace: true });
 
   return (
     <main className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 md:px-10 md:pt-36">

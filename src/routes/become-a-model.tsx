@@ -38,8 +38,7 @@ function ApplyPage() {
       full_name: d["full_name"] ?? "",
       email: d["email"] ?? "",
       phone: d["phone"] || null,
-      age: d["age"] || null,
-      location: d["location"] ?? "",
+      city: d["location"] ?? "",
       height: d["height"] || null,
       bust: d["bust"] || null,
       waist: d["waist"] || null,
@@ -68,7 +67,6 @@ function ApplyPage() {
         <input name="full_name" required placeholder="Full name" aria-label="Full name" className={field} />
         <input name="email" type="email" required placeholder="Email" aria-label="Email" className={field} />
         <input name="phone" placeholder="Phone" aria-label="Phone" className={field} />
-        <input name="age" placeholder="Age" aria-label="Age" className={field} />
         <select name="location" required aria-label="Location" className={field}>
           {LOCATIONS.map((l) => (
             <option key={l} value={l}>

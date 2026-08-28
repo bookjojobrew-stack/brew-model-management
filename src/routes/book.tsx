@@ -38,16 +38,16 @@ function BookPage() {
     const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
     setBusy(true);
     const { error } = await supabase.from("bookings").insert({
-      client_name: d["client_name"] ?? "",
+      contact_person: d["client_name"] ?? "",
       company: d["company"] ?? "",
       email: d["email"] ?? "",
       phone: d["phone"] || null,
       project_type: d["project_type"] ?? "",
       budget_range: d["budget_range"] ?? "",
       shoot_date: d["shoot_date"] || null,
-      location: d["location"] || null,
-      model_slug: d["model_slug"] || null,
-      details: d["details"] ?? "",
+      shoot_location: d["location"] || null,
+      preferred_model: d["model_slug"] || null,
+      description: d["details"] ?? "",
     });
     setBusy(false);
     if (error) {
