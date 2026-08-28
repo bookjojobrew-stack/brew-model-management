@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import brewLogo from "@/assets/brew-logo.png.asset.json";
 
 const NAV = [
   { to: "/", label: "Home" },
@@ -38,9 +39,12 @@ export function SiteHeader() {
         )}
       >
         <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between px-5 md:h-20 md:px-10">
-          <Link to="/" className="brew-display text-sm leading-none md:text-base">
-            BREW
-            <span className="hidden md:inline"> MODEL MANAGEMENT</span>
+          <Link to="/" aria-label="Brew Model Management home" className="flex items-center">
+            <img
+              src={brewLogo.url}
+              alt="Brew Model Management"
+              className={cn("h-4 w-auto md:h-5", light ? "" : "invert")}
+            />
           </Link>
 
           <nav className="hidden items-center gap-8 lg:flex">
@@ -70,7 +74,7 @@ export function SiteHeader() {
       {open && (
         <div className="fixed inset-0 z-[60] bg-ink text-paper brew-fade lg:hidden">
           <div className="flex h-16 items-center justify-between px-5">
-            <span className="brew-display text-sm">BREW</span>
+            <img src={brewLogo.url} alt="Brew Model Management" className="h-4 w-auto" />
             <button
               type="button"
               onClick={() => setOpen(false)}

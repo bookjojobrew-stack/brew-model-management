@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getSiteSettings } from "@/lib/public.functions";
+import brewLogo from "@/assets/brew-logo.png.asset.json";
 
 export function SiteFooter() {
   const { data } = useQuery({
@@ -15,7 +16,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-[1600px] px-5 py-16 md:px-10 md:py-24">
         <div className="grid gap-12 md:grid-cols-4">
           <div className="md:col-span-2">
-            <p className="brew-display text-2xl md:text-4xl">BREW MODEL MANAGEMENT</p>
+            <img src={brewLogo.url} alt="Brew Model Management" className="h-8 w-auto md:h-12" />
             <p className="mt-4 max-w-sm text-sm opacity-60">
               Representing distinctive talent from Africa to the world.
             </p>
