@@ -5,7 +5,7 @@ import { ModelCard } from "@/components/site/ModelCard";
 import { CATEGORIES, LOCATIONS, type PublicModel } from "@/lib/brew";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/models")({
+export const Route = createFileRoute("/models/")({
   validateSearch: (search: Record<string, unknown>) => ({
     filter: typeof search["filter"] === "string" ? (search["filter"] as string) : undefined,
   }),
