@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { LOCATIONS } from "@/lib/brew";
+import { notifyModelApplication } from "@/lib/notifications.functions";
 
 export const Route = createFileRoute("/become-a-model")({
   head: () => ({
@@ -47,11 +48,31 @@ function ApplyPage() {
       instagram: d["instagram"] || null,
       experience: d["experience"] || null,
     });
-    setBusy(false);
     if (error) {
+      setBusy(false);
       toast.error("Application could not be sent. Please try again.");
       return;
     }
+    try {
+      await notifyModelApplication({
+        data: {
+          full_name: d["full_name"] ?? "",
+          email: d["email"] ?? "",
+          phone: d["phone"] || undefined,
+          city: d["location"] || undefined,
+          height: d["height"] || undefined,
+          bust: d["bust"] || undefined,
+          waist: d["waist"] || undefined,
+          hips: d["hips"] || undefined,
+          shoe: d["shoe"] || undefined,
+          instagram: d["instagram"] || undefined,
+          experience: d["experience"] || undefined,
+        },
+      });
+    } catch {
+      // stored in the database even if the notification email fails
+    }
+    setBusy(false);
     form.reset();
     toast.success("Application received — our scouting team reviews every submission.");
   };
