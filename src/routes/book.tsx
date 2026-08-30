@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { CURRENCIES, budgetRangesFor, type CurrencyCode, PROJECT_TYPES } from "@/lib/brew";
 import { cn } from "@/lib/utils";
+import { notifyBookingEnquiry } from "@/lib/notifications.functions";
 
 
 export const Route = createFileRoute("/book")({
@@ -53,11 +54,30 @@ function BookPage() {
       preferred_model: d["model_slug"] || null,
       description: d["details"] ?? "",
     });
-    setBusy(false);
     if (error) {
+      setBusy(false);
       toast.error("Enquiry could not be sent. Please try again.");
       return;
     }
+    try {
+      await notifyBookingEnquiry({
+        data: {
+          contact_person: d["client_name"] ?? "",
+          company: d["company"] || undefined,
+          email: d["email"] ?? "",
+          phone: d["phone"] || undefined,
+          project_type: d["project_type"] || undefined,
+          budget_range: d["budget_range"] || undefined,
+          shoot_date: d["shoot_date"] || undefined,
+          shoot_location: d["location"] || undefined,
+          preferred_model: d["model_slug"] || undefined,
+          description: d["details"] || undefined,
+        },
+      });
+    } catch {
+      // enquiry is stored even if the notification email fails
+    }
+    setBusy(false);
     form.reset();
     toast.success("Enquiry received — our bookings team will respond shortly.");
   };

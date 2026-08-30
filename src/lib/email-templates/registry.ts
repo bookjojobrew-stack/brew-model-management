@@ -11,6 +11,7 @@ export interface TemplateEntry {
 
 import { template as contactNotification } from './contact-notification'
 import { template as applicationNotification } from './application-notification'
+import { template as bookingNotification } from './booking-notification'
 
 /**
  * Template registry — maps template names to their React Email components.
@@ -18,4 +19,5 @@ import { template as applicationNotification } from './application-notification'
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'contact-notification': contactNotification,
   'application-notification': applicationNotification,
+  'booking-notification': bookingNotification,
 }
