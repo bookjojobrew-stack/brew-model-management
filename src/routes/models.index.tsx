@@ -49,6 +49,18 @@ function ModelsPage() {
     });
   }, [models, active, location, query]);
 
+  // Target slot count per the active filter. Real matching models fill first,
+  // remaining slots render as empty placeholders (filled later as the board grows).
+  const targetCount = useMemo(() => {
+    if (active === "Women") return 8;
+    if (active === "Men") return 4;
+    if (active === "New Faces") return 3;
+    if (location === "Accra") return 12;
+    if (location === "Cape Town") return 10;
+    return 12; // All models / All locations
+  }, [active, location]);
+  const placeholderCount = Math.max(0, targetCount - results.length);
+
   const setFilter = (value?: string) =>
     navigate({ to: ".", search: value ? { filter: value } : {}, replace: true });
 
