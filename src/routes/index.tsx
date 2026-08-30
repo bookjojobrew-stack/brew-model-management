@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { listPublicModels } from "@/lib/public.functions";
+import heroVideo from "@/assets/hero.mp4.asset.json";
 
 import { Reveal } from "@/components/site/Reveal";
 import type { PublicModel } from "@/lib/brew";
