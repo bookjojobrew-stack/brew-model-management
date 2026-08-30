@@ -157,83 +157,6 @@ function Home() {
             <p className="brew-eyebrow mt-1 text-muted-foreground">MEN · ACCRA</p>
           </Reveal>
 
-          <Reveal delay={160}>
-            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
-              <img
-                src="/models/aya.jpg"
-                alt="Brew Model Management model in editorial portrait"
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
-              />
-            </div>
-            <h3 className="brew-display mt-3 text-lg tracking-tight">MISSY</h3>
-            <p className="brew-eyebrow mt-1 text-muted-foreground">Women · Accra</p>
-          </Reveal>
-
-          <Reveal delay={240}>
-            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
-              <img
-                src="/models/esi.jpg"
-                alt="Brew Model Management model in editorial portrait"
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
-              />
-            </div>
-            <h3 className="brew-display mt-3 text-lg tracking-tight">ROXXIE</h3>
-            <p className="brew-eyebrow mt-1 text-muted-foreground">WOMEN · ACCRA</p>
-          </Reveal>
-
-          <Reveal>
-            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
-              <img
-                src="/models/naledi.jpg"
-                alt="Brew Model Management model in editorial portrait"
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
-              />
-            </div>
-            <h3 className="brew-display mt-3 text-lg tracking-tight"></h3>
-            <p className="brew-eyebrow mt-1 text-muted-foreground">Women · Accra</p>
-          </Reveal>
-
-          <Reveal delay={80}>
-            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
-              <img
-                src="/models/zuri.jpg"
-                alt="Brew Model Management model in editorial portrait"
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
-              />
-            </div>
-            <h3 className="brew-display mt-3 text-lg tracking-tight">Model 10</h3>
-            <p className="brew-eyebrow mt-1 text-muted-foreground">Women · Cape Town</p>
-          </Reveal>
-
-          <Reveal delay={160}>
-            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
-              <img
-                src="/models/kwesi.jpg"
-                alt="Brew Model Management model in editorial portrait"
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
-              />
-            </div>
-            <h3 className="brew-display mt-3 text-lg tracking-tight">JAMIE</h3>
-            <p className="brew-eyebrow mt-1 text-muted-foreground">Men · Accra</p>
-          </Reveal>
-
-          <Reveal delay={240}>
-            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
-              <img
-                src="/models/tebogo.jpg"
-                alt="Brew Model Management model in editorial portrait"
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
-              />
-            </div>
-            <h3 className="brew-display mt-3 text-lg tracking-tight">TANYA</h3>
-            <p className="brew-eyebrow mt-1 text-muted-foreground">WOMEN · ACCRA</p>
-          </Reveal>
         </div>
       </section>
 
@@ -247,27 +170,40 @@ function Home() {
           </Reveal>
 
           <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6">
-            {newFaces.map((model, i) => (
-              <Reveal key={model.id} delay={i * 80}>
-                <Link to="/models/$slug" params={{ slug: model.slug }} className="group block">
-                  <div className="aspect-[3/4] overflow-hidden bg-paper/10">
-                    {model.cover_image && (
-                      <img
-                        src={model.cover_image}
-                        alt={`${model.name}, new face at Brew Model Management, ${model.location}`}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-[1.04]"
-                      />
-                    )}
-                  </div>
-                  <h3 className="brew-display mt-3 text-lg">{model.name}</h3>
-                  <p className="brew-eyebrow mt-1 opacity-60">
-                    {model.categories[0]} | {model.location}
-                  </p>
-                </Link>
-              </Reveal>
-            ))}
+            {Array.from({ length: 3 }).map((_, i) => {
+              const model = newFaces[i];
+              return (
+                <Reveal key={model?.id ?? `nf-empty-${i}`} delay={i * 80}>
+                  {model ? (
+                    <Link to="/models/$slug" params={{ slug: model.slug }} className="group block">
+                      <div className="aspect-[3/4] overflow-hidden bg-paper/10">
+                        {model.cover_image && (
+                          <img
+                            src={model.cover_image}
+                            alt={`${model.name}, new face at Brew Model Management, ${model.location}`}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-[1.04]"
+                          />
+                        )}
+                      </div>
+                      <h3 className="brew-display mt-3 text-lg">{model.name}</h3>
+                      <p className="brew-eyebrow mt-1 opacity-60">
+                        {model.categories[0]} | {model.location}
+                      </p>
+                    </Link>
+                  ) : (
+                    <div className="block">
+                      <div className="flex aspect-[3/4] items-center justify-center bg-paper/10 brew-eyebrow opacity-30">
+                        New face
+                      </div>
+                      <h3 className="brew-display mt-3 text-lg opacity-30">&nbsp;</h3>
+                      <p className="brew-eyebrow mt-1 opacity-30">Soon</p>
+                    </div>
+                  )}
+                </Reveal>
+              );
+            })}
           </div>
 
           <Reveal className="mt-12">

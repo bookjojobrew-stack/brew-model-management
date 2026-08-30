@@ -49,6 +49,18 @@ function ModelsPage() {
     });
   }, [models, active, location, query]);
 
+  // Target slot count per the active filter. Real matching models fill first,
+  // remaining slots render as empty placeholders (filled later as the board grows).
+  const targetCount = useMemo(() => {
+    if (active === "Women") return 8;
+    if (active === "Men") return 4;
+    if (active === "New Faces") return 3;
+    if (location === "Accra") return 12;
+    if (location === "Cape Town") return 10;
+    return 12; // All models / All locations
+  }, [active, location]);
+  const placeholderCount = Math.max(0, targetCount - results.length);
+
   const setFilter = (value?: string) =>
     navigate({ to: ".", search: value ? { filter: value } : {}, replace: true });
 
@@ -99,6 +111,9 @@ function ModelsPage() {
           {results.map((m, i) => (
             <ModelCard key={m.id} model={m} priority={i < 4} />
           ))}
+          {Array.from({ length: placeholderCount }).map((_, i) => (
+            <PlaceholderCard key={`empty-${i}`} />
+          ))}
         </div>
       )}
     </main>
@@ -127,5 +142,19 @@ function FilterChip({
     >
       {children}
     </button>
+  );
+}
+
+function PlaceholderCard() {
+  return (
+    <div className="group block" aria-hidden="true">
+      <div className="relative overflow-hidden bg-muted">
+        <div className="flex aspect-[3/4] w-full items-center justify-center brew-eyebrow text-muted-foreground/40">
+          Available slot
+        </div>
+      </div>
+      <div className="mt-3 h-5 w-24 bg-muted/60" />
+      <div className="mt-2 h-3 w-16 bg-muted/40" />
+    </div>
   );
 }
