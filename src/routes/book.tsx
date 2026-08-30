@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { CURRENCIES, budgetRangesFor, type CurrencyCode, PROJECT_TYPES } from "@/lib/brew";
 import { cn } from "@/lib/utils";
+import { notifyBookingEnquiry } from "@/lib/notifications.functions";
 
 
 export const Route = createFileRoute("/book")({
