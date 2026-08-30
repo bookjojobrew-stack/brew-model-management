@@ -53,6 +53,7 @@ function BookPage() {
       shoot_location: d["location"] || null,
       preferred_model: d["model_slug"] || null,
       description: d["details"] ?? "",
+      consent: d["consent"] === "on",
     });
     if (error) {
       setBusy(false);
@@ -146,6 +147,10 @@ function BookPage() {
           aria-label="Project details"
           className="w-full border border-border bg-background p-4 text-sm outline-none focus:border-foreground md:col-span-2"
         />
+        <label className="flex items-start gap-3 text-xs text-muted-foreground md:col-span-2">
+          <input type="checkbox" name="consent" required className="mt-0.5" />
+          I consent to Brew Model Management storing and processing this enquiry so the bookings team can respond.
+        </label>
         <button
           type="submit"
           disabled={busy}
