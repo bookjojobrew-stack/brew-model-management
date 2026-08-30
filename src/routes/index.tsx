@@ -154,7 +154,7 @@ function Home() {
               />
             </div>
             <h3 className="brew-display mt-3 text-lg tracking-tight">Arsen</h3>
-            <p className="brew-eyebrow mt-1 text-muted-foreground">Men · Cape Town</p>
+            <p className="brew-eyebrow mt-1 text-muted-foreground">MEN · ACCRA</p>
           </Reveal>
 
           <Reveal delay={160}>
@@ -166,7 +166,7 @@ function Home() {
                 className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
               />
             </div>
-            <h3 className="brew-display mt-3 text-lg tracking-tight">Model 07</h3>
+            <h3 className="brew-display mt-3 text-lg tracking-tight">MISSY</h3>
             <p className="brew-eyebrow mt-1 text-muted-foreground">Women · Accra</p>
           </Reveal>
 
@@ -179,8 +179,8 @@ function Home() {
                 className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
               />
             </div>
-            <h3 className="brew-display mt-3 text-lg tracking-tight">Model 08</h3>
-            <p className="brew-eyebrow mt-1 text-muted-foreground">Women · Cape Town</p>
+            <h3 className="brew-display mt-3 text-lg tracking-tight">ROXXIE</h3>
+            <p className="brew-eyebrow mt-1 text-muted-foreground">WOMEN · ACCRA</p>
           </Reveal>
 
           <Reveal>
@@ -192,7 +192,7 @@ function Home() {
                 className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
               />
             </div>
-            <h3 className="brew-display mt-3 text-lg tracking-tight">Model 09</h3>
+            <h3 className="brew-display mt-3 text-lg tracking-tight"></h3>
             <p className="brew-eyebrow mt-1 text-muted-foreground">Women · Accra</p>
           </Reveal>
 
@@ -218,7 +218,7 @@ function Home() {
                 className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
               />
             </div>
-            <h3 className="brew-display mt-3 text-lg tracking-tight">Model 11</h3>
+            <h3 className="brew-display mt-3 text-lg tracking-tight">JAMIE</h3>
             <p className="brew-eyebrow mt-1 text-muted-foreground">Men · Accra</p>
           </Reveal>
 
@@ -231,8 +231,8 @@ function Home() {
                 className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
               />
             </div>
-            <h3 className="brew-display mt-3 text-lg tracking-tight">Model 12</h3>
-            <p className="brew-eyebrow mt-1 text-muted-foreground">Men · Cape Town</p>
+            <h3 className="brew-display mt-3 text-lg tracking-tight">TANYA</h3>
+            <p className="brew-eyebrow mt-1 text-muted-foreground">WOMEN · ACCRA</p>
           </Reveal>
         </div>
       </section>
