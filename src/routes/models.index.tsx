@@ -144,3 +144,17 @@ function FilterChip({
     </button>
   );
 }
+
+function PlaceholderCard() {
+  return (
+    <div className="group block" aria-hidden="true">
+      <div className="relative overflow-hidden bg-muted">
+        <div className="flex aspect-[3/4] w-full items-center justify-center brew-eyebrow text-muted-foreground/40">
+          Available slot
+        </div>
+      </div>
+      <div className="mt-3 h-5 w-24 bg-muted/60" />
+      <div className="mt-2 h-3 w-16 bg-muted/40" />
+    </div>
+  );
+}
