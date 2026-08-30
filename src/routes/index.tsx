@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { listPublicModels } from "@/lib/public.functions";
+import heroVideo from "@/assets/hero.mp4.asset.json";
 
 import { Reveal } from "@/components/site/Reveal";
 import type { PublicModel } from "@/lib/brew";
@@ -32,17 +33,21 @@ function Home() {
   return (
     <main>
       {/* HERO */}
-      <section className="relative min-h-[100svh] w-full overflow-hidden bg-ink text-paper">
-        <img
-          src="/models/hero.jpg"
-          alt="Editorial fashion photograph of a Brew Model Management model in couture"
-          width={1600}
-          height={1920}
-          fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover opacity-70"
+      <section className="relative min-h-[55svh] w-full overflow-hidden bg-ink text-paper">
+        <video
+          src={heroVideo.url}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/models/hero.jpg"
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-ink/30" />
-        <div className="relative mx-auto flex min-h-[100svh] max-w-[1600px] flex-col justify-end px-5 pb-16 pt-32 md:px-10 md:pb-20">
+        {/* subtle dark overlay for text legibility — stronger toward the bottom */}
+        <div className="absolute inset-0 bg-gradient-to-b from-ink/40 via-ink/30 to-ink/70" />
+        <div className="relative mx-auto flex min-h-[55svh] max-w-[1600px] flex-col justify-end px-5 pb-16 pt-32 md:px-10 md:pb-20">
           <div className="brew-fade-up">
             <p className="brew-eyebrow opacity-70">Accra — Cape Town</p>
             <h1 className="brew-display mt-5 text-[3rem] leading-[0.9] sm:text-[4.5rem] md:text-[7rem] lg:text-[9rem]">
