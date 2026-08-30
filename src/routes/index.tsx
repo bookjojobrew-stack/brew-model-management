@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { listPublicModels } from "@/lib/public.functions";
-import { ModelCard } from "@/components/site/ModelCard";
+
 import { Reveal } from "@/components/site/Reveal";
 import type { PublicModel } from "@/lib/brew";
 
@@ -27,8 +27,6 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const models = (Route.useLoaderData() ?? []) as PublicModel[];
-  const featured = models.filter((m) => m.featured).slice(0, 8);
-  const board = featured.length ? featured : models.slice(0, 8);
   const newFaces = models.filter((m) => m.new_face).slice(0, 3);
 
   return (
@@ -75,29 +73,170 @@ function Home() {
         </div>
       </section>
 
-      {/* FEATURED */}
+      {/* MODELS GALLERY — each image is editable in the visual editor */}
       <section className="mx-auto max-w-[1600px] px-5 py-20 md:px-10 md:py-32">
         <Reveal className="flex items-end justify-between gap-6">
-          <h2 className="brew-display text-3xl md:text-6xl">Featured</h2>
+          <h2 className="brew-display text-3xl md:text-6xl">Models</h2>
           <Link to="/models" className="brew-eyebrow whitespace-nowrap hover:underline">
             All Models →
           </Link>
         </Reveal>
 
-        {board.length === 0 ? (
-          <p className="mt-12 text-sm text-muted-foreground">
-            The board is being updated. Please check back shortly.
-          </p>
-        ) : (
-          <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
-            {board.map((model, i) => (
-              <Reveal key={model.id} delay={(i % 4) * 80}>
-                <ModelCard model={model} priority={i < 4} />
-              </Reveal>
-            ))}
-          </div>
-        )}
+        <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
+          <Reveal>
+            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
+              <img
+                src="/models/aya.jpg"
+                alt="Brew Model Management model in editorial portrait"
+                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
+              />
+            </div>
+            <h3 className="brew-display mt-3 text-lg tracking-tight">Houda</h3>
+            <p className="brew-eyebrow mt-1 text-muted-foreground">Women · Accra</p>
+          </Reveal>
+
+          <Reveal delay={80}>
+            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
+              <img
+                src="/models/esi.jpg"
+                alt="Brew Model Management model in editorial portrait"
+                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
+              />
+            </div>
+            <h3 className="brew-display mt-3 text-lg tracking-tight">Ayo</h3>
+            <p className="brew-eyebrow mt-1 text-muted-foreground">Women · Accra</p>
+          </Reveal>
+
+          <Reveal delay={160}>
+            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
+              <img
+                src="/models/naledi.jpg"
+                alt="Brew Model Management model in editorial portrait"
+                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
+              />
+            </div>
+            <h3 className="brew-display mt-3 text-lg tracking-tight">Elizabeth</h3>
+            <p className="brew-eyebrow mt-1 text-muted-foreground">Women · Cape Town</p>
+          </Reveal>
+
+          <Reveal delay={240}>
+            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
+              <img
+                src="/models/zuri.jpg"
+                alt="Brew Model Management model in editorial portrait"
+                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
+              />
+            </div>
+            <h3 className="brew-display mt-3 text-lg tracking-tight">Vincentia</h3>
+            <p className="brew-eyebrow mt-1 text-muted-foreground">Women · Accra</p>
+          </Reveal>
+
+          <Reveal>
+            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
+              <img
+                src="/models/kwesi.jpg"
+                alt="Brew Model Management model in editorial portrait"
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
+              />
+            </div>
+            <h3 className="brew-display mt-3 text-lg tracking-tight">Wayne</h3>
+            <p className="brew-eyebrow mt-1 text-muted-foreground">Men · Accra</p>
+          </Reveal>
+
+          <Reveal delay={80}>
+            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
+              <img
+                src="/models/tebogo.jpg"
+                alt="Brew Model Management model in editorial portrait"
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
+              />
+            </div>
+            <h3 className="brew-display mt-3 text-lg tracking-tight">Arsen</h3>
+            <p className="brew-eyebrow mt-1 text-muted-foreground">Men · Cape Town</p>
+          </Reveal>
+
+          <Reveal delay={160}>
+            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
+              <img
+                src="/models/aya.jpg"
+                alt="Brew Model Management model in editorial portrait"
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
+              />
+            </div>
+            <h3 className="brew-display mt-3 text-lg tracking-tight">Model 07</h3>
+            <p className="brew-eyebrow mt-1 text-muted-foreground">Women · Accra</p>
+          </Reveal>
+
+          <Reveal delay={240}>
+            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
+              <img
+                src="/models/esi.jpg"
+                alt="Brew Model Management model in editorial portrait"
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
+              />
+            </div>
+            <h3 className="brew-display mt-3 text-lg tracking-tight">Model 08</h3>
+            <p className="brew-eyebrow mt-1 text-muted-foreground">Women · Cape Town</p>
+          </Reveal>
+
+          <Reveal>
+            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
+              <img
+                src="/models/naledi.jpg"
+                alt="Brew Model Management model in editorial portrait"
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
+              />
+            </div>
+            <h3 className="brew-display mt-3 text-lg tracking-tight">Model 09</h3>
+            <p className="brew-eyebrow mt-1 text-muted-foreground">Women · Accra</p>
+          </Reveal>
+
+          <Reveal delay={80}>
+            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
+              <img
+                src="/models/zuri.jpg"
+                alt="Brew Model Management model in editorial portrait"
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
+              />
+            </div>
+            <h3 className="brew-display mt-3 text-lg tracking-tight">Model 10</h3>
+            <p className="brew-eyebrow mt-1 text-muted-foreground">Women · Cape Town</p>
+          </Reveal>
+
+          <Reveal delay={160}>
+            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
+              <img
+                src="/models/kwesi.jpg"
+                alt="Brew Model Management model in editorial portrait"
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
+              />
+            </div>
+            <h3 className="brew-display mt-3 text-lg tracking-tight">Model 11</h3>
+            <p className="brew-eyebrow mt-1 text-muted-foreground">Men · Accra</p>
+          </Reveal>
+
+          <Reveal delay={240}>
+            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
+              <img
+                src="/models/tebogo.jpg"
+                alt="Brew Model Management model in editorial portrait"
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
+              />
+            </div>
+            <h3 className="brew-display mt-3 text-lg tracking-tight">Model 12</h3>
+            <p className="brew-eyebrow mt-1 text-muted-foreground">Men · Cape Town</p>
+          </Reveal>
+        </div>
       </section>
+
 
       {/* NEW FACES */}
       <section className="bg-ink text-paper">
