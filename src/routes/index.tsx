@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { listPublicModels } from "@/lib/public.functions";
-import { ModelCard } from "@/components/site/ModelCard";
+
 import { Reveal } from "@/components/site/Reveal";
 import type { PublicModel } from "@/lib/brew";
 
