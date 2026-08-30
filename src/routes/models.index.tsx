@@ -111,6 +111,9 @@ function ModelsPage() {
           {results.map((m, i) => (
             <ModelCard key={m.id} model={m} priority={i < 4} />
           ))}
+          {Array.from({ length: placeholderCount }).map((_, i) => (
+            <PlaceholderCard key={`empty-${i}`} />
+          ))}
         </div>
       )}
     </main>
