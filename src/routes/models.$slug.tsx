@@ -39,8 +39,47 @@ function Stat({ label, value }: { label: string; value: string | null }) {
   );
 }
 
+function GallerySlot({
+  src,
+  alt,
+  eager = false,
+}: {
+  src: string | null | undefined;
+  alt: string;
+  eager?: boolean;
+}) {
+  if (!src) {
+    return (
+      <div
+        className="flex aspect-[3/4] w-full items-center justify-center bg-muted brew-eyebrow text-muted-foreground/40"
+        aria-hidden="true"
+      >
+        Image slot
+      </div>
+    );
+  }
+  return (
+    <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
+      <img
+        src={src}
+        alt={alt}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        className="h-full w-full object-cover"
+      />
+    </div>
+  );
+}
+
 function ModelProfile() {
   const { model, images } = Route.useLoaderData();
+
+  // Exactly six gallery slots: the model's cover + portfolio photos fill first,
+  // remaining slots render as placeholders (replaceable from the visual editor).
+  const photos = [
+    model.cover_image,
+    ...images.map((img) => img.url),
+  ].filter((u): u is string => Boolean(u));
 
   return (
     <main className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
@@ -57,23 +96,32 @@ function ModelProfile() {
           {model.bio && <p className="mt-8 max-w-2xl text-base leading-relaxed">{model.bio}</p>}
 
           <div className="mt-12 grid gap-6 sm:grid-cols-2">
-            {model.cover_image && (
-              <img
-                src={model.cover_image}
-                alt={`${model.name}, ${model.categories[0] ?? "model"} at Brew Model Management`}
-                className="w-full object-cover"
-              />
-            )}
-            {images.map((img) => (
-              <img
-                key={img.id}
-                src={img.url}
-                alt={img.alt ?? `${model.name} ${img.kind ?? "portfolio"} image`}
-                loading="lazy"
-                decoding="async"
-                className="w-full object-cover"
-              />
-            ))}
+            <GallerySlot
+              src={photos[0]}
+              alt={`${model.name} portfolio photo 1 — Brew Model Management`}
+              eager
+            />
+            <GallerySlot
+              src={photos[1]}
+              alt={`${model.name} portfolio photo 2 — Brew Model Management`}
+              eager
+            />
+            <GallerySlot
+              src={photos[2]}
+              alt={`${model.name} portfolio photo 3 — Brew Model Management`}
+            />
+            <GallerySlot
+              src={photos[3]}
+              alt={`${model.name} portfolio photo 4 — Brew Model Management`}
+            />
+            <GallerySlot
+              src={photos[4]}
+              alt={`${model.name} portfolio photo 5 — Brew Model Management`}
+            />
+            <GallerySlot
+              src={photos[5]}
+              alt={`${model.name} portfolio photo 6 — Brew Model Management`}
+            />
           </div>
         </div>
 
