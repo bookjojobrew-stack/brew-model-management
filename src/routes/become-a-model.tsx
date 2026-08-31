@@ -108,6 +108,7 @@ function ApplyPage() {
           full_name: d["full_name"] ?? "",
           email: d["email"] ?? "",
           phone: d["phone"] || undefined,
+          age: d["age"] || undefined,
           city: d["location"] || undefined,
           height: d["height"] || undefined,
           bust: d["bust"] || undefined,
@@ -116,6 +117,10 @@ function ApplyPage() {
           shoe: d["shoe"] || undefined,
           instagram: d["instagram"] || undefined,
           experience: d["experience"] || undefined,
+          headshot_path: uploads.head.webPath,
+          fullbody_path: uploads.full.webPath,
+          headshot_original_path: uploads.head.originalPath,
+          fullbody_original_path: uploads.full.originalPath,
         },
       });
     } catch {
