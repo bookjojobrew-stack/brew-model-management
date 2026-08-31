@@ -183,16 +183,120 @@ function AdminDashboard() {
     refresh();
   };
 
+  const bookings = data.bookings;
+  const openBookings = bookings.filter((b) => b.status !== "closed" && b.status !== "cancelled");
+
+  const updateBooking = async (id: string, patch: Record<string, unknown>) => {
+    const { error } = await supabase.from("bookings").update(patch).eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    refresh();
+  };
+
+  const saveBooking = async (e: React.FormEvent<HTMLFormElement>, id: string) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    setBusy(true);
+    const { error } = await supabase
+      .from("bookings")
+      .update({
+        status: d["status"]!,
+        assigned_models: d["assigned_models"] || null,
+        admin_notes: d["admin_notes"] || null,
+        shoot_date: d["shoot_date"] || null,
+        shoot_location: d["shoot_location"] || null,
+        budget_range: d["budget_range"] || null,
+      })
+      .eq("id", id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Booking updated.");
+    refresh();
+  };
+
   const paidTotal = data.payments.filter((p) => p.status === "paid").reduce((a, p) => a + Number(p.amount), 0);
 
   return (
-    <DashboardShell title="Agency Admin" subtitle="Models, jobs and payments">
+    <DashboardShell title="Agency Admin" subtitle="Bookings, models, jobs and payments">
       <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
+        <div className="bg-background"><StatCard label="Open bookings" value={String(openBookings.length)} hint={`${bookings.length} total`} /></div>
         <div className="bg-background"><StatCard label="Models" value={String(models.length)} /></div>
         <div className="bg-background"><StatCard label="Jobs" value={String(data.jobs.length)} /></div>
-        <div className="bg-background"><StatCard label="Payments" value={String(data.payments.length)} /></div>
         <div className="bg-background"><StatCard label="Paid out" value={paidTotal.toLocaleString("en-US")} hint="Mixed currencies" /></div>
       </div>
+
+      <Section title="Booking enquiries">
+        {bookings.length === 0 ? <Empty>No booking enquiries yet.</Empty> : (
+          <Table head={["Ref", "Received", "Client", "Contact", "Shoot", "Status", ""]}>
+            {bookings.map((b) => (
+              <>
+                <tr key={b.id} className="border-t border-border">
+                  <Td>{b.reference}</Td>
+                  <Td>{b.created_at?.slice(0, 10)}</Td>
+                  <Td>{b.company || b.contact_person}</Td>
+                  <Td>{b.email}</Td>
+                  <Td>{b.shoot_date ?? "TBC"}</Td>
+                  <Td>
+                    <select
+                      aria-label="Booking status"
+                      value={b.status}
+                      onChange={(e) => updateBooking(b.id, { status: e.target.value })}
+                      className="h-9 border border-border bg-background px-2 text-xs uppercase tracking-[0.15em]"
+                    >
+                      {BOOKING_STATUSES.map((s) => <option key={s}>{s}</option>)}
+                    </select>
+                  </Td>
+                  <Td>
+                    <div className="flex gap-4">
+                      <button
+                        type="button"
+                        onClick={() => setOpenBooking(openBooking === b.id ? null : b.id)}
+                        className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                      >
+                        {openBooking === b.id ? "Close" : "View"}
+                      </button>
+                      {b.status !== "closed" && (
+                        <button
+                          type="button"
+                          onClick={() => updateBooking(b.id, { status: "closed" })}
+                          className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                        >
+                          Mark closed
+                        </button>
+                      )}
+                    </div>
+                  </Td>
+                </tr>
+                {openBooking === b.id && (
+                  <tr key={`${b.id}-detail`} className="border-t border-border bg-muted/30">
+                    <td colSpan={7} className="p-6">
+                      <dl className="grid gap-3 text-sm md:grid-cols-3">
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Contact</dt><dd>{b.contact_person}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Phone</dt><dd>{b.phone ?? "—"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Project</dt><dd>{b.project_type ?? "—"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Preferred model</dt><dd>{b.preferred_model ?? "—"}</dd></div>
+                        <div className="md:col-span-3"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Brief</dt><dd className="whitespace-pre-wrap">{b.description ?? "—"}</dd></div>
+                      </dl>
+
+                      <form onSubmit={(e) => saveBooking(e, b.id)} className="mt-6 grid gap-3 md:grid-cols-3">
+                        <select name="status" aria-label="Status" defaultValue={b.status} className={fieldClass}>
+                          {BOOKING_STATUSES.map((s) => <option key={s}>{s}</option>)}
+                        </select>
+                        <input name="shoot_date" type="date" aria-label="Shoot date" defaultValue={b.shoot_date ?? ""} className={fieldClass} />
+                        <input name="shoot_location" aria-label="Shoot location" placeholder="Shoot location" defaultValue={b.shoot_location ?? ""} className={fieldClass} />
+                        <input name="budget_range" aria-label="Budget" placeholder="Budget" defaultValue={b.budget_range ?? ""} className={fieldClass} />
+                        <input name="assigned_models" aria-label="Assigned models" placeholder="Assigned models" defaultValue={b.assigned_models ?? ""} className={fieldClass} />
+                        <textarea name="admin_notes" aria-label="Internal notes" placeholder="Internal notes" defaultValue={b.admin_notes ?? ""} className={`${fieldClass} h-24 py-3 md:col-span-3`} />
+                        <button type="submit" disabled={busy} className={`${btnClass} md:col-span-3`}>Save booking</button>
+                      </form>
+                    </td>
+                  </tr>
+                )}
+              </>
+            ))}
+          </Table>
+        )}
+      </Section>
+
 
       <Section title="Create model profile">
         <form onSubmit={addModel} className="grid gap-3 border border-border p-6 md:grid-cols-4">
