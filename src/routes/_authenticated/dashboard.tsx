@@ -119,16 +119,19 @@ function ModelDashboard() {
         )}
       </Section>
 
-      <Section title="Payments">
-        {payments.length === 0 ? (
+      <Section title="Payment history">
+        {history.length === 0 ? (
           <Empty>No payments recorded yet.</Empty>
         ) : (
-          <Table head={["Amount", "Status", "Paid on", "Method", "Notes"]}>
-            {payments.map((p) => (
+          <Table head={["Payout date", "Amount", "Status", "Destination", "Method", "Notes"]}>
+            {history.map((p) => (
               <tr key={p.id} className="border-t border-border">
+                <Td>{p.paid_at ?? "Scheduled"}</Td>
                 <Td>{money(Number(p.amount), p.currency)}</Td>
-                <Td className="uppercase tracking-[0.15em] text-xs">{p.status}</Td>
-                <Td>{p.paid_at ?? "—"}</Td>
+                <Td className="uppercase tracking-[0.15em] text-xs">
+                  {p.approved_at ? `${p.status} · approved` : p.status}
+                </Td>
+                <Td>{p.payout_destination ?? "—"}</Td>
                 <Td>{p.method ?? "—"}</Td>
                 <Td>{p.notes ?? "—"}</Td>
               </tr>
@@ -136,6 +139,7 @@ function ModelDashboard() {
           </Table>
         )}
       </Section>
+
     </DashboardShell>
   );
 }
