@@ -94,6 +94,14 @@ function ModelDashboard() {
       </div>
 
 
+      <Section title="Calendar">
+        <ShootCalendar
+          modelId={data.me.id}
+          viewerRole="model"
+          emptyLabel="No dates booked yet. Request a shoot date or block out days you are unavailable."
+        />
+      </Section>
+
       <Section title="Messages">
         <MessageThread
           modelId={data.me.id}
