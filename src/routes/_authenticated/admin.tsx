@@ -650,13 +650,13 @@ function AdminDashboard() {
 
       <Section title="Payments">
         {data.payments.length === 0 ? <Empty>No payments yet.</Empty> : (
-          <Table head={["Model", "Amount", "Paid on", "Method", "Status"]}>
+          <Table head={["Model", "Amount", "Paid on", "Destination", "Status", "Approval"]}>
             {data.payments.map((p) => (
               <tr key={p.id} className="border-t border-border">
                 <Td>{nameOf(p.model_id)}</Td>
                 <Td>{money(Number(p.amount), p.currency)}</Td>
                 <Td>{p.paid_at ?? "—"}</Td>
-                <Td>{p.method ?? "—"}</Td>
+                <Td>{p.payout_destination ?? payoutFor(p.model_id) ?? "—"}</Td>
                 <Td>
                   <select
                     aria-label="Payment status"
@@ -666,6 +666,19 @@ function AdminDashboard() {
                   >
                     {PAYMENT_STATUSES.map((s) => <option key={s}>{s}</option>)}
                   </select>
+                </Td>
+                <Td>
+                  {p.approved_at ? (
+                    <span className="text-xs uppercase tracking-[0.15em] opacity-70">Approved {p.approved_at.slice(0, 10)}</span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => approvePayment(p.id, payoutFor(p.model_id))}
+                      className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                    >
+                      Approve payout
+                    </button>
+                  )}
                 </Td>
               </tr>
             ))}
