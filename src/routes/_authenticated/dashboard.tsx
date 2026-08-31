@@ -60,8 +60,10 @@ function ModelDashboard() {
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = jobs.filter((j) => j.status !== "cancelled" && j.status !== "completed" && (!j.job_date || j.job_date >= today));
   const completed = jobs.filter((j) => j.status === "completed");
-  const paid = payments.filter((p) => p.status === "paid");
-  const pending = payments.filter((p) => p.status !== "paid");
+  const paid = payments.filter((p) => p.status === "paid" || p.approved_at);
+  const pending = payments.filter((p) => p.status !== "paid" && !p.approved_at);
+  const history = [...payments].sort((a, b) => (b.paid_at ?? b.created_at).localeCompare(a.paid_at ?? a.created_at));
+  const lastPayout = history.find((p) => p.paid_at && (p.status === "paid" || p.approved_at));
 
   return (
     <DashboardShell
@@ -74,11 +76,12 @@ function ModelDashboard() {
       }
     >
       <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
-        <div className="bg-background"><StatCard label="Total earnings" value={sumByCurrency(paid)} hint="Paid to date" /></div>
+        <div className="bg-background"><StatCard label="Total earnings" value={sumByCurrency(paid)} hint={lastPayout ? `Last payout ${lastPayout.paid_at}` : "Approved payouts"} /></div>
         <div className="bg-background"><StatCard label="Outstanding" value={sumByCurrency(pending)} hint={`${pending.length} payment(s) pending`} /></div>
         <div className="bg-background"><StatCard label="Upcoming shoots" value={String(upcoming.length)} /></div>
         <div className="bg-background"><StatCard label="Completed jobs" value={String(completed.length)} /></div>
       </div>
+
 
       <Section title="Upcoming shoots">
         {upcoming.length === 0 ? (
@@ -116,16 +119,19 @@ function ModelDashboard() {
         )}
       </Section>
 
-      <Section title="Payments">
-        {payments.length === 0 ? (
+      <Section title="Payment history">
+        {history.length === 0 ? (
           <Empty>No payments recorded yet.</Empty>
         ) : (
-          <Table head={["Amount", "Status", "Paid on", "Method", "Notes"]}>
-            {payments.map((p) => (
+          <Table head={["Payout date", "Amount", "Status", "Destination", "Method", "Notes"]}>
+            {history.map((p) => (
               <tr key={p.id} className="border-t border-border">
+                <Td>{p.paid_at ?? "Scheduled"}</Td>
                 <Td>{money(Number(p.amount), p.currency)}</Td>
-                <Td className="uppercase tracking-[0.15em] text-xs">{p.status}</Td>
-                <Td>{p.paid_at ?? "—"}</Td>
+                <Td className="uppercase tracking-[0.15em] text-xs">
+                  {p.approved_at ? `${p.status} · approved` : p.status}
+                </Td>
+                <Td>{p.payout_destination ?? "—"}</Td>
                 <Td>{p.method ?? "—"}</Td>
                 <Td>{p.notes ?? "—"}</Td>
               </tr>
@@ -133,6 +139,7 @@ function ModelDashboard() {
           </Table>
         )}
       </Section>
+
     </DashboardShell>
   );
 }

@@ -41,7 +41,10 @@ function AdminDashboard() {
   const [openApp, setOpenApp] = useState<string | null>(null);
   const [photoUrls, setPhotoUrls] = useState<Record<string, string | null>>({});
   const [bankModel, setBankModel] = useState<string>("");
+  const [cmsModel, setCmsModel] = useState<string>("");
+  const [openPayout, setOpenPayout] = useState<string | null>(null);
   const signPaths = useServerFn(signSubmissionPaths);
+
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-dashboard"],
@@ -299,22 +302,110 @@ function AdminDashboard() {
     refresh();
   };
 
-  const approvePayment = async (id: string, destination: string) => {
+  const approvePayment = async (e: React.FormEvent<HTMLFormElement>, id: string) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     const { data: auth } = await supabase.auth.getUser();
+    setBusy(true);
     const { error } = await supabase
       .from("payments")
       .update({
+        amount: Number(d["amount"] || 0),
+        currency: d["currency"] || "USD",
+        paid_at: d["paid_at"] || null,
+        status: "paid",
         approved_at: new Date().toISOString(),
         approved_by: auth.user?.id ?? null,
-        payout_destination: destination || null,
+        payout_destination: d["payout_destination"] || null,
       })
       .eq("id", id);
+    setBusy(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("Payment approved.");
+    toast.success("Payout approved — the model's earnings are updated.");
+    setOpenPayout(null);
     refresh();
   };
 
+  const saveModelProfile = async (e: React.FormEvent<HTMLFormElement>, id: string) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    setBusy(true);
+    const { error } = await supabase
+      .from("models")
+      .update({
+        name: d["name"]!,
+        slug: d["slug"] ? slugify(d["slug"]) : slugify(d["name"]!),
+        location: d["location"] || "Accra",
+        categories: (d["categories"] ?? "").split(",").map((c) => c.trim()).filter(Boolean),
+        bio: d["bio"] || null,
+        cover_image: d["cover_image"] || null,
+        age: d["age"] || null,
+        height: d["height"] || null,
+        bust: d["bust"] || null,
+        waist: d["waist"] || null,
+        hips: d["hips"] || null,
+        shoe: d["shoe"] || null,
+        hair: d["hair"] || null,
+        eyes: d["eyes"] || null,
+        dress_size: d["dress_size"] || null,
+        instagram: d["instagram"] || null,
+        tiktok: d["tiktok"] || null,
+        availability: d["availability"] || "available",
+        sort_order: Number(d["sort_order"] || 0),
+        published: d["published"] === "on",
+        featured: d["featured"] === "on",
+        new_face: d["new_face"] === "on",
+      })
+      .eq("id", id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Model profile saved.");
+    refresh();
+  };
+
+  const patchModel = async (id: string, patch: { sort_order?: number; published?: boolean; new_face?: boolean }) => {
+    const { error } = await supabase.from("models").update(patch).eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    refresh();
+  };
+
+  const createJobFromBooking = async (
+    e: React.FormEvent<HTMLFormElement>,
+    booking: (typeof data.bookings)[number],
+  ) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    setBusy(true);
+    const { error } = await supabase.from("jobs").insert({
+      model_id: d["model_id"]!,
+      title: d["title"] || `${booking.company} — ${booking.project_type ?? "Booking"}`,
+      client: booking.company,
+      project_type: booking.project_type,
+      location: d["location"] || booking.shoot_location,
+      job_date: d["job_date"] || booking.shoot_date,
+      end_date: d["end_date"] || null,
+      status: d["status"] || "confirmed",
+      rate_amount: Number(d["rate_amount"] || 0),
+      currency: d["currency"] || "USD",
+      notes: `From booking ${booking.reference}${booking.budget_range ? ` · budget ${booking.budget_range}` : ""}`,
+    });
+    if (!error) {
+      await supabase
+        .from("bookings")
+        .update({ status: "confirmed", assigned_models: nameOf(d["model_id"]!) })
+        .eq("id", booking.id);
+    }
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Job created — it now shows on the model's dashboard.");
+    form.reset();
+    refresh();
+  };
+
+
   const selectedBankModel = models.find((m) => m.id === bankModel);
+  const selectedCmsModel = models.find((m) => m.id === cmsModel);
   const payoutFor = (modelId: string) => {
     const m = models.find((x) => x.id === modelId);
     if (!m) return "";
@@ -400,6 +491,27 @@ function AdminDashboard() {
                         <textarea name="admin_notes" aria-label="Internal notes" placeholder="Internal notes" defaultValue={b.admin_notes ?? ""} className={`${fieldClass} h-24 py-3 md:col-span-3`} />
                         <button type="submit" disabled={busy} className={`${btnClass} md:col-span-3`}>Save booking</button>
                       </form>
+
+                      <form onSubmit={(e) => createJobFromBooking(e, b)} className="mt-6 grid gap-3 border-t border-border pt-6 md:grid-cols-4">
+                        <p className="brew-eyebrow opacity-60 md:col-span-4">Convert to job</p>
+                        <select name="model_id" required aria-label="Model for job" className={fieldClass}>
+                          <option value="">Assign model…</option>
+                          {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                        </select>
+                        <input name="title" placeholder="Job title" aria-label="Job title" defaultValue={`${b.company} — ${b.project_type ?? "Booking"}`} className={fieldClass} />
+                        <input name="job_date" type="date" aria-label="Job start date" defaultValue={b.shoot_date ?? ""} className={fieldClass} />
+                        <input name="end_date" type="date" aria-label="Job end date" className={fieldClass} />
+                        <input name="location" placeholder="Location" aria-label="Job location" defaultValue={b.shoot_location ?? ""} className={fieldClass} />
+                        <input name="rate_amount" type="number" min="0" step="0.01" placeholder="Agreed fee" aria-label="Agreed fee" className={fieldClass} />
+                        <select name="currency" aria-label="Job currency" className={fieldClass}>
+                          {CURRENCY_CODES.map((c) => <option key={c}>{c}</option>)}
+                        </select>
+                        <select name="status" aria-label="Job status" defaultValue="confirmed" className={fieldClass}>
+                          {JOB_STATUSES.map((s) => <option key={s}>{s}</option>)}
+                        </select>
+                        <button type="submit" disabled={busy} className={`${btnClass} md:col-span-4`}>Create job from booking</button>
+                      </form>
+
                     </td>
                   </tr>
                 )}
@@ -549,7 +661,121 @@ function AdminDashboard() {
         </div>
       </Section>
 
+      <Section title="Model profiles — content editor">
+        <div className="border border-border p-6">
+          <select
+            aria-label="Model to edit"
+            value={cmsModel}
+            onChange={(e) => setCmsModel(e.target.value)}
+            className={fieldClass}
+          >
+            <option value="">Select a model…</option>
+            {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+          </select>
+
+          {selectedCmsModel ? (
+            <form key={selectedCmsModel.id} onSubmit={(e) => saveModelProfile(e, selectedCmsModel.id)} className="mt-4 grid gap-3 md:grid-cols-4">
+              <input name="name" required placeholder="Name" aria-label="Name" defaultValue={selectedCmsModel.name} className={fieldClass} />
+              <input name="slug" placeholder="URL slug" aria-label="URL slug" defaultValue={selectedCmsModel.slug} className={fieldClass} />
+              <select name="location" aria-label="Location" defaultValue={selectedCmsModel.location} className={fieldClass}>
+                <option>Accra</option>
+                <option>Cape Town</option>
+                <option>Other</option>
+              </select>
+              <input name="categories" placeholder="Categories (comma separated)" aria-label="Categories" defaultValue={selectedCmsModel.categories.join(", ")} className={fieldClass} />
+              <input name="cover_image" placeholder="Cover image URL" aria-label="Cover image URL" defaultValue={selectedCmsModel.cover_image ?? ""} className={`${fieldClass} md:col-span-4`} />
+              <input name="age" placeholder="Age" aria-label="Age" defaultValue={selectedCmsModel.age ?? ""} className={fieldClass} />
+              <input name="height" placeholder="Height" aria-label="Height" defaultValue={selectedCmsModel.height ?? ""} className={fieldClass} />
+              <input name="bust" placeholder="Bust" aria-label="Bust" defaultValue={selectedCmsModel.bust ?? ""} className={fieldClass} />
+              <input name="waist" placeholder="Waist" aria-label="Waist" defaultValue={selectedCmsModel.waist ?? ""} className={fieldClass} />
+              <input name="hips" placeholder="Hips" aria-label="Hips" defaultValue={selectedCmsModel.hips ?? ""} className={fieldClass} />
+              <input name="shoe" placeholder="Shoe" aria-label="Shoe" defaultValue={selectedCmsModel.shoe ?? ""} className={fieldClass} />
+              <input name="dress_size" placeholder="Dress size" aria-label="Dress size" defaultValue={selectedCmsModel.dress_size ?? ""} className={fieldClass} />
+              <input name="hair" placeholder="Hair" aria-label="Hair" defaultValue={selectedCmsModel.hair ?? ""} className={fieldClass} />
+              <input name="eyes" placeholder="Eyes" aria-label="Eyes" defaultValue={selectedCmsModel.eyes ?? ""} className={fieldClass} />
+              <input name="instagram" placeholder="Instagram" aria-label="Instagram" defaultValue={selectedCmsModel.instagram ?? ""} className={fieldClass} />
+              <input name="tiktok" placeholder="TikTok" aria-label="TikTok" defaultValue={selectedCmsModel.tiktok ?? ""} className={fieldClass} />
+              <select name="availability" aria-label="Availability" defaultValue={selectedCmsModel.availability} className={fieldClass}>
+                <option value="available">available</option>
+                <option value="on job">on job</option>
+                <option value="unavailable">unavailable</option>
+              </select>
+              <textarea name="bio" placeholder="Bio" aria-label="Bio" defaultValue={selectedCmsModel.bio ?? ""} className={`${fieldClass} h-28 py-3 md:col-span-4`} />
+              <input name="sort_order" type="number" placeholder="Homepage order" aria-label="Homepage order" defaultValue={String(selectedCmsModel.sort_order)} className={fieldClass} />
+              <label className="flex items-center gap-2 text-xs uppercase tracking-[0.15em]">
+                <input type="checkbox" name="published" defaultChecked={selectedCmsModel.published} /> Published
+              </label>
+              <label className="flex items-center gap-2 text-xs uppercase tracking-[0.15em]">
+                <input type="checkbox" name="featured" defaultChecked={selectedCmsModel.featured} /> Featured
+              </label>
+              <label className="flex items-center gap-2 text-xs uppercase tracking-[0.15em]">
+                <input type="checkbox" name="new_face" defaultChecked={selectedCmsModel.new_face} /> New face
+              </label>
+              <button type="submit" disabled={busy} className={`${btnClass} md:col-span-4`}>Save profile</button>
+            </form>
+          ) : (
+            <p className="mt-4 text-sm text-muted-foreground">Choose a model to edit their public profile content.</p>
+          )}
+        </div>
+      </Section>
+
+      <Section title="Homepage Models grid">
+        <p className="mb-4 text-sm text-muted-foreground">
+          The homepage grid shows the first 12 published models in this order. Lower numbers appear first.
+        </p>
+        {models.length === 0 ? <Empty>No model profiles yet.</Empty> : (
+          <Table head={["Order", "Model", "Location", "On homepage", "New face", ""]}>
+            {[...models].sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name)).map((m, i) => (
+              <tr key={m.id} className="border-t border-border">
+                <Td>
+                  <input
+                    type="number"
+                    aria-label={`Order for ${m.name}`}
+                    defaultValue={String(m.sort_order)}
+                    onBlur={(e) => {
+                      const v = Number(e.target.value || 0);
+                      if (v !== m.sort_order) patchModel(m.id, { sort_order: v });
+                    }}
+                    className="h-9 w-20 border border-border bg-background px-2 text-sm"
+                  />
+                </Td>
+                <Td>{m.name}{i < 12 && m.published ? <span className="ml-2 text-[10px] uppercase tracking-[0.2em] opacity-50">grid</span> : null}</Td>
+                <Td>{m.location}</Td>
+                <Td>
+                  <button
+                    type="button"
+                    onClick={() => patchModel(m.id, { published: !m.published })}
+                    className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                  >
+                    {m.published ? "Published" : "Hidden"}
+                  </button>
+                </Td>
+                <Td>
+                  <button
+                    type="button"
+                    onClick={() => patchModel(m.id, { new_face: !m.new_face })}
+                    className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                  >
+                    {m.new_face ? "Yes" : "No"}
+                  </button>
+                </Td>
+                <Td>
+                  <button
+                    type="button"
+                    onClick={() => setCmsModel(m.id)}
+                    className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                  >
+                    Edit
+                  </button>
+                </Td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Section>
+
       <Section title="Bank details">
+
         <div className="border border-border p-6">
           <select
             aria-label="Model for bank details"
@@ -652,36 +878,57 @@ function AdminDashboard() {
         {data.payments.length === 0 ? <Empty>No payments yet.</Empty> : (
           <Table head={["Model", "Amount", "Paid on", "Destination", "Status", "Approval"]}>
             {data.payments.map((p) => (
-              <tr key={p.id} className="border-t border-border">
-                <Td>{nameOf(p.model_id)}</Td>
-                <Td>{money(Number(p.amount), p.currency)}</Td>
-                <Td>{p.paid_at ?? "—"}</Td>
-                <Td>{p.payout_destination ?? payoutFor(p.model_id) ?? "—"}</Td>
-                <Td>
-                  <select
-                    aria-label="Payment status"
-                    value={p.status}
-                    onChange={(e) => updatePaymentStatus(p.id, e.target.value)}
-                    className="h-9 border border-border bg-background px-2 text-xs uppercase tracking-[0.15em]"
-                  >
-                    {PAYMENT_STATUSES.map((s) => <option key={s}>{s}</option>)}
-                  </select>
-                </Td>
-                <Td>
-                  {p.approved_at ? (
-                    <span className="text-xs uppercase tracking-[0.15em] opacity-70">Approved {p.approved_at.slice(0, 10)}</span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => approvePayment(p.id, payoutFor(p.model_id))}
-                      className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+              <Fragment key={p.id}>
+                <tr className="border-t border-border">
+                  <Td>{nameOf(p.model_id)}</Td>
+                  <Td>{money(Number(p.amount), p.currency)}</Td>
+                  <Td>{p.paid_at ?? "—"}</Td>
+                  <Td>{p.payout_destination ?? payoutFor(p.model_id) ?? "—"}</Td>
+                  <Td>
+                    <select
+                      aria-label="Payment status"
+                      value={p.status}
+                      onChange={(e) => updatePaymentStatus(p.id, e.target.value)}
+                      className="h-9 border border-border bg-background px-2 text-xs uppercase tracking-[0.15em]"
                     >
-                      Approve payout
-                    </button>
-                  )}
-                </Td>
-              </tr>
+                      {PAYMENT_STATUSES.map((s) => <option key={s}>{s}</option>)}
+                    </select>
+                  </Td>
+                  <Td>
+                    <div className="flex gap-4">
+                      {p.approved_at ? (
+                        <span className="text-xs uppercase tracking-[0.15em] opacity-70">Approved {p.approved_at.slice(0, 10)}</span>
+                      ) : null}
+                      <button
+                        type="button"
+                        onClick={() => setOpenPayout(openPayout === p.id ? null : p.id)}
+                        className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                      >
+                        {openPayout === p.id ? "Close" : p.approved_at ? "Edit payout" : "Approve payout"}
+                      </button>
+                    </div>
+                  </Td>
+                </tr>
+                {openPayout === p.id && (
+                  <tr className="border-t border-border bg-muted/30">
+                    <td colSpan={6} className="p-6">
+                      <form onSubmit={(e) => approvePayment(e, p.id)} className="grid gap-3 md:grid-cols-4">
+                        <input name="amount" type="number" min="0" step="0.01" required aria-label="Payout amount" placeholder="Payout amount" defaultValue={String(p.amount)} className={fieldClass} />
+                        <select name="currency" aria-label="Payout currency" defaultValue={p.currency} className={fieldClass}>
+                          {CURRENCY_CODES.map((c) => <option key={c}>{c}</option>)}
+                        </select>
+                        <input name="paid_at" type="date" required aria-label="Payout date" defaultValue={p.paid_at ?? new Date().toISOString().slice(0, 10)} className={fieldClass} />
+                        <input name="payout_destination" aria-label="Payout destination" placeholder="Payout destination" defaultValue={p.payout_destination ?? payoutFor(p.model_id)} className={fieldClass} />
+                        <button type="submit" disabled={busy} className={`${btnClass} md:col-span-4`}>
+                          {p.approved_at ? "Update payout" : "Approve payout"}
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
             ))}
+
           </Table>
         )}
       </Section>
