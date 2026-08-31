@@ -447,11 +447,90 @@ function AdminDashboard() {
   };
 
 
+  const shootRequests = data.shootRequests ?? [];
+  const pendingShoots = shootRequests.filter((s) => s.status === "pending");
+
+  /** Confirm a shoot date, (re)assign the model, log the job and the fee owed. */
+  const approveShoot = async (
+    e: React.FormEvent<HTMLFormElement>,
+    shoot: (typeof shootRequests)[number],
+  ) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const modelId = d["model_id"] || shoot.model_id;
+    const startDate = d["start_date"] || shoot.start_date;
+    const fee = Number(d["rate_amount"] || 0);
+    const currency = d["currency"] || "USD";
+    const title = d["title"] || shoot.title || "Confirmed shoot";
+    setBusy(true);
+
+    const { error: evErr } = await supabase
+      .from("model_calendar_events")
+      .update({
+        model_id: modelId,
+        start_date: startDate,
+        end_date: d["end_date"] || shoot.end_date,
+        title,
+        status: "confirmed",
+        notes: d["notes"] || shoot.notes,
+      })
+      .eq("id", shoot.id);
+    if (evErr) { setBusy(false); toast.error(evErr.message); return; }
+
+    const { data: job, error: jobErr } = await supabase
+      .from("jobs")
+      .insert({
+        model_id: modelId,
+        title,
+        client: d["client"] || null,
+        location: d["location"] || null,
+        job_date: startDate,
+        end_date: d["end_date"] || null,
+        status: "confirmed",
+        rate_amount: fee,
+        currency,
+        notes: "Confirmed from a calendar shoot request",
+      })
+      .select("id")
+      .maybeSingle();
+    if (jobErr) { setBusy(false); toast.error(jobErr.message); return; }
+
+    if (fee > 0) {
+      await supabase.from("payments").insert({
+        model_id: modelId,
+        job_id: job?.id ?? null,
+        amount: fee,
+        currency,
+        status: "pending",
+      });
+    }
+
+    await supabase.from("messages").insert({
+      model_id: modelId,
+      sender_role: "admin",
+      sender_name: "Brew Agency",
+      body: `Your shoot on ${startDate} is confirmed${fee > 0 ? ` — fee ${currency} ${fee.toLocaleString("en-US")}.` : "."}`,
+    });
+
+    setBusy(false);
+    setOpenShoot(null);
+    toast.success("Shoot confirmed — it now shows on the model's dashboard calendar.");
+    refresh();
+  };
+
+  const declineShoot = async (id: string) => {
+    const { error } = await supabase.from("model_calendar_events").update({ status: "declined" }).eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Shoot request declined.");
+    refresh();
+  };
+
   const payoutDetails = data.payoutDetails ?? [];
   const payoutOf = (modelId: string) => payoutDetails.find((p) => p.model_id === modelId);
   const selectedBankModel = models.find((m) => m.id === bankModel);
   const selectedBankDetails = selectedBankModel ? payoutOf(selectedBankModel.id) : undefined;
   const selectedCalendarModel = models.find((m) => m.id === calendarModel);
+  const selectedGalleryModel = models.find((m) => m.id === galleryModel);
   const selectedCmsModel = models.find((m) => m.id === cmsModel);
   const payoutFor = (modelId: string) => {
     const p = payoutOf(modelId);
@@ -466,7 +545,15 @@ function AdminDashboard() {
   const unreadFromModels = threadMessages.filter((m) => m.sender_role === "model" && !m.read_at);
   const unreadByModel = new Map<string, number>();
   for (const m of unreadFromModels) unreadByModel.set(m.model_id, (unreadByModel.get(m.model_id) ?? 0) + 1);
+  const lastMessageByModel = new Map<string, { body: string; created_at: string }>();
+  for (const m of threadMessages) {
+    const prev = lastMessageByModel.get(m.model_id);
+    if (!prev || m.created_at > prev.created_at) {
+      lastMessageByModel.set(m.model_id, { body: m.body, created_at: m.created_at });
+    }
+  }
   const selectedThreadModel = models.find((m) => m.id === messageModel);
+
 
   const accountRequests = data.accountRequests ?? [];
   const pendingAccounts = accountRequests.filter((r) => r.status === "pending");
