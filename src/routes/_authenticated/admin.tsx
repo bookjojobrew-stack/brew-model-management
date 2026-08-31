@@ -222,6 +222,108 @@ function AdminDashboard() {
     refresh();
   };
 
+  const applications = data.applications;
+  const pendingApps = applications.filter((a) => a.status !== "approved" && a.status !== "rejected");
+
+  const viewApplication = async (app: (typeof applications)[number]) => {
+    if (openApp === app.id) { setOpenApp(null); return; }
+    setOpenApp(app.id);
+    const paths = [app.headshot_url, app.fullbody_url, app.headshot_original_url, app.fullbody_original_url]
+      .filter((p): p is string => Boolean(p) && !photoUrls[p!]);
+    if (paths.length === 0) return;
+    try {
+      const signed = await signPaths({ data: { paths } });
+      setPhotoUrls((prev) => ({ ...prev, ...signed }));
+    } catch {
+      toast.error("Could not load application photos.");
+    }
+  };
+
+  const saveApplication = async (e: React.FormEvent<HTMLFormElement>, id: string) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    setBusy(true);
+    const { error } = await supabase
+      .from("applications")
+      .update({ status: d["status"]!, admin_notes: d["admin_notes"] || null })
+      .eq("id", id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Application updated.");
+    refresh();
+  };
+
+  const approveApplication = async (app: (typeof applications)[number]) => {
+    setBusy(true);
+    const { error } = await supabase.from("models").insert({
+      name: app.full_name,
+      slug: slugify(app.full_name),
+      location: app.city || "Accra",
+      age: app.age ?? null,
+      height: app.height ?? null,
+      bust: app.bust ?? null,
+      waist: app.waist ?? null,
+      hips: app.hips ?? null,
+      shoe: app.shoe ?? null,
+      hair: app.hair ?? null,
+      eyes: app.eyes ?? null,
+      instagram: app.instagram ?? null,
+      tiktok: app.tiktok ?? null,
+      published: false,
+    });
+    if (!error) await supabase.from("applications").update({ status: "approved" }).eq("id", app.id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success(`${app.full_name} added as an unpublished model profile.`);
+    refresh();
+  };
+
+  const saveBankDetails = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    setBusy(true);
+    const { error } = await supabase
+      .from("models")
+      .update({
+        bank_name: d["bank_name"] || null,
+        bank_account_name: d["bank_account_name"] || null,
+        bank_account_number: d["bank_account_number"] || null,
+        bank_branch_code: d["bank_branch_code"] || null,
+        mobile_money_number: d["mobile_money_number"] || null,
+        payout_notes: d["payout_notes"] || null,
+      })
+      .eq("id", d["model_id"]!);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Bank details saved.");
+    refresh();
+  };
+
+  const approvePayment = async (id: string, destination: string) => {
+    const { data: auth } = await supabase.auth.getUser();
+    const { error } = await supabase
+      .from("payments")
+      .update({
+        approved_at: new Date().toISOString(),
+        approved_by: auth.user?.id ?? null,
+        payout_destination: destination || null,
+      })
+      .eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Payment approved.");
+    refresh();
+  };
+
+  const selectedBankModel = models.find((m) => m.id === bankModel);
+  const payoutFor = (modelId: string) => {
+    const m = models.find((x) => x.id === modelId);
+    if (!m) return "";
+    if (m.bank_name || m.bank_account_number) {
+      return `${m.bank_name ?? ""} ${m.bank_account_number ?? ""}`.trim();
+    }
+    return m.mobile_money_number ? `MoMo ${m.mobile_money_number}` : "";
+  };
+
   const paidTotal = data.payments.filter((p) => p.status === "paid").reduce((a, p) => a + Number(p.amount), 0);
 
   return (
