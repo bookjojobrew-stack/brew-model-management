@@ -55,7 +55,37 @@ export function SiteFooter() {
                   rel="noreferrer noopener"
                   className="hover:underline"
                 >
-                  TikTok
+                  TikTok @brewmodels
+                </a>
+              )}
+              {contact["youtube"] && (
+                <a
+                  href={contact["youtube"]}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="hover:underline"
+                >
+                  YouTube {contact["youtube_handle"] ?? ""}
+                </a>
+              )}
+              {contact["x"] && (
+                <a
+                  href={contact["x"]}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="hover:underline"
+                >
+                  X {contact["x_handle"] ?? ""}
+                </a>
+              )}
+              {contact["facebook"] && (
+                <a
+                  href={contact["facebook"]}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="hover:underline"
+                >
+                  Facebook — Brew Model Management
                 </a>
               )}
             </div>
