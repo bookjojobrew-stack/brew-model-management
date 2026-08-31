@@ -1071,7 +1071,38 @@ function AdminDashboard() {
         )}
       </Section>
 
+      <Section title="Model gallery">
+        {models.length === 0 ? (
+          <Empty>Add a model profile to manage their gallery.</Empty>
+        ) : (
+          <div className="space-y-6">
+            <label className="block">
+              <span className="brew-eyebrow opacity-60">Model</span>
+              <select
+                value={galleryModel}
+                onChange={(e) => setGalleryModel(e.target.value)}
+                aria-label="Model gallery"
+                className="mt-2 h-12 w-full max-w-sm border border-border bg-background px-4 text-sm outline-none focus:border-foreground"
+              >
+                <option value="">Select a model…</option>
+                {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+              </select>
+            </label>
+            {selectedGalleryModel ? (
+              <ModelGalleryManager
+                key={selectedGalleryModel.id}
+                modelId={selectedGalleryModel.id}
+                modelName={selectedGalleryModel.name}
+              />
+            ) : (
+              <Empty>Select a model to upload and order the photos shown on their public profile.</Empty>
+            )}
+          </div>
+        )}
+      </Section>
+
       <Section title="Model calendars">
+
         {models.length === 0 ? (
           <Empty>Add a model profile to view calendars.</Empty>
         ) : (
