@@ -328,8 +328,7 @@ function AdminDashboard() {
 
   const saveModelProfile = async (e: React.FormEvent<HTMLFormElement>, id: string) => {
     e.preventDefault();
-    const form = e.currentTarget;
-    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     setBusy(true);
     const { error } = await supabase
       .from("models")
