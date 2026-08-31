@@ -490,6 +490,27 @@ function AdminDashboard() {
                         <textarea name="admin_notes" aria-label="Internal notes" placeholder="Internal notes" defaultValue={b.admin_notes ?? ""} className={`${fieldClass} h-24 py-3 md:col-span-3`} />
                         <button type="submit" disabled={busy} className={`${btnClass} md:col-span-3`}>Save booking</button>
                       </form>
+
+                      <form onSubmit={(e) => createJobFromBooking(e, b)} className="mt-6 grid gap-3 border-t border-border pt-6 md:grid-cols-4">
+                        <p className="brew-eyebrow opacity-60 md:col-span-4">Convert to job</p>
+                        <select name="model_id" required aria-label="Model for job" className={fieldClass}>
+                          <option value="">Assign model…</option>
+                          {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                        </select>
+                        <input name="title" placeholder="Job title" aria-label="Job title" defaultValue={`${b.company} — ${b.project_type ?? "Booking"}`} className={fieldClass} />
+                        <input name="job_date" type="date" aria-label="Job start date" defaultValue={b.shoot_date ?? ""} className={fieldClass} />
+                        <input name="end_date" type="date" aria-label="Job end date" className={fieldClass} />
+                        <input name="location" placeholder="Location" aria-label="Job location" defaultValue={b.shoot_location ?? ""} className={fieldClass} />
+                        <input name="rate_amount" type="number" min="0" step="0.01" placeholder="Agreed fee" aria-label="Agreed fee" className={fieldClass} />
+                        <select name="currency" aria-label="Job currency" className={fieldClass}>
+                          {CURRENCY_CODES.map((c) => <option key={c}>{c}</option>)}
+                        </select>
+                        <select name="status" aria-label="Job status" defaultValue="confirmed" className={fieldClass}>
+                          {JOB_STATUSES.map((s) => <option key={s}>{s}</option>)}
+                        </select>
+                        <button type="submit" disabled={busy} className={`${btnClass} md:col-span-4`}>Create job from booking</button>
+                      </form>
+
                     </td>
                   </tr>
                 )}
