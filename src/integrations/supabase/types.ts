@@ -348,6 +348,50 @@ export type Database = {
           },
         ]
       }
+      messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          model_id: string
+          read_at: string | null
+          sender_id: string | null
+          sender_name: string | null
+          sender_role: string
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          model_id: string
+          read_at?: string | null
+          sender_id?: string | null
+          sender_name?: string | null
+          sender_role: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          model_id?: string
+          read_at?: string | null
+          sender_id?: string | null
+          sender_name?: string | null
+          sender_role?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       model_images: {
         Row: {
           alt: string | null

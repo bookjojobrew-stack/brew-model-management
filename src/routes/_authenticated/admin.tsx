@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { signSubmissionPaths } from "@/lib/admin.functions";
 import { adminDecideAccountRequest } from "@/lib/accounts.functions";
+import { MessageThread } from "@/components/site/MessageThread";
 import { DashboardShell, StatCard, fieldClass, btnClass, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -43,6 +44,7 @@ function AdminDashboard() {
   const [photoUrls, setPhotoUrls] = useState<Record<string, string | null>>({});
   const [bankModel, setBankModel] = useState<string>("");
   const [cmsModel, setCmsModel] = useState<string>("");
+  const [messageModel, setMessageModel] = useState<string>("");
   const [openPayout, setOpenPayout] = useState<string | null>(null);
   const signPaths = useServerFn(signSubmissionPaths);
   const decideAccount = useServerFn(adminDecideAccountRequest);
@@ -54,7 +56,7 @@ function AdminDashboard() {
       const { data: auth } = await supabase.auth.getUser();
       const roles = await supabase.from("user_roles").select("role").eq("user_id", auth.user?.id ?? "");
       const isAdmin = (roles.data ?? []).some((r) => r.role === "admin" || r.role === "staff");
-      if (!isAdmin) return { isAdmin: false as const, models: [], jobs: [], payments: [], bookings: [], applications: [], accountRequests: [], profiles: [] };
+      if (!isAdmin) return { isAdmin: false as const, models: [], jobs: [], payments: [], bookings: [], applications: [], accountRequests: [], profiles: [], messages: [] };
       const [models, jobs, payments, profiles, bookings, applications] = await Promise.all([
         supabase.from("models").select("*").order("name"),
         supabase.from("jobs").select("*").order("job_date", { ascending: false }),
@@ -63,6 +65,7 @@ function AdminDashboard() {
         supabase.from("bookings").select("*").order("created_at", { ascending: false }),
         supabase.from("applications").select("*").order("created_at", { ascending: false }),
       ]);
+      const messages = await supabase.from("messages").select("id, model_id, sender_role, read_at");
       const accountRequests = await supabase
         .from("account_requests")
         .select("*")
@@ -76,6 +79,7 @@ function AdminDashboard() {
         bookings: bookings.data ?? [],
         applications: applications.data ?? [],
         accountRequests: accountRequests.data ?? [],
+        messages: messages.data ?? [],
       };
     },
   });
@@ -438,6 +442,12 @@ function AdminDashboard() {
     return m.mobile_money_number ? `MoMo ${m.mobile_money_number}` : "";
   };
 
+  const threadMessages = data.messages ?? [];
+  const unreadFromModels = threadMessages.filter((m) => m.sender_role === "model" && !m.read_at);
+  const unreadByModel = new Map<string, number>();
+  for (const m of unreadFromModels) unreadByModel.set(m.model_id, (unreadByModel.get(m.model_id) ?? 0) + 1);
+  const selectedThreadModel = models.find((m) => m.id === messageModel);
+
   const accountRequests = data.accountRequests ?? [];
   const pendingAccounts = accountRequests.filter((r) => r.status === "pending");
   const decidedAccounts = accountRequests.filter((r) => r.status !== "pending");
@@ -451,9 +461,47 @@ function AdminDashboard() {
         <div className="bg-background"><StatCard label="Models" value={String(models.length)} /></div>
         <div className="bg-background"><StatCard label="Jobs" value={String(data.jobs.length)} /></div>
         <div className="bg-background"><StatCard label="Applications" value={String(pendingApps.length)} hint={`${applications.length} total`} /></div>
+        <div className="bg-background"><StatCard label="Unread messages" value={String(unreadFromModels.length)} hint="From models" /></div>
         <div className="bg-background"><StatCard label="Pending accounts" value={String(pendingAccounts.length)} hint="Awaiting approval" /></div>
         <div className="bg-background"><StatCard label="Paid out" value={paidTotal.toLocaleString("en-US")} hint="Mixed currencies" /></div>
       </div>
+
+      <Section title="Messages">
+        {models.length === 0 ? (
+          <Empty>Add a model profile to start a conversation.</Empty>
+        ) : (
+          <div className="space-y-6">
+            <label className="block">
+              <span className="brew-eyebrow opacity-60">Model</span>
+              <select
+                value={messageModel}
+                onChange={(e) => setMessageModel(e.target.value)}
+                className="mt-2 h-12 w-full max-w-sm border border-border bg-background px-4 text-sm outline-none focus:border-foreground"
+              >
+                <option value="">Select a model…</option>
+                {models.map((m) => {
+                  const unread = unreadByModel.get(m.id) ?? 0;
+                  return (
+                    <option key={m.id} value={m.id}>
+                      {m.name}{unread ? ` (${unread} unread)` : ""}
+                    </option>
+                  );
+                })}
+              </select>
+            </label>
+            {selectedThreadModel ? (
+              <MessageThread
+                modelId={selectedThreadModel.id}
+                viewerRole="admin"
+                senderName="Brew Agency"
+                emptyLabel={`No messages with ${selectedThreadModel.name} yet.`}
+              />
+            ) : (
+              <Empty>Select a model to open their thread.</Empty>
+            )}
+          </div>
+        )}
+      </Section>
 
       <Section title="Pending accounts">
         {pendingAccounts.length === 0 ? (

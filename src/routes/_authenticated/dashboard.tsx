@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { DashboardShell, StatCard, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
+import { MessageThread } from "@/components/site/MessageThread";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -31,12 +32,18 @@ function ModelDashboard() {
   const { data, isLoading } = useQuery({
     queryKey: ["model-dashboard"],
     queryFn: async () => {
-      const [me, jobs, payments] = await Promise.all([
+      const [me, jobs, payments, messages] = await Promise.all([
         supabase.from("models").select("id, name, slug, location, availability").limit(1).maybeSingle(),
         supabase.from("jobs").select("*").order("job_date", { ascending: true }),
         supabase.from("payments").select("*").order("created_at", { ascending: false }),
+        supabase.from("messages").select("id, sender_role, read_at"),
       ]);
-      return { me: me.data, jobs: jobs.data ?? [], payments: payments.data ?? [] };
+      return {
+        me: me.data,
+        jobs: jobs.data ?? [],
+        payments: payments.data ?? [],
+        messages: messages.data ?? [],
+      };
     },
   });
 
@@ -63,6 +70,9 @@ function ModelDashboard() {
   const paid = payments.filter((p) => p.status === "paid" || p.approved_at);
   const pending = payments.filter((p) => p.status !== "paid" && !p.approved_at);
   const history = [...payments].sort((a, b) => (b.paid_at ?? b.created_at).localeCompare(a.paid_at ?? a.created_at));
+  const unreadMessages = (data.messages ?? []).filter(
+    (m) => m.sender_role === "admin" && !m.read_at,
+  ).length;
   const lastPayout = history.find((p) => p.paid_at && (p.status === "paid" || p.approved_at));
 
   return (
@@ -80,8 +90,18 @@ function ModelDashboard() {
         <div className="bg-background"><StatCard label="Outstanding" value={sumByCurrency(pending)} hint={`${pending.length} payment(s) pending`} /></div>
         <div className="bg-background"><StatCard label="Upcoming shoots" value={String(upcoming.length)} /></div>
         <div className="bg-background"><StatCard label="Completed jobs" value={String(completed.length)} /></div>
+        <div className="bg-background"><StatCard label="Unread messages" value={String(unreadMessages)} hint="From the agency" /></div>
       </div>
 
+
+      <Section title="Messages">
+        <MessageThread
+          modelId={data.me.id}
+          viewerRole="model"
+          senderName={data.me.name}
+          emptyLabel="No messages yet. Send the agency a note and they will reply here."
+        />
+      </Section>
 
       <Section title="Upcoming shoots">
         {upcoming.length === 0 ? (
