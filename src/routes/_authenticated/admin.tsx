@@ -405,6 +405,7 @@ function AdminDashboard() {
 
 
   const selectedBankModel = models.find((m) => m.id === bankModel);
+  const selectedCmsModel = models.find((m) => m.id === cmsModel);
   const payoutFor = (modelId: string) => {
     const m = models.find((x) => x.id === modelId);
     if (!m) return "";
