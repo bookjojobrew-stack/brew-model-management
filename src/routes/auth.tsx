@@ -37,7 +37,13 @@ function AuthPage() {
       return;
     }
     toast.success("Signed in.");
-    navigate({ to: "/" });
+    const { data: auth } = await supabase.auth.getUser();
+    const { data: roles } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", auth.user?.id ?? "");
+    const isAdmin = (roles ?? []).some((r) => r.role === "admin" || r.role === "staff");
+    navigate({ to: isAdmin ? "/admin" : "/dashboard" });
   };
 
   return (
