@@ -74,7 +74,7 @@ export const template = {
   displayName: 'Contact form notification',
   subject: (data: Record<string, any>) =>
     `New contact message — ${data['name'] || 'Website'}`,
-  to: 'info@brewmodels.com',
+  to: 'brewmodelmanagement@gmail.com',
   previewData: {
     name: 'Ama Mensah',
     email: 'ama@example.com',

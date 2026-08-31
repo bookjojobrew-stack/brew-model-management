@@ -88,7 +88,7 @@ export const template = {
   displayName: 'Model application notification',
   subject: (data: Record<string, any>) =>
     `New model application — ${data['full_name'] || 'Website'}`,
-  to: 'info@brewmodels.com',
+  to: 'brewmodelmanagement@gmail.com',
   previewData: {
     full_name: 'Houda K.',
     email: 'houda@example.com',
