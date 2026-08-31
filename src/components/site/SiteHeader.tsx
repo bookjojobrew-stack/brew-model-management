@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useSessionRole } from "@/hooks/useSessionRole";
 import brewLogo from "@/assets/brew-logo.png.asset.json";
 
 const NAV = [
@@ -18,6 +19,8 @@ export function SiteHeader() {
   const overlay = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { loading: authLoading, signedIn, isStaff } = useSessionRole();
+  const dashboardTo = isStaff ? "/admin" : "/dashboard";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -58,6 +61,23 @@ export function SiteHeader() {
                 {item.label}
               </Link>
             ))}
+            {!authLoading && (
+              signedIn ? (
+                <Link
+                  to={dashboardTo}
+                  className="brew-eyebrow opacity-70 transition-opacity hover:opacity-100"
+                >
+                  Dashboard
+                </Link>
+              ) : (
+                <Link
+                  to="/auth"
+                  className="brew-eyebrow opacity-70 transition-opacity hover:opacity-100"
+                >
+                  Login
+                </Link>
+              )
+            )}
           </nav>
 
           <button
@@ -95,6 +115,15 @@ export function SiteHeader() {
                 {item.label}
               </Link>
             ))}
+            {!authLoading && (
+              <Link
+                to={signedIn ? dashboardTo : "/auth"}
+                onClick={() => setOpen(false)}
+                className="brew-display text-4xl"
+              >
+                {signedIn ? "Dashboard" : "Login"}
+              </Link>
+            )}
           </nav>
         </div>
       )}

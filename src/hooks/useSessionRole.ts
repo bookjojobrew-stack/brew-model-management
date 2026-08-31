@@ -1,0 +1,40 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+
+export type SessionRole = {
+  loading: boolean;
+  signedIn: boolean;
+  isStaff: boolean;
+};
+
+export function useSessionRole(): SessionRole {
+  const [state, setState] = useState<SessionRole>({ loading: true, signedIn: false, isStaff: false });
+
+  useEffect(() => {
+    let active = true;
+
+    const load = async (userId: string | null) => {
+      if (!userId) {
+        if (active) setState({ loading: false, signedIn: false, isStaff: false });
+        return;
+      }
+      const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+      const isStaff = (data ?? []).some((r) => r.role === "admin" || r.role === "staff");
+      if (active) setState({ loading: false, signedIn: true, isStaff });
+    };
+
+    supabase.auth.getSession().then(({ data }) => load(data.session?.user.id ?? null));
+
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      load(session?.user.id ?? null);
+    });
+
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
+  return state;
+}

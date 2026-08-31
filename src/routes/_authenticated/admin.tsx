@@ -41,13 +41,15 @@ function AdminDashboard() {
       const roles = await supabase.from("user_roles").select("role").eq("user_id", auth.user?.id ?? "");
       const isAdmin = (roles.data ?? []).some((r) => r.role === "admin" || r.role === "staff");
       if (!isAdmin) return { isAdmin: false as const, models: [], jobs: [], payments: [] };
-      const [models, jobs, payments] = await Promise.all([
+      const [models, jobs, payments, profiles] = await Promise.all([
         supabase.from("models").select("id, name, slug, location, published, user_id").order("name"),
         supabase.from("jobs").select("*").order("job_date", { ascending: false }),
         supabase.from("payments").select("*").order("created_at", { ascending: false }),
+        supabase.from("profiles").select("id, email, full_name").order("created_at"),
       ]);
       return {
         isAdmin: true as const,
+        profiles: profiles.data ?? [],
         models: models.data ?? [],
         jobs: jobs.data ?? [],
         payments: payments.data ?? [],
@@ -70,6 +72,34 @@ function AdminDashboard() {
   }
 
   const models = data.models;
+  const profiles = data.profiles;
+  const linkedIds = new Set(models.map((m) => m.user_id).filter(Boolean) as string[]);
+  const unlinkedProfiles = profiles.filter((p) => !linkedIds.has(p.id));
+  const accountLabel = (id: string | null) => {
+    if (!id) return "—";
+    const p = profiles.find((x) => x.id === id);
+    return p ? (p.email ?? p.full_name ?? id) : id;
+  };
+
+  const linkAccount = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    setBusy(true);
+    const { error } = await supabase.from("models").update({ user_id: d["user_id"]! }).eq("id", d["model_id"]!);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Account linked.");
+    form.reset();
+    refresh();
+  };
+
+  const unlinkAccount = async (modelId: string) => {
+    const { error } = await supabase.from("models").update({ user_id: null }).eq("id", modelId);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Account unlinked.");
+    refresh();
+  };
   const nameOf = (id: string) => models.find((m) => m.id === id)?.name ?? "—";
 
   const addModel = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -171,6 +201,45 @@ function AdminDashboard() {
           <input name="user_id" placeholder="Login user ID (optional)" aria-label="Login user ID" className={fieldClass} />
           <button type="submit" disabled={busy} className={btnClass}>Create</button>
         </form>
+      </Section>
+
+      <Section title="Model accounts">
+        <form onSubmit={linkAccount} className="grid gap-3 border border-border p-6 md:grid-cols-3">
+          <select name="user_id" required aria-label="Registered account" className={fieldClass}>
+            <option value="">Registered account…</option>
+            {unlinkedProfiles.map((p) => (
+              <option key={p.id} value={p.id}>{p.email ?? p.full_name ?? p.id}</option>
+            ))}
+          </select>
+          <select name="model_id" required aria-label="Model profile" className={fieldClass}>
+            <option value="">Model profile…</option>
+            {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+          </select>
+          <button type="submit" disabled={busy} className={btnClass}>Link account</button>
+        </form>
+        <div className="mt-4">
+          {models.length === 0 ? <Empty>No model profiles yet.</Empty> : (
+            <Table head={["Model", "Linked account", ""]}>
+              {models.map((m) => (
+                <tr key={m.id} className="border-t border-border">
+                  <Td>{m.name}</Td>
+                  <Td>{accountLabel(m.user_id)}</Td>
+                  <Td>
+                    {m.user_id ? (
+                      <button
+                        type="button"
+                        onClick={() => unlinkAccount(m.id)}
+                        className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                      >
+                        Unlink
+                      </button>
+                    ) : "—"}
+                  </Td>
+                </tr>
+              ))}
+            </Table>
+          )}
+        </div>
       </Section>
 
       <Section title="Add job">
