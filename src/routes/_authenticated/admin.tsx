@@ -302,20 +302,108 @@ function AdminDashboard() {
     refresh();
   };
 
-  const approvePayment = async (id: string, destination: string) => {
+  const approvePayment = async (e: React.FormEvent<HTMLFormElement>, id: string) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     const { data: auth } = await supabase.auth.getUser();
+    setBusy(true);
     const { error } = await supabase
       .from("payments")
       .update({
+        amount: Number(d["amount"] || 0),
+        currency: d["currency"] || "USD",
+        paid_at: d["paid_at"] || null,
+        status: "paid",
         approved_at: new Date().toISOString(),
         approved_by: auth.user?.id ?? null,
-        payout_destination: destination || null,
+        payout_destination: d["payout_destination"] || null,
       })
       .eq("id", id);
+    setBusy(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("Payment approved.");
+    toast.success("Payout approved — the model's earnings are updated.");
+    setOpenPayout(null);
     refresh();
   };
+
+  const saveModelProfile = async (e: React.FormEvent<HTMLFormElement>, id: string) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    setBusy(true);
+    const { error } = await supabase
+      .from("models")
+      .update({
+        name: d["name"]!,
+        slug: d["slug"] ? slugify(d["slug"]) : slugify(d["name"]!),
+        location: d["location"] || "Accra",
+        categories: (d["categories"] ?? "").split(",").map((c) => c.trim()).filter(Boolean),
+        bio: d["bio"] || null,
+        cover_image: d["cover_image"] || null,
+        age: d["age"] || null,
+        height: d["height"] || null,
+        bust: d["bust"] || null,
+        waist: d["waist"] || null,
+        hips: d["hips"] || null,
+        shoe: d["shoe"] || null,
+        hair: d["hair"] || null,
+        eyes: d["eyes"] || null,
+        dress_size: d["dress_size"] || null,
+        instagram: d["instagram"] || null,
+        tiktok: d["tiktok"] || null,
+        availability: d["availability"] || "available",
+        sort_order: Number(d["sort_order"] || 0),
+        published: form["published"] instanceof HTMLInputElement ? form["published"].checked : false,
+        featured: form["featured"] instanceof HTMLInputElement ? form["featured"].checked : false,
+        new_face: form["new_face"] instanceof HTMLInputElement ? form["new_face"].checked : false,
+      })
+      .eq("id", id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Model profile saved.");
+    refresh();
+  };
+
+  const patchModel = async (id: string, patch: Record<string, unknown>) => {
+    const { error } = await supabase.from("models").update(patch).eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    refresh();
+  };
+
+  const createJobFromBooking = async (
+    e: React.FormEvent<HTMLFormElement>,
+    booking: (typeof data.bookings)[number],
+  ) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    setBusy(true);
+    const { error } = await supabase.from("jobs").insert({
+      model_id: d["model_id"]!,
+      title: d["title"] || `${booking.company} — ${booking.project_type ?? "Booking"}`,
+      client: booking.company,
+      project_type: booking.project_type,
+      location: d["location"] || booking.shoot_location,
+      job_date: d["job_date"] || booking.shoot_date,
+      end_date: d["end_date"] || null,
+      status: d["status"] || "confirmed",
+      rate_amount: Number(d["rate_amount"] || 0),
+      currency: d["currency"] || "USD",
+      notes: `From booking ${booking.reference}${booking.budget_range ? ` · budget ${booking.budget_range}` : ""}`,
+    });
+    if (!error) {
+      await supabase
+        .from("bookings")
+        .update({ status: "confirmed", assigned_models: nameOf(d["model_id"]!) })
+        .eq("id", booking.id);
+    }
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Job created — it now shows on the model's dashboard.");
+    form.reset();
+    refresh();
+  };
+
 
   const selectedBankModel = models.find((m) => m.id === bankModel);
   const payoutFor = (modelId: string) => {
