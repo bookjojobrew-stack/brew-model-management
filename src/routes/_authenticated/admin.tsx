@@ -239,7 +239,7 @@ function AdminDashboard() {
                     <select
                       aria-label="Booking status"
                       value={b.status}
-                      onChange={(e) => updateBooking(b.id, { status: e.target.value })}
+                      onChange={(e) => updateBooking(b.id, e.target.value)}
                       className="h-9 border border-border bg-background px-2 text-xs uppercase tracking-[0.15em]"
                     >
                       {BOOKING_STATUSES.map((s) => <option key={s}>{s}</option>)}
@@ -257,7 +257,7 @@ function AdminDashboard() {
                       {b.status !== "closed" && (
                         <button
                           type="button"
-                          onClick={() => updateBooking(b.id, { status: "closed" })}
+                          onClick={() => updateBooking(b.id, "closed")}
                           className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
                         >
                           Mark closed
