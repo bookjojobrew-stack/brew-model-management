@@ -49,7 +49,10 @@ function AdminDashboard() {
   const [cmsModel, setCmsModel] = useState<string>("");
   const [messageModel, setMessageModel] = useState<string>("");
   const [calendarModel, setCalendarModel] = useState<string>("");
+  const [galleryModel, setGalleryModel] = useState<string>("");
+  const [openShoot, setOpenShoot] = useState<string | null>(null);
   const [openPayout, setOpenPayout] = useState<string | null>(null);
+
   const signPaths = useServerFn(signSubmissionPaths);
   const decideAccount = useServerFn(adminDecideAccountRequest);
 
