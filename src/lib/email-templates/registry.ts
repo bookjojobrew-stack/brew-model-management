@@ -14,6 +14,9 @@ import { template as applicationNotification } from './application-notification'
 import { template as bookingNotification } from './booking-notification'
 import { template as registrationNotice } from './registration-notice'
 import { template as modelWelcome } from './model-welcome'
+import { template as registrationApproval } from './registration-approval'
+import { template as accountApproved } from './account-approved'
+import { template as accountRejected } from './account-rejected'
 
 /**
  * Template registry — maps template names to their React Email components.
@@ -24,4 +27,7 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'booking-notification': bookingNotification,
   'registration-notice': registrationNotice,
   'model-welcome': modelWelcome,
+  'registration-approval': registrationApproval,
+  'account-approved': accountApproved,
+  'account-rejected': accountRejected,
 }
