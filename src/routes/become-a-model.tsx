@@ -3,6 +3,11 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { LOCATIONS } from "@/lib/brew";
+import {
+  ACCEPTED_IMAGE_TYPES,
+  uploadApplicationImage,
+  validateFile,
+} from "@/lib/image-upload";
 import { notifyModelApplication } from "@/lib/notifications.functions";
 
 export const Route = createFileRoute("/become-a-model")({
