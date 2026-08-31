@@ -23,6 +23,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 const JOB_STATUSES = ["upcoming", "confirmed", "completed", "cancelled"] as const;
 const PAYMENT_STATUSES = ["pending", "paid", "overdue"] as const;
 const BOOKING_STATUSES = ["new", "contacted", "quoted", "confirmed", "closed", "cancelled"] as const;
+const APPLICATION_STATUSES = ["new", "reviewing", "shortlisted", "approved", "rejected"] as const;
 const CURRENCY_CODES = ["USD", "GHS", "ZAR"] as const;
 
 function money(amount: number, currency: string) {
