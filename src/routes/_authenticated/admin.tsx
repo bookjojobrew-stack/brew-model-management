@@ -41,7 +41,10 @@ function AdminDashboard() {
   const [openApp, setOpenApp] = useState<string | null>(null);
   const [photoUrls, setPhotoUrls] = useState<Record<string, string | null>>({});
   const [bankModel, setBankModel] = useState<string>("");
+  const [cmsModel, setCmsModel] = useState<string>("");
+  const [openPayout, setOpenPayout] = useState<string | null>(null);
   const signPaths = useServerFn(signSubmissionPaths);
+
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-dashboard"],
