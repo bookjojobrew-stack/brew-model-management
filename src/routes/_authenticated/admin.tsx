@@ -186,8 +186,8 @@ function AdminDashboard() {
   const bookings = data.bookings;
   const openBookings = bookings.filter((b) => b.status !== "closed" && b.status !== "cancelled");
 
-  const updateBooking = async (id: string, patch: Record<string, unknown>) => {
-    const { error } = await supabase.from("bookings").update(patch).eq("id", id);
+  const updateBooking = async (id: string, status: string) => {
+    const { error } = await supabase.from("bookings").update({ status }).eq("id", id);
     if (error) { toast.error(error.message); return; }
     refresh();
   };
