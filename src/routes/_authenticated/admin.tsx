@@ -332,6 +332,7 @@ function AdminDashboard() {
         <div className="bg-background"><StatCard label="Open bookings" value={String(openBookings.length)} hint={`${bookings.length} total`} /></div>
         <div className="bg-background"><StatCard label="Models" value={String(models.length)} /></div>
         <div className="bg-background"><StatCard label="Jobs" value={String(data.jobs.length)} /></div>
+        <div className="bg-background"><StatCard label="Applications" value={String(pendingApps.length)} hint={`${applications.length} total`} /></div>
         <div className="bg-background"><StatCard label="Paid out" value={paidTotal.toLocaleString("en-US")} hint="Mixed currencies" /></div>
       </div>
 
