@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { signSubmissionPaths } from "@/lib/admin.functions";
 import { adminDecideAccountRequest } from "@/lib/accounts.functions";
 import { MessageThread } from "@/components/site/MessageThread";
+import { ShootCalendar } from "@/components/site/ShootCalendar";
 import { DashboardShell, StatCard, fieldClass, btnClass, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -45,6 +46,7 @@ function AdminDashboard() {
   const [bankModel, setBankModel] = useState<string>("");
   const [cmsModel, setCmsModel] = useState<string>("");
   const [messageModel, setMessageModel] = useState<string>("");
+  const [calendarModel, setCalendarModel] = useState<string>("");
   const [openPayout, setOpenPayout] = useState<string | null>(null);
   const signPaths = useServerFn(signSubmissionPaths);
   const decideAccount = useServerFn(adminDecideAccountRequest);
@@ -56,14 +58,15 @@ function AdminDashboard() {
       const { data: auth } = await supabase.auth.getUser();
       const roles = await supabase.from("user_roles").select("role").eq("user_id", auth.user?.id ?? "");
       const isAdmin = (roles.data ?? []).some((r) => r.role === "admin" || r.role === "staff");
-      if (!isAdmin) return { isAdmin: false as const, models: [], jobs: [], payments: [], bookings: [], applications: [], accountRequests: [], profiles: [], messages: [] };
-      const [models, jobs, payments, profiles, bookings, applications] = await Promise.all([
+      if (!isAdmin) return { isAdmin: false as const, models: [], jobs: [], payments: [], bookings: [], applications: [], accountRequests: [], profiles: [], messages: [], payoutDetails: [] };
+      const [models, jobs, payments, profiles, bookings, applications, payoutDetails] = await Promise.all([
         supabase.from("models").select("*").order("name"),
         supabase.from("jobs").select("*").order("job_date", { ascending: false }),
         supabase.from("payments").select("*").order("created_at", { ascending: false }),
         supabase.from("profiles").select("id, email, full_name").order("created_at"),
         supabase.from("bookings").select("*").order("created_at", { ascending: false }),
         supabase.from("applications").select("*").order("created_at", { ascending: false }),
+        supabase.from("model_payout_details").select("*"),
       ]);
       const messages = await supabase.from("messages").select("id, model_id, sender_role, read_at");
       const accountRequests = await supabase
@@ -78,6 +81,7 @@ function AdminDashboard() {
         payments: payments.data ?? [],
         bookings: bookings.data ?? [],
         applications: applications.data ?? [],
+        payoutDetails: payoutDetails.data ?? [],
         accountRequests: accountRequests.data ?? [],
         messages: messages.data ?? [],
       };
@@ -300,16 +304,16 @@ function AdminDashboard() {
     const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     setBusy(true);
     const { error } = await supabase
-      .from("models")
-      .update({
+      .from("model_payout_details")
+      .upsert({
+        model_id: d["model_id"]!,
         bank_name: d["bank_name"] || null,
         bank_account_name: d["bank_account_name"] || null,
         bank_account_number: d["bank_account_number"] || null,
         bank_branch_code: d["bank_branch_code"] || null,
         mobile_money_number: d["mobile_money_number"] || null,
         payout_notes: d["payout_notes"] || null,
-      })
-      .eq("id", d["model_id"]!);
+      }, { onConflict: "model_id" });
     setBusy(false);
     if (error) { toast.error(error.message); return; }
     toast.success("Bank details saved.");
@@ -431,15 +435,19 @@ function AdminDashboard() {
   };
 
 
+  const payoutDetails = data.payoutDetails ?? [];
+  const payoutOf = (modelId: string) => payoutDetails.find((p) => p.model_id === modelId);
   const selectedBankModel = models.find((m) => m.id === bankModel);
+  const selectedBankDetails = selectedBankModel ? payoutOf(selectedBankModel.id) : undefined;
+  const selectedCalendarModel = models.find((m) => m.id === calendarModel);
   const selectedCmsModel = models.find((m) => m.id === cmsModel);
   const payoutFor = (modelId: string) => {
-    const m = models.find((x) => x.id === modelId);
-    if (!m) return "";
-    if (m.bank_name || m.bank_account_number) {
-      return `${m.bank_name ?? ""} ${m.bank_account_number ?? ""}`.trim();
+    const p = payoutOf(modelId);
+    if (!p) return "";
+    if (p.bank_name || p.bank_account_number) {
+      return `${p.bank_name ?? ""} ${p.bank_account_number ?? ""}`.trim();
     }
-    return m.mobile_money_number ? `MoMo ${m.mobile_money_number}` : "";
+    return p.mobile_money_number ? `MoMo ${p.mobile_money_number}` : "";
   };
 
   const threadMessages = data.messages ?? [];
@@ -886,6 +894,37 @@ function AdminDashboard() {
         )}
       </Section>
 
+      <Section title="Model calendars">
+        {models.length === 0 ? (
+          <Empty>Add a model profile to view calendars.</Empty>
+        ) : (
+          <div className="space-y-6">
+            <label className="block">
+              <span className="brew-eyebrow opacity-60">Model</span>
+              <select
+                value={calendarModel}
+                onChange={(e) => setCalendarModel(e.target.value)}
+                aria-label="Model calendar"
+                className="mt-2 h-12 w-full max-w-sm border border-border bg-background px-4 text-sm outline-none focus:border-foreground"
+              >
+                <option value="">Select a model…</option>
+                {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+              </select>
+            </label>
+            {selectedCalendarModel ? (
+              <ShootCalendar
+                key={selectedCalendarModel.id}
+                modelId={selectedCalendarModel.id}
+                viewerRole="admin"
+                emptyLabel={`No booked days for ${selectedCalendarModel.name} yet.`}
+              />
+            ) : (
+              <Empty>Select a model to see their booked days, blocked dates and shoot history.</Empty>
+            )}
+          </div>
+        )}
+      </Section>
+
       <Section title="Bank details">
 
         <div className="border border-border p-6">
@@ -902,12 +941,12 @@ function AdminDashboard() {
           {selectedBankModel ? (
             <form key={selectedBankModel.id} onSubmit={saveBankDetails} className="mt-4 grid gap-3 md:grid-cols-3">
               <input type="hidden" name="model_id" value={selectedBankModel.id} />
-              <input name="bank_name" placeholder="Bank name" aria-label="Bank name" defaultValue={selectedBankModel.bank_name ?? ""} className={fieldClass} />
-              <input name="bank_account_name" placeholder="Account name" aria-label="Account name" defaultValue={selectedBankModel.bank_account_name ?? ""} className={fieldClass} />
-              <input name="bank_account_number" placeholder="Account number" aria-label="Account number" defaultValue={selectedBankModel.bank_account_number ?? ""} className={fieldClass} />
-              <input name="bank_branch_code" placeholder="Branch / sort code" aria-label="Branch code" defaultValue={selectedBankModel.bank_branch_code ?? ""} className={fieldClass} />
-              <input name="mobile_money_number" placeholder="Mobile money number" aria-label="Mobile money number" defaultValue={selectedBankModel.mobile_money_number ?? ""} className={fieldClass} />
-              <input name="payout_notes" placeholder="Payout notes" aria-label="Payout notes" defaultValue={selectedBankModel.payout_notes ?? ""} className={fieldClass} />
+              <input name="bank_name" placeholder="Bank name" aria-label="Bank name" defaultValue={selectedBankDetails?.bank_name ?? ""} className={fieldClass} />
+              <input name="bank_account_name" placeholder="Account name" aria-label="Account name" defaultValue={selectedBankDetails?.bank_account_name ?? ""} className={fieldClass} />
+              <input name="bank_account_number" placeholder="Account number" aria-label="Account number" defaultValue={selectedBankDetails?.bank_account_number ?? ""} className={fieldClass} />
+              <input name="bank_branch_code" placeholder="Branch / sort code" aria-label="Branch code" defaultValue={selectedBankDetails?.bank_branch_code ?? ""} className={fieldClass} />
+              <input name="mobile_money_number" placeholder="Mobile money number" aria-label="Mobile money number" defaultValue={selectedBankDetails?.mobile_money_number ?? ""} className={fieldClass} />
+              <input name="payout_notes" placeholder="Payout notes" aria-label="Payout notes" defaultValue={selectedBankDetails?.payout_notes ?? ""} className={fieldClass} />
               <button type="submit" disabled={busy} className={`${btnClass} md:col-span-3`}>Save bank details</button>
             </form>
           ) : (

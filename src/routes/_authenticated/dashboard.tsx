@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { DashboardShell, StatCard, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
 import { MessageThread } from "@/components/site/MessageThread";
+import { ShootCalendar } from "@/components/site/ShootCalendar";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -93,6 +94,14 @@ function ModelDashboard() {
         <div className="bg-background"><StatCard label="Unread messages" value={String(unreadMessages)} hint="From the agency" /></div>
       </div>
 
+
+      <Section title="Calendar">
+        <ShootCalendar
+          modelId={data.me.id}
+          viewerRole="model"
+          emptyLabel="No dates booked yet. Request a shoot date or block out days you are unavailable."
+        />
+      </Section>
 
       <Section title="Messages">
         <MessageThread

@@ -392,6 +392,56 @@ export type Database = {
           },
         ]
       }
+      model_calendar_events: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          end_date: string | null
+          id: string
+          kind: string
+          model_id: string
+          notes: string | null
+          start_date: string
+          status: string
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          end_date?: string | null
+          id?: string
+          kind?: string
+          model_id: string
+          notes?: string | null
+          start_date: string
+          status?: string
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          end_date?: string | null
+          id?: string
+          kind?: string
+          model_id?: string
+          notes?: string | null
+          start_date?: string
+          status?: string
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "model_calendar_events_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       model_images: {
         Row: {
           alt: string | null
@@ -430,15 +480,55 @@ export type Database = {
           },
         ]
       }
+      model_payout_details: {
+        Row: {
+          bank_account_name: string | null
+          bank_account_number: string | null
+          bank_branch_code: string | null
+          bank_name: string | null
+          created_at: string
+          mobile_money_number: string | null
+          model_id: string
+          payout_notes: string | null
+          updated_at: string
+        }
+        Insert: {
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          bank_branch_code?: string | null
+          bank_name?: string | null
+          created_at?: string
+          mobile_money_number?: string | null
+          model_id: string
+          payout_notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          bank_branch_code?: string | null
+          bank_name?: string | null
+          created_at?: string
+          mobile_money_number?: string | null
+          model_id?: string
+          payout_notes?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "model_payout_details_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: true
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       models: {
         Row: {
           age: string | null
           archived: boolean
           availability: string
-          bank_account_name: string | null
-          bank_account_number: string | null
-          bank_branch_code: string | null
-          bank_name: string | null
           bio: string | null
           bust: string | null
           categories: string[]
@@ -453,10 +543,8 @@ export type Database = {
           id: string
           instagram: string | null
           location: string
-          mobile_money_number: string | null
           name: string
           new_face: boolean
-          payout_notes: string | null
           published: boolean
           shoe: string | null
           show_availability: boolean
@@ -471,10 +559,6 @@ export type Database = {
           age?: string | null
           archived?: boolean
           availability?: string
-          bank_account_name?: string | null
-          bank_account_number?: string | null
-          bank_branch_code?: string | null
-          bank_name?: string | null
           bio?: string | null
           bust?: string | null
           categories?: string[]
@@ -489,10 +573,8 @@ export type Database = {
           id?: string
           instagram?: string | null
           location?: string
-          mobile_money_number?: string | null
           name: string
           new_face?: boolean
-          payout_notes?: string | null
           published?: boolean
           shoe?: string | null
           show_availability?: boolean
@@ -507,10 +589,6 @@ export type Database = {
           age?: string | null
           archived?: boolean
           availability?: string
-          bank_account_name?: string | null
-          bank_account_number?: string | null
-          bank_branch_code?: string | null
-          bank_name?: string | null
           bio?: string | null
           bust?: string | null
           categories?: string[]
@@ -525,10 +603,8 @@ export type Database = {
           id?: string
           instagram?: string | null
           location?: string
-          mobile_money_number?: string | null
           name?: string
           new_face?: boolean
-          payout_notes?: string | null
           published?: boolean
           shoe?: string | null
           show_availability?: boolean
