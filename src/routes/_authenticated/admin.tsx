@@ -34,6 +34,7 @@ function slugify(v: string) {
 function AdminDashboard() {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
+  const [openBooking, setOpenBooking] = useState<string | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-dashboard"],
@@ -41,12 +42,13 @@ function AdminDashboard() {
       const { data: auth } = await supabase.auth.getUser();
       const roles = await supabase.from("user_roles").select("role").eq("user_id", auth.user?.id ?? "");
       const isAdmin = (roles.data ?? []).some((r) => r.role === "admin" || r.role === "staff");
-      if (!isAdmin) return { isAdmin: false as const, models: [], jobs: [], payments: [] };
-      const [models, jobs, payments, profiles] = await Promise.all([
+      if (!isAdmin) return { isAdmin: false as const, models: [], jobs: [], payments: [], bookings: [] };
+      const [models, jobs, payments, profiles, bookings] = await Promise.all([
         supabase.from("models").select("id, name, slug, location, published, user_id").order("name"),
         supabase.from("jobs").select("*").order("job_date", { ascending: false }),
         supabase.from("payments").select("*").order("created_at", { ascending: false }),
         supabase.from("profiles").select("id, email, full_name").order("created_at"),
+        supabase.from("bookings").select("*").order("created_at", { ascending: false }),
       ]);
       return {
         isAdmin: true as const,
@@ -54,6 +56,7 @@ function AdminDashboard() {
         models: models.data ?? [],
         jobs: jobs.data ?? [],
         payments: payments.data ?? [],
+        bookings: bookings.data ?? [],
       };
     },
   });
