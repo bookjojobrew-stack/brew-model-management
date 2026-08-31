@@ -763,36 +763,57 @@ function AdminDashboard() {
         {data.payments.length === 0 ? <Empty>No payments yet.</Empty> : (
           <Table head={["Model", "Amount", "Paid on", "Destination", "Status", "Approval"]}>
             {data.payments.map((p) => (
-              <tr key={p.id} className="border-t border-border">
-                <Td>{nameOf(p.model_id)}</Td>
-                <Td>{money(Number(p.amount), p.currency)}</Td>
-                <Td>{p.paid_at ?? "—"}</Td>
-                <Td>{p.payout_destination ?? payoutFor(p.model_id) ?? "—"}</Td>
-                <Td>
-                  <select
-                    aria-label="Payment status"
-                    value={p.status}
-                    onChange={(e) => updatePaymentStatus(p.id, e.target.value)}
-                    className="h-9 border border-border bg-background px-2 text-xs uppercase tracking-[0.15em]"
-                  >
-                    {PAYMENT_STATUSES.map((s) => <option key={s}>{s}</option>)}
-                  </select>
-                </Td>
-                <Td>
-                  {p.approved_at ? (
-                    <span className="text-xs uppercase tracking-[0.15em] opacity-70">Approved {p.approved_at.slice(0, 10)}</span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => approvePayment(p.id, payoutFor(p.model_id))}
-                      className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+              <Fragment key={p.id}>
+                <tr className="border-t border-border">
+                  <Td>{nameOf(p.model_id)}</Td>
+                  <Td>{money(Number(p.amount), p.currency)}</Td>
+                  <Td>{p.paid_at ?? "—"}</Td>
+                  <Td>{p.payout_destination ?? payoutFor(p.model_id) ?? "—"}</Td>
+                  <Td>
+                    <select
+                      aria-label="Payment status"
+                      value={p.status}
+                      onChange={(e) => updatePaymentStatus(p.id, e.target.value)}
+                      className="h-9 border border-border bg-background px-2 text-xs uppercase tracking-[0.15em]"
                     >
-                      Approve payout
-                    </button>
-                  )}
-                </Td>
-              </tr>
+                      {PAYMENT_STATUSES.map((s) => <option key={s}>{s}</option>)}
+                    </select>
+                  </Td>
+                  <Td>
+                    <div className="flex gap-4">
+                      {p.approved_at ? (
+                        <span className="text-xs uppercase tracking-[0.15em] opacity-70">Approved {p.approved_at.slice(0, 10)}</span>
+                      ) : null}
+                      <button
+                        type="button"
+                        onClick={() => setOpenPayout(openPayout === p.id ? null : p.id)}
+                        className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                      >
+                        {openPayout === p.id ? "Close" : p.approved_at ? "Edit payout" : "Approve payout"}
+                      </button>
+                    </div>
+                  </Td>
+                </tr>
+                {openPayout === p.id && (
+                  <tr className="border-t border-border bg-muted/30">
+                    <td colSpan={6} className="p-6">
+                      <form onSubmit={(e) => approvePayment(e, p.id)} className="grid gap-3 md:grid-cols-4">
+                        <input name="amount" type="number" min="0" step="0.01" required aria-label="Payout amount" placeholder="Payout amount" defaultValue={String(p.amount)} className={fieldClass} />
+                        <select name="currency" aria-label="Payout currency" defaultValue={p.currency} className={fieldClass}>
+                          {CURRENCY_CODES.map((c) => <option key={c}>{c}</option>)}
+                        </select>
+                        <input name="paid_at" type="date" required aria-label="Payout date" defaultValue={p.paid_at ?? new Date().toISOString().slice(0, 10)} className={fieldClass} />
+                        <input name="payout_destination" aria-label="Payout destination" placeholder="Payout destination" defaultValue={p.payout_destination ?? payoutFor(p.model_id)} className={fieldClass} />
+                        <button type="submit" disabled={busy} className={`${btnClass} md:col-span-4`}>
+                          {p.approved_at ? "Update payout" : "Approve payout"}
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
             ))}
+
           </Table>
         )}
       </Section>
