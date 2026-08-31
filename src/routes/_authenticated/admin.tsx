@@ -44,6 +44,7 @@ function AdminDashboard() {
   const [photoUrls, setPhotoUrls] = useState<Record<string, string | null>>({});
   const [bankModel, setBankModel] = useState<string>("");
   const [cmsModel, setCmsModel] = useState<string>("");
+  const [messageModel, setMessageModel] = useState<string>("");
   const [openPayout, setOpenPayout] = useState<string | null>(null);
   const signPaths = useServerFn(signSubmissionPaths);
   const decideAccount = useServerFn(adminDecideAccountRequest);
