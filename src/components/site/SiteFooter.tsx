@@ -45,7 +45,7 @@ export function SiteFooter() {
                   rel="noreferrer noopener"
                   className="hover:underline"
                 >
-                  Instagram
+                  Instagram @brewmodels
                 </a>
               )}
               {contact["tiktok"] && (
