@@ -549,6 +549,35 @@ function AdminDashboard() {
         </div>
       </Section>
 
+      <Section title="Bank details">
+        <div className="border border-border p-6">
+          <select
+            aria-label="Model for bank details"
+            value={bankModel}
+            onChange={(e) => setBankModel(e.target.value)}
+            className={fieldClass}
+          >
+            <option value="">Select a model…</option>
+            {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+          </select>
+
+          {selectedBankModel ? (
+            <form key={selectedBankModel.id} onSubmit={saveBankDetails} className="mt-4 grid gap-3 md:grid-cols-3">
+              <input type="hidden" name="model_id" value={selectedBankModel.id} />
+              <input name="bank_name" placeholder="Bank name" aria-label="Bank name" defaultValue={selectedBankModel.bank_name ?? ""} className={fieldClass} />
+              <input name="bank_account_name" placeholder="Account name" aria-label="Account name" defaultValue={selectedBankModel.bank_account_name ?? ""} className={fieldClass} />
+              <input name="bank_account_number" placeholder="Account number" aria-label="Account number" defaultValue={selectedBankModel.bank_account_number ?? ""} className={fieldClass} />
+              <input name="bank_branch_code" placeholder="Branch / sort code" aria-label="Branch code" defaultValue={selectedBankModel.bank_branch_code ?? ""} className={fieldClass} />
+              <input name="mobile_money_number" placeholder="Mobile money number" aria-label="Mobile money number" defaultValue={selectedBankModel.mobile_money_number ?? ""} className={fieldClass} />
+              <input name="payout_notes" placeholder="Payout notes" aria-label="Payout notes" defaultValue={selectedBankModel.payout_notes ?? ""} className={fieldClass} />
+              <button type="submit" disabled={busy} className={`${btnClass} md:col-span-3`}>Save bank details</button>
+            </form>
+          ) : (
+            <p className="mt-4 text-sm text-muted-foreground">Choose a model to record or update payout details.</p>
+          )}
+        </div>
+      </Section>
+
       <Section title="Add job">
         <form onSubmit={addJob} className="grid gap-3 border border-border p-6 md:grid-cols-4">
           <select name="model_id" required aria-label="Model" className={fieldClass}>
