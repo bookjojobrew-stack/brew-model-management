@@ -29,6 +29,8 @@ export const Route = createFileRoute("/")({
 function Home() {
   const models = (Route.useLoaderData() ?? []) as PublicModel[];
   const newFaces = models.filter((m) => m.new_face).slice(0, 3);
+  const HOME_MODEL_SLOTS = 12;
+  const boardModels = models.slice(0, HOME_MODEL_SLOTS);
 
   return (
     <main>
