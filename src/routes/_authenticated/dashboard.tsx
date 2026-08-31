@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { DashboardShell, StatCard } from "@/components/site/DashboardShell";
+import { DashboardShell, StatCard, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -137,36 +137,3 @@ function ModelDashboard() {
   );
 }
 
-export function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="mt-14">
-      <h2 className="brew-eyebrow opacity-60">{title}</h2>
-      <div className="mt-4">{children}</div>
-    </section>
-  );
-}
-
-export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="border border-dashed border-border p-6 text-sm text-muted-foreground">{children}</p>;
-}
-
-export function Table({ head, children }: { head: string[]; children: React.ReactNode }) {
-  return (
-    <div className="overflow-x-auto border border-border">
-      <table className="w-full min-w-[640px] text-left text-sm">
-        <thead>
-          <tr>
-            {head.map((h) => (
-              <th key={h} className="px-4 py-3 text-[10px] uppercase tracking-[0.2em] opacity-60">{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>{children}</tbody>
-      </table>
-    </div>
-  );
-}
-
-export function Td({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <td className={`px-4 py-3 align-top ${className ?? ""}`}>{children}</td>;
-}
