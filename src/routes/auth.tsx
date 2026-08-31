@@ -48,23 +48,13 @@ function AuthPage() {
           data: { full_name: d["full_name"] ?? "" },
         },
       });
+      setBusy(false);
       if (error) {
-        setBusy(false);
         toast.error(error.message);
         return;
       }
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: d["email"]!,
-        password: d["password"]!,
-      });
-      setBusy(false);
-      if (signInError) {
-        toast.success("Account created. Please sign in.");
-        setMode("signin");
-        return;
-      }
-      toast.success("Account created.");
-      await routeByRole();
+      toast.success("Check your email to confirm your account before signing in.");
+      setMode("signin");
       return;
     }
 
