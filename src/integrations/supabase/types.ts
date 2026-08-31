@@ -235,6 +235,65 @@ export type Database = {
         }
         Relationships: []
       }
+      jobs: {
+        Row: {
+          client: string | null
+          created_at: string
+          currency: string
+          end_date: string | null
+          id: string
+          job_date: string | null
+          location: string | null
+          model_id: string
+          notes: string | null
+          project_type: string | null
+          rate_amount: number
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          client?: string | null
+          created_at?: string
+          currency?: string
+          end_date?: string | null
+          id?: string
+          job_date?: string | null
+          location?: string | null
+          model_id: string
+          notes?: string | null
+          project_type?: string | null
+          rate_amount?: number
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          client?: string | null
+          created_at?: string
+          currency?: string
+          end_date?: string | null
+          id?: string
+          job_date?: string | null
+          location?: string | null
+          model_id?: string
+          notes?: string | null
+          project_type?: string | null
+          rate_amount?: number
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jobs_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       model_images: {
         Row: {
           alt: string | null
@@ -301,6 +360,7 @@ export type Database = {
           sort_order: number
           tiktok: string | null
           updated_at: string
+          user_id: string | null
           waist: string | null
         }
         Insert: {
@@ -330,6 +390,7 @@ export type Database = {
           sort_order?: number
           tiktok?: string | null
           updated_at?: string
+          user_id?: string | null
           waist?: string | null
         }
         Update: {
@@ -359,6 +420,7 @@ export type Database = {
           sort_order?: number
           tiktok?: string | null
           updated_at?: string
+          user_id?: string | null
           waist?: string | null
         }
         Relationships: []
@@ -401,6 +463,63 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      payments: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          job_id: string | null
+          method: string | null
+          model_id: string
+          notes: string | null
+          paid_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          job_id?: string | null
+          method?: string | null
+          model_id: string
+          notes?: string | null
+          paid_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          job_id?: string | null
+          method?: string | null
+          model_id?: string
+          notes?: string | null
+          paid_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -467,6 +586,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      current_model_id: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
