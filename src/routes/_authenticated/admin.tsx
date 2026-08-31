@@ -660,7 +660,121 @@ function AdminDashboard() {
         </div>
       </Section>
 
+      <Section title="Model profiles — content editor">
+        <div className="border border-border p-6">
+          <select
+            aria-label="Model to edit"
+            value={cmsModel}
+            onChange={(e) => setCmsModel(e.target.value)}
+            className={fieldClass}
+          >
+            <option value="">Select a model…</option>
+            {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+          </select>
+
+          {selectedCmsModel ? (
+            <form key={selectedCmsModel.id} onSubmit={(e) => saveModelProfile(e, selectedCmsModel.id)} className="mt-4 grid gap-3 md:grid-cols-4">
+              <input name="name" required placeholder="Name" aria-label="Name" defaultValue={selectedCmsModel.name} className={fieldClass} />
+              <input name="slug" placeholder="URL slug" aria-label="URL slug" defaultValue={selectedCmsModel.slug} className={fieldClass} />
+              <select name="location" aria-label="Location" defaultValue={selectedCmsModel.location} className={fieldClass}>
+                <option>Accra</option>
+                <option>Cape Town</option>
+                <option>Other</option>
+              </select>
+              <input name="categories" placeholder="Categories (comma separated)" aria-label="Categories" defaultValue={selectedCmsModel.categories.join(", ")} className={fieldClass} />
+              <input name="cover_image" placeholder="Cover image URL" aria-label="Cover image URL" defaultValue={selectedCmsModel.cover_image ?? ""} className={`${fieldClass} md:col-span-4`} />
+              <input name="age" placeholder="Age" aria-label="Age" defaultValue={selectedCmsModel.age ?? ""} className={fieldClass} />
+              <input name="height" placeholder="Height" aria-label="Height" defaultValue={selectedCmsModel.height ?? ""} className={fieldClass} />
+              <input name="bust" placeholder="Bust" aria-label="Bust" defaultValue={selectedCmsModel.bust ?? ""} className={fieldClass} />
+              <input name="waist" placeholder="Waist" aria-label="Waist" defaultValue={selectedCmsModel.waist ?? ""} className={fieldClass} />
+              <input name="hips" placeholder="Hips" aria-label="Hips" defaultValue={selectedCmsModel.hips ?? ""} className={fieldClass} />
+              <input name="shoe" placeholder="Shoe" aria-label="Shoe" defaultValue={selectedCmsModel.shoe ?? ""} className={fieldClass} />
+              <input name="dress_size" placeholder="Dress size" aria-label="Dress size" defaultValue={selectedCmsModel.dress_size ?? ""} className={fieldClass} />
+              <input name="hair" placeholder="Hair" aria-label="Hair" defaultValue={selectedCmsModel.hair ?? ""} className={fieldClass} />
+              <input name="eyes" placeholder="Eyes" aria-label="Eyes" defaultValue={selectedCmsModel.eyes ?? ""} className={fieldClass} />
+              <input name="instagram" placeholder="Instagram" aria-label="Instagram" defaultValue={selectedCmsModel.instagram ?? ""} className={fieldClass} />
+              <input name="tiktok" placeholder="TikTok" aria-label="TikTok" defaultValue={selectedCmsModel.tiktok ?? ""} className={fieldClass} />
+              <select name="availability" aria-label="Availability" defaultValue={selectedCmsModel.availability} className={fieldClass}>
+                <option value="available">available</option>
+                <option value="on job">on job</option>
+                <option value="unavailable">unavailable</option>
+              </select>
+              <textarea name="bio" placeholder="Bio" aria-label="Bio" defaultValue={selectedCmsModel.bio ?? ""} className={`${fieldClass} h-28 py-3 md:col-span-4`} />
+              <input name="sort_order" type="number" placeholder="Homepage order" aria-label="Homepage order" defaultValue={String(selectedCmsModel.sort_order)} className={fieldClass} />
+              <label className="flex items-center gap-2 text-xs uppercase tracking-[0.15em]">
+                <input type="checkbox" name="published" defaultChecked={selectedCmsModel.published} /> Published
+              </label>
+              <label className="flex items-center gap-2 text-xs uppercase tracking-[0.15em]">
+                <input type="checkbox" name="featured" defaultChecked={selectedCmsModel.featured} /> Featured
+              </label>
+              <label className="flex items-center gap-2 text-xs uppercase tracking-[0.15em]">
+                <input type="checkbox" name="new_face" defaultChecked={selectedCmsModel.new_face} /> New face
+              </label>
+              <button type="submit" disabled={busy} className={`${btnClass} md:col-span-4`}>Save profile</button>
+            </form>
+          ) : (
+            <p className="mt-4 text-sm text-muted-foreground">Choose a model to edit their public profile content.</p>
+          )}
+        </div>
+      </Section>
+
+      <Section title="Homepage Models grid">
+        <p className="mb-4 text-sm text-muted-foreground">
+          The homepage grid shows the first 12 published models in this order. Lower numbers appear first.
+        </p>
+        {models.length === 0 ? <Empty>No model profiles yet.</Empty> : (
+          <Table head={["Order", "Model", "Location", "On homepage", "New face", ""]}>
+            {[...models].sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name)).map((m, i) => (
+              <tr key={m.id} className="border-t border-border">
+                <Td>
+                  <input
+                    type="number"
+                    aria-label={`Order for ${m.name}`}
+                    defaultValue={String(m.sort_order)}
+                    onBlur={(e) => {
+                      const v = Number(e.target.value || 0);
+                      if (v !== m.sort_order) patchModel(m.id, { sort_order: v });
+                    }}
+                    className="h-9 w-20 border border-border bg-background px-2 text-sm"
+                  />
+                </Td>
+                <Td>{m.name}{i < 12 && m.published ? <span className="ml-2 text-[10px] uppercase tracking-[0.2em] opacity-50">grid</span> : null}</Td>
+                <Td>{m.location}</Td>
+                <Td>
+                  <button
+                    type="button"
+                    onClick={() => patchModel(m.id, { published: !m.published })}
+                    className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                  >
+                    {m.published ? "Published" : "Hidden"}
+                  </button>
+                </Td>
+                <Td>
+                  <button
+                    type="button"
+                    onClick={() => patchModel(m.id, { new_face: !m.new_face })}
+                    className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                  >
+                    {m.new_face ? "Yes" : "No"}
+                  </button>
+                </Td>
+                <Td>
+                  <button
+                    type="button"
+                    onClick={() => setCmsModel(m.id)}
+                    className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                  >
+                    Edit
+                  </button>
+                </Td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Section>
+
       <Section title="Bank details">
+
         <div className="border border-border p-6">
           <select
             aria-label="Model for bank details"
