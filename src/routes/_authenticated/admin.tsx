@@ -353,9 +353,9 @@ function AdminDashboard() {
         tiktok: d["tiktok"] || null,
         availability: d["availability"] || "available",
         sort_order: Number(d["sort_order"] || 0),
-        published: form["published"] instanceof HTMLInputElement ? form["published"].checked : false,
-        featured: form["featured"] instanceof HTMLInputElement ? form["featured"].checked : false,
-        new_face: form["new_face"] instanceof HTMLInputElement ? form["new_face"].checked : false,
+        published: d["published"] === "on",
+        featured: d["featured"] === "on",
+        new_face: d["new_face"] === "on",
       })
       .eq("id", id);
     setBusy(false);
