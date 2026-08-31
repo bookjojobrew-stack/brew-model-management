@@ -3,6 +3,11 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { LOCATIONS } from "@/lib/brew";
+import {
+  ACCEPTED_IMAGE_TYPES,
+  uploadApplicationImage,
+  validateFile,
+} from "@/lib/image-upload";
 import { notifyModelApplication } from "@/lib/notifications.functions";
 
 export const Route = createFileRoute("/become-a-model")({
@@ -29,17 +34,57 @@ const field =
 
 function ApplyPage() {
   const [busy, setBusy] = useState(false);
+  const [headshot, setHeadshot] = useState<File | null>(null);
+  const [fullbody, setFullbody] = useState<File | null>(null);
+
+  const pick = (setter: (f: File | null) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+    if (!file) return setter(null);
+    const problem = validateFile(file);
+    if (problem) {
+      e.target.value = "";
+      setter(null);
+      toast.error(problem);
+      return;
+    }
+    setter(file);
+  };
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    const d = Object.fromEntries(new FormData(form)) as unknown as Record<string, string>;
+
+    if (!headshot || !fullbody) {
+      toast.error("Both a headshot and a full-length photo are required.");
+      return;
+    }
+
     setBusy(true);
+
+    let uploads;
+    try {
+      const folder = crypto.randomUUID();
+      const [head, full] = await Promise.all([
+        uploadApplicationImage(folder, "headshot", headshot),
+        uploadApplicationImage(folder, "fullbody", fullbody),
+      ]);
+      uploads = { head, full };
+      if (head.lowResolution || full.lowResolution) {
+        toast.warning("Photos below 1200 × 1800px were accepted, but higher resolution is preferred.");
+      }
+    } catch {
+      setBusy(false);
+      toast.error("Photo upload failed. Please try again.");
+      return;
+    }
+
     const { error } = await supabase.from("applications").insert({
       full_name: d["full_name"] ?? "",
       email: d["email"] ?? "",
       phone: d["phone"] || null,
       city: d["location"] ?? "",
+      age: d["age"] || null,
       height: d["height"] || null,
       bust: d["bust"] || null,
       waist: d["waist"] || null,
@@ -47,6 +92,10 @@ function ApplyPage() {
       shoe: d["shoe"] || null,
       instagram: d["instagram"] || null,
       experience: d["experience"] || null,
+      headshot_url: uploads.head.webPath,
+      fullbody_url: uploads.full.webPath,
+      headshot_original_url: uploads.head.originalPath,
+      fullbody_original_url: uploads.full.originalPath,
     });
     if (error) {
       setBusy(false);
@@ -74,6 +123,8 @@ function ApplyPage() {
     }
     setBusy(false);
     form.reset();
+    setHeadshot(null);
+    setFullbody(null);
     toast.success("Application received — our scouting team reviews every submission.");
   };
 
@@ -88,6 +139,16 @@ function ApplyPage() {
         <input name="full_name" required placeholder="Full name" aria-label="Full name" className={field} />
         <input name="email" type="email" required placeholder="Email" aria-label="Email" className={field} />
         <input name="phone" placeholder="Phone" aria-label="Phone" className={field} />
+        <input
+          name="age"
+          type="number"
+          min={14}
+          max={80}
+          required
+          placeholder="Age"
+          aria-label="Age"
+          className={field}
+        />
         <select name="location" required aria-label="Location" className={field}>
           {LOCATIONS.map((l) => (
             <option key={l} value={l}>
@@ -106,6 +167,50 @@ function ApplyPage() {
           aria-label="Instagram handle"
           className={`${field} md:col-span-2`}
         />
+
+        <div className="border border-border p-5 md:col-span-2">
+          <p className="brew-eyebrow">Upload a headshot — required</p>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Recent photo, hair pulled back, no makeup or minimal natural makeup, no filters, looking
+            directly at the camera, high resolution.
+          </p>
+          <input
+            type="file"
+            required
+            accept={ACCEPTED_IMAGE_TYPES}
+            aria-label="Upload a headshot"
+            onChange={pick(setHeadshot)}
+            className="mt-4 block w-full text-sm file:mr-4 file:border file:border-border file:bg-background file:px-4 file:py-2 file:text-xs file:uppercase file:tracking-widest"
+          />
+          {headshot ? (
+            <p className="mt-2 text-xs text-muted-foreground">{headshot.name}</p>
+          ) : null}
+        </div>
+
+        <div className="border border-border p-5 md:col-span-2">
+          <p className="brew-eyebrow">Upload a full-length photo — required</p>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Full body visible, fitted clothing with no oversized layers, standing naturally facing the
+            camera, plain background and good lighting.
+          </p>
+          <input
+            type="file"
+            required
+            accept={ACCEPTED_IMAGE_TYPES}
+            aria-label="Upload a full-length photo"
+            onChange={pick(setFullbody)}
+            className="mt-4 block w-full text-sm file:mr-4 file:border file:border-border file:bg-background file:px-4 file:py-2 file:text-xs file:uppercase file:tracking-widest"
+          />
+          {fullbody ? (
+            <p className="mt-2 text-xs text-muted-foreground">{fullbody.name}</p>
+          ) : null}
+        </div>
+
+        <p className="text-xs text-muted-foreground md:col-span-2">
+          JPG, JPEG or HEIC · max 20MB per image · minimum 1200 × 1800px, higher preferred. Uploads are
+          compressed for fast loading while your originals are kept for review.
+        </p>
+
         <textarea
           name="experience"
           rows={5}
@@ -124,3 +229,4 @@ function ApplyPage() {
     </main>
   );
 }
+
