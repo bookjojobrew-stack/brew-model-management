@@ -50,12 +50,20 @@ function AuthPage() {
           data: { full_name: d["full_name"] ?? "" },
         },
       });
-      setBusy(false);
       if (error) {
+        setBusy(false);
         toast.error(error.message);
         return;
       }
-      toast.success("Check your email to confirm your account before signing in.");
+      try {
+        await notifyModelRegistration({
+          data: { email: d["email"]!, full_name: d["full_name"] || undefined },
+        });
+      } catch {
+        // registration still succeeds if the admin notice cannot be sent
+      }
+      setBusy(false);
+      toast.success("Check your email for the verification link to activate your account.");
       setMode("signin");
       return;
     }
@@ -70,6 +78,7 @@ function AuthPage() {
       return;
     }
     toast.success("Signed in.");
+    void sendWelcomeEmail().catch(() => undefined);
     await routeByRole();
   };
 
