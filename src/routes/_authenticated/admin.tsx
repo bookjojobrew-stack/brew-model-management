@@ -573,42 +573,120 @@ function AdminDashboard() {
         <div className="bg-background"><StatCard label="Paid out" value={paidTotal.toLocaleString("en-US")} hint="Mixed currencies" /></div>
       </div>
 
-      <Section title="Messages">
+      <Section title="Shoot approvals">
+        {shootRequests.length === 0 ? (
+          <Empty>No shoot dates requested yet.</Empty>
+        ) : (
+          <Table head={["Date", "Model", "Shoot", "Status", ""]}>
+            {shootRequests.map((s) => (
+              <Fragment key={s.id}>
+                <tr className="border-t border-border">
+                  <Td>{s.start_date}{s.end_date && s.end_date !== s.start_date ? ` → ${s.end_date}` : ""}</Td>
+                  <Td>{nameOf(s.model_id)}</Td>
+                  <Td>{s.title ?? "Shoot"}</Td>
+                  <Td className="text-xs uppercase tracking-[0.15em]">{s.status}</Td>
+                  <Td>
+                    <div className="flex flex-wrap gap-4">
+                      <button
+                        type="button"
+                        onClick={() => setOpenShoot(openShoot === s.id ? null : s.id)}
+                        className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                      >
+                        {openShoot === s.id ? "Close" : s.status === "confirmed" ? "Re-approve" : "Approve"}
+                      </button>
+                      {s.status !== "declined" && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => declineShoot(s.id)}
+                          className="text-xs uppercase tracking-[0.15em] underline underline-offset-4 opacity-70"
+                        >
+                          Decline
+                        </button>
+                      )}
+                    </div>
+                  </Td>
+                </tr>
+                {openShoot === s.id && (
+                  <tr className="border-t border-border bg-muted/30">
+                    <td colSpan={5} className="p-6">
+                      <form onSubmit={(e) => approveShoot(e, s)} className="grid gap-3 md:grid-cols-4">
+                        <select name="model_id" aria-label="Assign model" defaultValue={s.model_id} className={fieldClass}>
+                          {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                        </select>
+                        <input name="title" aria-label="Shoot title" placeholder="Shoot title" defaultValue={s.title ?? ""} className={fieldClass} />
+                        <input name="start_date" type="date" required aria-label="Shoot date" defaultValue={s.start_date} className={fieldClass} />
+                        <input name="end_date" type="date" aria-label="End date" defaultValue={s.end_date ?? ""} className={fieldClass} />
+                        <input name="client" aria-label="Client" placeholder="Client" className={fieldClass} />
+                        <input name="location" aria-label="Location" placeholder="Location" className={fieldClass} />
+                        <input name="rate_amount" type="number" min="0" step="0.01" aria-label="Model fee" placeholder="Model fee (earnings)" className={fieldClass} />
+                        <select name="currency" aria-label="Currency" className={fieldClass}>
+                          {CURRENCY_CODES.map((c) => <option key={c}>{c}</option>)}
+                        </select>
+                        <textarea name="notes" aria-label="Notes" placeholder="Notes for the model" defaultValue={s.notes ?? ""} className={`${fieldClass} h-24 py-3 md:col-span-4`} />
+                        <button type="submit" disabled={busy} className={`${btnClass} md:col-span-4`}>
+                          Confirm shoot &amp; update earnings
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            ))}
+          </Table>
+        )}
+      </Section>
+
+      <Section title="Model inbox">
         {models.length === 0 ? (
           <Empty>Add a model profile to start a conversation.</Empty>
         ) : (
-          <div className="space-y-6">
-            <label className="block">
-              <span className="brew-eyebrow opacity-60">Model</span>
-              <select
-                value={messageModel}
-                onChange={(e) => setMessageModel(e.target.value)}
-                className="mt-2 h-12 w-full max-w-sm border border-border bg-background px-4 text-sm outline-none focus:border-foreground"
-              >
-                <option value="">Select a model…</option>
-                {models.map((m) => {
-                  const unread = unreadByModel.get(m.id) ?? 0;
-                  return (
-                    <option key={m.id} value={m.id}>
-                      {m.name}{unread ? ` (${unread} unread)` : ""}
-                    </option>
-                  );
-                })}
-              </select>
-            </label>
-            {selectedThreadModel ? (
-              <MessageThread
-                modelId={selectedThreadModel.id}
-                viewerRole="admin"
-                senderName="Brew Agency"
-                emptyLabel={`No messages with ${selectedThreadModel.name} yet.`}
-              />
-            ) : (
-              <Empty>Select a model to open their thread.</Empty>
-            )}
+          <div className="grid gap-px bg-border lg:grid-cols-[300px_1fr]">
+            <ul className="max-h-[520px] overflow-y-auto bg-background">
+              {models.map((m) => {
+                const unread = unreadByModel.get(m.id) ?? 0;
+                const last = lastMessageByModel.get(m.id);
+                const active = messageModel === m.id;
+                return (
+                  <li key={m.id}>
+                    <button
+                      type="button"
+                      onClick={() => setMessageModel(m.id)}
+                      className={`w-full border-b border-border px-5 py-4 text-left transition-colors ${active ? "bg-foreground text-background" : "hover:bg-muted/50"}`}
+                    >
+                      <span className="flex items-center justify-between gap-3">
+                        <span className="text-sm">{m.name}</span>
+                        {unread > 0 && (
+                          <span className={`px-2 py-0.5 text-[10px] uppercase tracking-[0.2em] ${active ? "bg-background text-foreground" : "bg-foreground text-background"}`}>
+                            {unread}
+                          </span>
+                        )}
+                      </span>
+                      <span className={`mt-1 block truncate text-xs ${active ? "opacity-70" : "text-muted-foreground"}`}>
+                        {last ? last.body : "No messages yet"}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="bg-background p-0 lg:p-6">
+              {selectedThreadModel ? (
+                <MessageThread
+                  key={selectedThreadModel.id}
+                  modelId={selectedThreadModel.id}
+                  viewerRole="admin"
+                  senderName="Brew Agency"
+                  emptyLabel={`No messages with ${selectedThreadModel.name} yet.`}
+                />
+              ) : (
+                <Empty>Select a model to open their inbox and send a message.</Empty>
+              )}
+            </div>
           </div>
         )}
       </Section>
+
 
       <Section title="Pending accounts">
         {pendingAccounts.length === 0 ? (
