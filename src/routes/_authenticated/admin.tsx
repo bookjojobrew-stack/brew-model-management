@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Fragment, useState } from "react";
@@ -89,7 +89,10 @@ function AdminDashboard() {
   if (!data?.isAdmin) {
     return (
       <DashboardShell title="Admin">
-        <Empty>This account does not have agency administrator access.</Empty>
+        <Empty>
+          This account does not have agency administrator access.{" "}
+          <Link to="/dashboard" className="underline underline-offset-4">Go to your dashboard</Link>.
+        </Empty>
       </DashboardShell>
     );
   }
