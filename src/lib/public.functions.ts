@@ -22,14 +22,38 @@ function publicClient() {
 const MODEL_COLUMNS =
   "id, slug, name, categories, location, bio, cover_image, height, bust, waist, hips, shoe, hair, eyes, dress_size, age, instagram, tiktok, availability, show_availability, featured, new_face, sort_order";
 
+const isRemote = (u: string) => /^https?:\/\//i.test(u);
+
+/** Gallery photos live in a private bucket, so storage paths become short-lived signed URLs. */
+async function signPaths(
+  client: ReturnType<typeof publicClient>,
+  urls: (string | null | undefined)[],
+): Promise<Record<string, string>> {
+  const paths = Array.from(new Set(urls.filter((u): u is string => Boolean(u) && !isRemote(u!))));
+  if (paths.length === 0) return {};
+  const { data } = await client.storage.from("model-images").createSignedUrls(paths, 60 * 60);
+  const map: Record<string, string> = {};
+  (data ?? []).forEach((row, i) => {
+    const path = paths[i]!;
+    if (row.signedUrl) map[path] = row.signedUrl;
+  });
+  return map;
+}
+
 export const listPublicModels = createServerFn({ method: "GET" }).handler(async () => {
-  const { data, error } = await publicClient()
+  const client = publicClient();
+  const { data, error } = await client
     .from("models")
     .select(MODEL_COLUMNS)
     .order("sort_order", { ascending: true })
     .order("name", { ascending: true });
   if (error) throw new Error(error.message);
-  return data ?? [];
+  const rows = data ?? [];
+  const signed = await signPaths(client, rows.map((m) => m.cover_image));
+  return rows.map((m) => ({
+    ...m,
+    cover_image: m.cover_image ? (signed[m.cover_image] ?? m.cover_image) : m.cover_image,
+  }));
 });
 
 export const getPublicModel = createServerFn({ method: "GET" })
@@ -48,8 +72,17 @@ export const getPublicModel = createServerFn({ method: "GET" })
       .select("id, url, alt, kind, sort_order")
       .eq("model_id", model.id)
       .order("sort_order", { ascending: true });
-    return { model, images: images ?? [] };
+    const rows = images ?? [];
+    const signed = await signPaths(supabase, [model.cover_image, ...rows.map((i) => i.url)]);
+    return {
+      model: {
+        ...model,
+        cover_image: model.cover_image ? (signed[model.cover_image] ?? model.cover_image) : model.cover_image,
+      },
+      images: rows.map((i) => ({ ...i, url: signed[i.url] ?? i.url })),
+    };
   });
+
 
 export const getSiteSettings = createServerFn({ method: "GET" }).handler(async () => {
   const { data } = await publicClient().from("site_settings").select("key, value");

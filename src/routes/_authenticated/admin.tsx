@@ -8,6 +8,8 @@ import { signSubmissionPaths } from "@/lib/admin.functions";
 import { adminDecideAccountRequest } from "@/lib/accounts.functions";
 import { MessageThread } from "@/components/site/MessageThread";
 import { ShootCalendar } from "@/components/site/ShootCalendar";
+import { ModelGalleryManager } from "@/components/site/ModelGalleryManager";
+
 import { DashboardShell, StatCard, fieldClass, btnClass, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -47,7 +49,10 @@ function AdminDashboard() {
   const [cmsModel, setCmsModel] = useState<string>("");
   const [messageModel, setMessageModel] = useState<string>("");
   const [calendarModel, setCalendarModel] = useState<string>("");
+  const [galleryModel, setGalleryModel] = useState<string>("");
+  const [openShoot, setOpenShoot] = useState<string | null>(null);
   const [openPayout, setOpenPayout] = useState<string | null>(null);
+
   const signPaths = useServerFn(signSubmissionPaths);
   const decideAccount = useServerFn(adminDecideAccountRequest);
 
@@ -58,7 +63,7 @@ function AdminDashboard() {
       const { data: auth } = await supabase.auth.getUser();
       const roles = await supabase.from("user_roles").select("role").eq("user_id", auth.user?.id ?? "");
       const isAdmin = (roles.data ?? []).some((r) => r.role === "admin" || r.role === "staff");
-      if (!isAdmin) return { isAdmin: false as const, models: [], jobs: [], payments: [], bookings: [], applications: [], accountRequests: [], profiles: [], messages: [], payoutDetails: [] };
+      if (!isAdmin) return { isAdmin: false as const, models: [], jobs: [], payments: [], bookings: [], applications: [], accountRequests: [], profiles: [], messages: [], payoutDetails: [], shootRequests: [] };
       const [models, jobs, payments, profiles, bookings, applications, payoutDetails] = await Promise.all([
         supabase.from("models").select("*").order("name"),
         supabase.from("jobs").select("*").order("job_date", { ascending: false }),
@@ -68,7 +73,12 @@ function AdminDashboard() {
         supabase.from("applications").select("*").order("created_at", { ascending: false }),
         supabase.from("model_payout_details").select("*"),
       ]);
-      const messages = await supabase.from("messages").select("id, model_id, sender_role, read_at");
+      const messages = await supabase.from("messages").select("id, model_id, sender_role, read_at, body, created_at");
+      const shootRequests = await supabase
+        .from("model_calendar_events")
+        .select("*")
+        .eq("kind", "shoot")
+        .order("start_date", { ascending: true });
       const accountRequests = await supabase
         .from("account_requests")
         .select("*")
@@ -84,9 +94,11 @@ function AdminDashboard() {
         payoutDetails: payoutDetails.data ?? [],
         accountRequests: accountRequests.data ?? [],
         messages: messages.data ?? [],
+        shootRequests: shootRequests.data ?? [],
       };
     },
   });
+
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin-dashboard"] });
 
@@ -435,11 +447,90 @@ function AdminDashboard() {
   };
 
 
+  const shootRequests = data.shootRequests ?? [];
+  const pendingShoots = shootRequests.filter((s) => s.status === "pending");
+
+  /** Confirm a shoot date, (re)assign the model, log the job and the fee owed. */
+  const approveShoot = async (
+    e: React.FormEvent<HTMLFormElement>,
+    shoot: (typeof shootRequests)[number],
+  ) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const modelId = d["model_id"] || shoot.model_id;
+    const startDate = d["start_date"] || shoot.start_date;
+    const fee = Number(d["rate_amount"] || 0);
+    const currency = d["currency"] || "USD";
+    const title = d["title"] || shoot.title || "Confirmed shoot";
+    setBusy(true);
+
+    const { error: evErr } = await supabase
+      .from("model_calendar_events")
+      .update({
+        model_id: modelId,
+        start_date: startDate,
+        end_date: d["end_date"] || shoot.end_date,
+        title,
+        status: "confirmed",
+        notes: d["notes"] || shoot.notes,
+      })
+      .eq("id", shoot.id);
+    if (evErr) { setBusy(false); toast.error(evErr.message); return; }
+
+    const { data: job, error: jobErr } = await supabase
+      .from("jobs")
+      .insert({
+        model_id: modelId,
+        title,
+        client: d["client"] || null,
+        location: d["location"] || null,
+        job_date: startDate,
+        end_date: d["end_date"] || null,
+        status: "confirmed",
+        rate_amount: fee,
+        currency,
+        notes: "Confirmed from a calendar shoot request",
+      })
+      .select("id")
+      .maybeSingle();
+    if (jobErr) { setBusy(false); toast.error(jobErr.message); return; }
+
+    if (fee > 0) {
+      await supabase.from("payments").insert({
+        model_id: modelId,
+        job_id: job?.id ?? null,
+        amount: fee,
+        currency,
+        status: "pending",
+      });
+    }
+
+    await supabase.from("messages").insert({
+      model_id: modelId,
+      sender_role: "admin",
+      sender_name: "Brew Agency",
+      body: `Your shoot on ${startDate} is confirmed${fee > 0 ? ` — fee ${currency} ${fee.toLocaleString("en-US")}.` : "."}`,
+    });
+
+    setBusy(false);
+    setOpenShoot(null);
+    toast.success("Shoot confirmed — it now shows on the model's dashboard calendar.");
+    refresh();
+  };
+
+  const declineShoot = async (id: string) => {
+    const { error } = await supabase.from("model_calendar_events").update({ status: "declined" }).eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Shoot request declined.");
+    refresh();
+  };
+
   const payoutDetails = data.payoutDetails ?? [];
   const payoutOf = (modelId: string) => payoutDetails.find((p) => p.model_id === modelId);
   const selectedBankModel = models.find((m) => m.id === bankModel);
   const selectedBankDetails = selectedBankModel ? payoutOf(selectedBankModel.id) : undefined;
   const selectedCalendarModel = models.find((m) => m.id === calendarModel);
+  const selectedGalleryModel = models.find((m) => m.id === galleryModel);
   const selectedCmsModel = models.find((m) => m.id === cmsModel);
   const payoutFor = (modelId: string) => {
     const p = payoutOf(modelId);
@@ -454,7 +545,15 @@ function AdminDashboard() {
   const unreadFromModels = threadMessages.filter((m) => m.sender_role === "model" && !m.read_at);
   const unreadByModel = new Map<string, number>();
   for (const m of unreadFromModels) unreadByModel.set(m.model_id, (unreadByModel.get(m.model_id) ?? 0) + 1);
+  const lastMessageByModel = new Map<string, { body: string; created_at: string }>();
+  for (const m of threadMessages) {
+    const prev = lastMessageByModel.get(m.model_id);
+    if (!prev || m.created_at > prev.created_at) {
+      lastMessageByModel.set(m.model_id, { body: m.body, created_at: m.created_at });
+    }
+  }
   const selectedThreadModel = models.find((m) => m.id === messageModel);
+
 
   const accountRequests = data.accountRequests ?? [];
   const pendingAccounts = accountRequests.filter((r) => r.status === "pending");
@@ -474,42 +573,120 @@ function AdminDashboard() {
         <div className="bg-background"><StatCard label="Paid out" value={paidTotal.toLocaleString("en-US")} hint="Mixed currencies" /></div>
       </div>
 
-      <Section title="Messages">
+      <Section title="Shoot approvals">
+        {shootRequests.length === 0 ? (
+          <Empty>No shoot dates requested yet.</Empty>
+        ) : (
+          <Table head={["Date", "Model", "Shoot", "Status", ""]}>
+            {shootRequests.map((s) => (
+              <Fragment key={s.id}>
+                <tr className="border-t border-border">
+                  <Td>{s.start_date}{s.end_date && s.end_date !== s.start_date ? ` → ${s.end_date}` : ""}</Td>
+                  <Td>{nameOf(s.model_id)}</Td>
+                  <Td>{s.title ?? "Shoot"}</Td>
+                  <Td className="text-xs uppercase tracking-[0.15em]">{s.status}</Td>
+                  <Td>
+                    <div className="flex flex-wrap gap-4">
+                      <button
+                        type="button"
+                        onClick={() => setOpenShoot(openShoot === s.id ? null : s.id)}
+                        className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                      >
+                        {openShoot === s.id ? "Close" : s.status === "confirmed" ? "Re-approve" : "Approve"}
+                      </button>
+                      {s.status !== "declined" && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => declineShoot(s.id)}
+                          className="text-xs uppercase tracking-[0.15em] underline underline-offset-4 opacity-70"
+                        >
+                          Decline
+                        </button>
+                      )}
+                    </div>
+                  </Td>
+                </tr>
+                {openShoot === s.id && (
+                  <tr className="border-t border-border bg-muted/30">
+                    <td colSpan={5} className="p-6">
+                      <form onSubmit={(e) => approveShoot(e, s)} className="grid gap-3 md:grid-cols-4">
+                        <select name="model_id" aria-label="Assign model" defaultValue={s.model_id} className={fieldClass}>
+                          {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                        </select>
+                        <input name="title" aria-label="Shoot title" placeholder="Shoot title" defaultValue={s.title ?? ""} className={fieldClass} />
+                        <input name="start_date" type="date" required aria-label="Shoot date" defaultValue={s.start_date} className={fieldClass} />
+                        <input name="end_date" type="date" aria-label="End date" defaultValue={s.end_date ?? ""} className={fieldClass} />
+                        <input name="client" aria-label="Client" placeholder="Client" className={fieldClass} />
+                        <input name="location" aria-label="Location" placeholder="Location" className={fieldClass} />
+                        <input name="rate_amount" type="number" min="0" step="0.01" aria-label="Model fee" placeholder="Model fee (earnings)" className={fieldClass} />
+                        <select name="currency" aria-label="Currency" className={fieldClass}>
+                          {CURRENCY_CODES.map((c) => <option key={c}>{c}</option>)}
+                        </select>
+                        <textarea name="notes" aria-label="Notes" placeholder="Notes for the model" defaultValue={s.notes ?? ""} className={`${fieldClass} h-24 py-3 md:col-span-4`} />
+                        <button type="submit" disabled={busy} className={`${btnClass} md:col-span-4`}>
+                          Confirm shoot &amp; update earnings
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            ))}
+          </Table>
+        )}
+      </Section>
+
+      <Section title="Model inbox">
         {models.length === 0 ? (
           <Empty>Add a model profile to start a conversation.</Empty>
         ) : (
-          <div className="space-y-6">
-            <label className="block">
-              <span className="brew-eyebrow opacity-60">Model</span>
-              <select
-                value={messageModel}
-                onChange={(e) => setMessageModel(e.target.value)}
-                className="mt-2 h-12 w-full max-w-sm border border-border bg-background px-4 text-sm outline-none focus:border-foreground"
-              >
-                <option value="">Select a model…</option>
-                {models.map((m) => {
-                  const unread = unreadByModel.get(m.id) ?? 0;
-                  return (
-                    <option key={m.id} value={m.id}>
-                      {m.name}{unread ? ` (${unread} unread)` : ""}
-                    </option>
-                  );
-                })}
-              </select>
-            </label>
-            {selectedThreadModel ? (
-              <MessageThread
-                modelId={selectedThreadModel.id}
-                viewerRole="admin"
-                senderName="Brew Agency"
-                emptyLabel={`No messages with ${selectedThreadModel.name} yet.`}
-              />
-            ) : (
-              <Empty>Select a model to open their thread.</Empty>
-            )}
+          <div className="grid gap-px bg-border lg:grid-cols-[300px_1fr]">
+            <ul className="max-h-[520px] overflow-y-auto bg-background">
+              {models.map((m) => {
+                const unread = unreadByModel.get(m.id) ?? 0;
+                const last = lastMessageByModel.get(m.id);
+                const active = messageModel === m.id;
+                return (
+                  <li key={m.id}>
+                    <button
+                      type="button"
+                      onClick={() => setMessageModel(m.id)}
+                      className={`w-full border-b border-border px-5 py-4 text-left transition-colors ${active ? "bg-foreground text-background" : "hover:bg-muted/50"}`}
+                    >
+                      <span className="flex items-center justify-between gap-3">
+                        <span className="text-sm">{m.name}</span>
+                        {unread > 0 && (
+                          <span className={`px-2 py-0.5 text-[10px] uppercase tracking-[0.2em] ${active ? "bg-background text-foreground" : "bg-foreground text-background"}`}>
+                            {unread}
+                          </span>
+                        )}
+                      </span>
+                      <span className={`mt-1 block truncate text-xs ${active ? "opacity-70" : "text-muted-foreground"}`}>
+                        {last ? last.body : "No messages yet"}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="bg-background p-0 lg:p-6">
+              {selectedThreadModel ? (
+                <MessageThread
+                  key={selectedThreadModel.id}
+                  modelId={selectedThreadModel.id}
+                  viewerRole="admin"
+                  senderName="Brew Agency"
+                  emptyLabel={`No messages with ${selectedThreadModel.name} yet.`}
+                />
+              ) : (
+                <Empty>Select a model to open their inbox and send a message.</Empty>
+              )}
+            </div>
           </div>
         )}
       </Section>
+
 
       <Section title="Pending accounts">
         {pendingAccounts.length === 0 ? (
@@ -894,7 +1071,38 @@ function AdminDashboard() {
         )}
       </Section>
 
+      <Section title="Model gallery">
+        {models.length === 0 ? (
+          <Empty>Add a model profile to manage their gallery.</Empty>
+        ) : (
+          <div className="space-y-6">
+            <label className="block">
+              <span className="brew-eyebrow opacity-60">Model</span>
+              <select
+                value={galleryModel}
+                onChange={(e) => setGalleryModel(e.target.value)}
+                aria-label="Model gallery"
+                className="mt-2 h-12 w-full max-w-sm border border-border bg-background px-4 text-sm outline-none focus:border-foreground"
+              >
+                <option value="">Select a model…</option>
+                {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+              </select>
+            </label>
+            {selectedGalleryModel ? (
+              <ModelGalleryManager
+                key={selectedGalleryModel.id}
+                modelId={selectedGalleryModel.id}
+                modelName={selectedGalleryModel.name}
+              />
+            ) : (
+              <Empty>Select a model to upload and order the photos shown on their public profile.</Empty>
+            )}
+          </div>
+        )}
+      </Section>
+
       <Section title="Model calendars">
+
         {models.length === 0 ? (
           <Empty>Add a model profile to view calendars.</Empty>
         ) : (

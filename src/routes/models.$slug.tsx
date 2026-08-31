@@ -74,12 +74,12 @@ function GallerySlot({
 function ModelProfile() {
   const { model, images } = Route.useLoaderData();
 
-  // Exactly six gallery slots: the model's cover + portfolio photos fill first,
-  // remaining slots render as placeholders (replaceable from the visual editor).
-  const photos = [
-    model.cover_image,
-    ...images.map((img) => img.url),
-  ].filter((u): u is string => Boolean(u));
+  // Gallery is managed from the admin dashboard: cover first, then ordered portfolio
+  // photos. Empty slots keep the editorial six-up grid balanced.
+  const photos = [model.cover_image, ...images.map((img) => img.url)].filter((u): u is string =>
+    Boolean(u),
+  );
+  const slots = photos.length > 6 ? photos : [...photos, ...Array(6 - photos.length).fill(null)];
 
   return (
     <main className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
@@ -96,34 +96,20 @@ function ModelProfile() {
           {model.bio && <p className="mt-8 max-w-2xl text-base leading-relaxed">{model.bio}</p>}
 
           <div className="mt-12 grid gap-6 sm:grid-cols-2">
-            <GallerySlot
-              src={photos[0]}
-              alt={`${model.name} portfolio photo 1 — Brew Model Management`}
-              eager
-            />
-            <GallerySlot
-              src={photos[1]}
-              alt={`${model.name} portfolio photo 2 — Brew Model Management`}
-              eager
-            />
-            <GallerySlot
-              src={photos[2]}
-              alt={`${model.name} portfolio photo 3 — Brew Model Management`}
-            />
-            <GallerySlot
-              src={photos[3]}
-              alt={`${model.name} portfolio photo 4 — Brew Model Management`}
-            />
-            <GallerySlot
-              src={photos[4]}
-              alt={`${model.name} portfolio photo 5 — Brew Model Management`}
-            />
-            <GallerySlot
-              src={photos[5]}
-              alt={`${model.name} portfolio photo 6 — Brew Model Management`}
-            />
+            {slots.map((src, i) => (
+              <GallerySlot
+                key={`${src ?? "slot"}-${i}`}
+                src={src}
+                alt={
+                  images[i - 1]?.alt ??
+                  `${model.name} portfolio photo ${i + 1} — Brew Model Management`
+                }
+                eager={i < 2}
+              />
+            ))}
           </div>
         </div>
+
 
         <aside className="md:sticky md:top-28 md:self-start">
           <p className="brew-eyebrow text-muted-foreground">Measurements</p>
