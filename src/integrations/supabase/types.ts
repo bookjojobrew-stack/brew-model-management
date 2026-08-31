@@ -17,6 +17,7 @@ export type Database = {
       applications: {
         Row: {
           admin_notes: string | null
+          age: string | null
           bust: string | null
           city: string | null
           country: string | null
@@ -27,9 +28,11 @@ export type Database = {
           extra_urls: string[]
           eyes: string | null
           full_name: string
+          fullbody_original_url: string | null
           fullbody_url: string | null
           gender: string | null
           hair: string | null
+          headshot_original_url: string | null
           headshot_url: string | null
           height: string | null
           hips: string | null
@@ -48,6 +51,7 @@ export type Database = {
         }
         Insert: {
           admin_notes?: string | null
+          age?: string | null
           bust?: string | null
           city?: string | null
           country?: string | null
@@ -58,9 +62,11 @@ export type Database = {
           extra_urls?: string[]
           eyes?: string | null
           full_name: string
+          fullbody_original_url?: string | null
           fullbody_url?: string | null
           gender?: string | null
           hair?: string | null
+          headshot_original_url?: string | null
           headshot_url?: string | null
           height?: string | null
           hips?: string | null
@@ -79,6 +85,7 @@ export type Database = {
         }
         Update: {
           admin_notes?: string | null
+          age?: string | null
           bust?: string | null
           city?: string | null
           country?: string | null
@@ -89,9 +96,11 @@ export type Database = {
           extra_urls?: string[]
           eyes?: string | null
           full_name?: string
+          fullbody_original_url?: string | null
           fullbody_url?: string | null
           gender?: string | null
           hair?: string | null
+          headshot_original_url?: string | null
           headshot_url?: string | null
           height?: string | null
           hips?: string | null
