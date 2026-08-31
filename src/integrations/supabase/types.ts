@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_requests: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_token: string
+          email: string
+          full_name: string | null
+          id: string
+          status: string
+          updated_at: string
+          user_id: string | null
+          verified_at: string | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_token?: string
+          email: string
+          full_name?: string | null
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+          verified_at?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_token?: string
+          email?: string
+          full_name?: string | null
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+          verified_at?: string | null
+        }
+        Relationships: []
+      }
       applications: {
         Row: {
           admin_notes: string | null

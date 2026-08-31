@@ -29,8 +29,8 @@ export const Route = createFileRoute("/")({
 function Home() {
   const models = (Route.useLoaderData() ?? []) as PublicModel[];
   const newFaces = models.filter((m) => m.new_face).slice(0, 3);
-  const HOME_MODEL_SLOTS = 12;
-  const boardModels = models.slice(0, HOME_MODEL_SLOTS);
+  // Homepage showcases the first models on the board; /models lists every profile.
+  const boardModels = models.slice(0, 12);
 
   return (
     <main>
@@ -90,11 +90,10 @@ function Home() {
         </Reveal>
 
         <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
-          {Array.from({ length: Math.max(HOME_MODEL_SLOTS, boardModels.length) }).map((_, i) => {
-            const model = boardModels[i];
+          {boardModels.map((model, i) => {
             return (
-              <Reveal key={model?.id ?? `slot-${i}`} delay={(i % 4) * 80}>
-                {model ? (
+              <Reveal key={model.id} delay={(i % 4) * 80}>
+                {(
                   <Link to="/models/$slug" params={{ slug: model.slug }} className="group block">
                     <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
                       {model.cover_image ? (
@@ -117,14 +116,6 @@ function Home() {
                       {model.height ? ` · ${model.height}` : ""}
                     </p>
                   </Link>
-                ) : (
-                  <div className="block" aria-hidden="true">
-                    <div className="flex aspect-[3/4] w-full items-center justify-center bg-muted brew-eyebrow text-muted-foreground/40">
-                      Available slot
-                    </div>
-                    <div className="mt-3 h-5 w-24 bg-muted/60" />
-                    <div className="mt-2 h-3 w-16 bg-muted/40" />
-                  </div>
                 )}
               </Reveal>
             );

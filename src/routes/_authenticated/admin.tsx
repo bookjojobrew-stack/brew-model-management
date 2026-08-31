@@ -1,10 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Fragment, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { signSubmissionPaths } from "@/lib/admin.functions";
+import { adminDecideAccountRequest } from "@/lib/accounts.functions";
 import { DashboardShell, StatCard, fieldClass, btnClass, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -44,6 +45,7 @@ function AdminDashboard() {
   const [cmsModel, setCmsModel] = useState<string>("");
   const [openPayout, setOpenPayout] = useState<string | null>(null);
   const signPaths = useServerFn(signSubmissionPaths);
+  const decideAccount = useServerFn(adminDecideAccountRequest);
 
 
   const { data, isLoading } = useQuery({
@@ -52,7 +54,7 @@ function AdminDashboard() {
       const { data: auth } = await supabase.auth.getUser();
       const roles = await supabase.from("user_roles").select("role").eq("user_id", auth.user?.id ?? "");
       const isAdmin = (roles.data ?? []).some((r) => r.role === "admin" || r.role === "staff");
-      if (!isAdmin) return { isAdmin: false as const, models: [], jobs: [], payments: [], bookings: [], applications: [] };
+      if (!isAdmin) return { isAdmin: false as const, models: [], jobs: [], payments: [], bookings: [], applications: [], accountRequests: [], profiles: [] };
       const [models, jobs, payments, profiles, bookings, applications] = await Promise.all([
         supabase.from("models").select("*").order("name"),
         supabase.from("jobs").select("*").order("job_date", { ascending: false }),
@@ -61,6 +63,10 @@ function AdminDashboard() {
         supabase.from("bookings").select("*").order("created_at", { ascending: false }),
         supabase.from("applications").select("*").order("created_at", { ascending: false }),
       ]);
+      const accountRequests = await supabase
+        .from("account_requests")
+        .select("*")
+        .order("created_at", { ascending: false });
       return {
         isAdmin: true as const,
         profiles: profiles.data ?? [],
@@ -69,6 +75,7 @@ function AdminDashboard() {
         payments: payments.data ?? [],
         bookings: bookings.data ?? [],
         applications: applications.data ?? [],
+        accountRequests: accountRequests.data ?? [],
       };
     },
   });
@@ -82,7 +89,10 @@ function AdminDashboard() {
   if (!data?.isAdmin) {
     return (
       <DashboardShell title="Admin">
-        <Empty>This account does not have agency administrator access.</Empty>
+        <Empty>
+          This account does not have agency administrator access.{" "}
+          <Link to="/dashboard" className="underline underline-offset-4">Go to your dashboard</Link>.
+        </Empty>
       </DashboardShell>
     );
   }
@@ -363,6 +373,19 @@ function AdminDashboard() {
     refresh();
   };
 
+  const decideAccountRequest = async (id: string, decision: "approve" | "reject") => {
+    setBusy(true);
+    try {
+      const result = await decideAccount({ data: { id, decision } });
+      if (result.ok) toast.success(result.message);
+      else toast.error(result.message);
+    } catch {
+      toast.error("Could not update this registration.");
+    }
+    setBusy(false);
+    refresh();
+  };
+
   const patchModel = async (id: string, patch: { sort_order?: number; published?: boolean; new_face?: boolean }) => {
     const { error } = await supabase.from("models").update(patch).eq("id", id);
     if (error) { toast.error(error.message); return; }
@@ -415,6 +438,10 @@ function AdminDashboard() {
     return m.mobile_money_number ? `MoMo ${m.mobile_money_number}` : "";
   };
 
+  const accountRequests = data.accountRequests ?? [];
+  const pendingAccounts = accountRequests.filter((r) => r.status === "pending");
+  const decidedAccounts = accountRequests.filter((r) => r.status !== "pending");
+
   const paidTotal = data.payments.filter((p) => p.status === "paid").reduce((a, p) => a + Number(p.amount), 0);
 
   return (
@@ -424,8 +451,45 @@ function AdminDashboard() {
         <div className="bg-background"><StatCard label="Models" value={String(models.length)} /></div>
         <div className="bg-background"><StatCard label="Jobs" value={String(data.jobs.length)} /></div>
         <div className="bg-background"><StatCard label="Applications" value={String(pendingApps.length)} hint={`${applications.length} total`} /></div>
+        <div className="bg-background"><StatCard label="Pending accounts" value={String(pendingAccounts.length)} hint="Awaiting approval" /></div>
         <div className="bg-background"><StatCard label="Paid out" value={paidTotal.toLocaleString("en-US")} hint="Mixed currencies" /></div>
       </div>
+
+      <Section title="Pending accounts">
+        {pendingAccounts.length === 0 ? (
+          <Empty>No registrations are waiting for approval.</Empty>
+        ) : (
+          <Table head={["Requested", "Name", "Email", "Status", "Actions"]}>
+            {pendingAccounts.map((r) => (
+              <tr key={r.id} className="border-t border-border">
+                <Td>{r.created_at?.slice(0, 10)}</Td>
+                <Td>{r.full_name ?? "—"}</Td>
+                <Td className="break-all">{r.email}</Td>
+                <Td className="text-xs uppercase tracking-[0.15em]">{r.status}</Td>
+                <Td>
+                  <div className="flex flex-wrap gap-4">
+                    <button type="button" disabled={busy} onClick={() => decideAccountRequest(r.id, "approve")} className="text-xs uppercase tracking-[0.15em] underline underline-offset-4">Approve</button>
+                    <button type="button" disabled={busy} onClick={() => decideAccountRequest(r.id, "reject")} className="text-xs uppercase tracking-[0.15em] underline underline-offset-4 opacity-70">Reject</button>
+                  </div>
+                </Td>
+              </tr>
+            ))}
+          </Table>
+        )}
+        {decidedAccounts.length > 0 && (
+          <div className="mt-6 border border-border p-6">
+            <p className="brew-eyebrow opacity-60">Decided registrations</p>
+            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+              {decidedAccounts.slice(0, 12).map((r) => (
+                <li key={r.id} className="break-all">
+                  {r.email} — {r.status}
+                  {r.decided_at ? ` on ${r.decided_at.slice(0, 10)}` : ""}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Section>
 
       <Section title="Booking enquiries">
         {bookings.length === 0 ? <Empty>No booking enquiries yet.</Empty> : (

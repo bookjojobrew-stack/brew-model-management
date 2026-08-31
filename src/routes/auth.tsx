@@ -1,8 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { notifyModelRegistration, sendWelcomeEmail } from "@/lib/notifications.functions";
+import { sendWelcomeEmail } from "@/lib/notifications.functions";
+import { markAccountVerified, submitAccountRequest } from "@/lib/accounts.functions";
 
 
 export const Route = createFileRoute("/auth")({
@@ -25,6 +27,8 @@ function AuthPage() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const register = useServerFn(submitAccountRequest);
+  const markVerified = useServerFn(markAccountVerified);
 
   const routeByRole = async () => {
     const { data: auth } = await supabase.auth.getUser();
@@ -36,35 +40,47 @@ function AuthPage() {
     navigate({ to: isAdmin ? "/admin" : "/dashboard" });
   };
 
+  // Arriving from a verification link: the session is set from the URL.
+  useEffect(() => {
+    let cancelled = false;
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (cancelled || !data.session) return;
+      await markVerified({}).catch(() => undefined);
+      await sendWelcomeEmail().catch(() => undefined);
+      toast.success("Email verified — your account is active.");
+      await routeByRole();
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     setBusy(true);
 
     if (mode === "signup") {
-      const { error } = await supabase.auth.signUp({
-        email: d["email"]!,
-        password: d["password"]!,
-        options: {
-          emailRedirectTo: window.location.origin,
-          data: { full_name: d["full_name"] ?? "" },
-        },
-      });
-      if (error) {
-        setBusy(false);
-        toast.error(error.message);
-        return;
-      }
       try {
-        await notifyModelRegistration({
-          data: { email: d["email"]!, full_name: d["full_name"] || undefined },
+        const result = await register({
+          data: {
+            full_name: d["full_name"] ?? "",
+            email: d["email"]!,
+            password: d["password"]!,
+          },
         });
+        setBusy(false);
+        if (!result.ok) {
+          toast.error(result.message);
+          return;
+        }
+        toast.success(result.message);
+        setMode("signin");
       } catch {
-        // registration still succeeds if the admin notice cannot be sent
+        setBusy(false);
+        toast.error("Registration failed. Please try again.");
       }
-      setBusy(false);
-      toast.success("Check your email for the verification link to activate your account.");
-      setMode("signin");
       return;
     }
 
@@ -74,10 +90,15 @@ function AuthPage() {
     });
     setBusy(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(
+        /confirm/i.test(error.message)
+          ? "Your account is not active yet. We email a verification link once the agency approves your registration."
+          : error.message,
+      );
       return;
     }
     toast.success("Signed in.");
+    void markVerified({}).catch(() => undefined);
     void sendWelcomeEmail().catch(() => undefined);
     await routeByRole();
   };
@@ -94,8 +115,9 @@ function AuthPage() {
         <p className="mt-2 text-sm text-muted-foreground">
           {mode === "signin"
             ? "Models, staff and administrators."
-            : "For models joining the Brew roster. An administrator links your profile after you register."}
+            : "For models joining the Brew roster. Registrations are reviewed by the agency — once approved, we email you a verification link to activate your account."}
         </p>
+
 
         {mode === "signup" && (
           <input
