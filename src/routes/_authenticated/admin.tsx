@@ -85,7 +85,7 @@ function AdminDashboard() {
       published: false,
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Model profile created.");
     form.reset();
     refresh();
@@ -107,7 +107,7 @@ function AdminDashboard() {
       currency: d["currency"] || "USD",
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Job added.");
     form.reset();
     refresh();
@@ -128,7 +128,7 @@ function AdminDashboard() {
       method: d["method"] || null,
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Payment recorded.");
     form.reset();
     refresh();
@@ -136,7 +136,7 @@ function AdminDashboard() {
 
   const updateJobStatus = async (id: string, status: string) => {
     const { error } = await supabase.from("jobs").update({ status }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     refresh();
   };
 
@@ -145,7 +145,7 @@ function AdminDashboard() {
       .from("payments")
       .update({ status, paid_at: status === "paid" ? new Date().toISOString().slice(0, 10) : null })
       .eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     refresh();
   };
 
