@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { Fragment, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { signSubmissionPaths } from "@/lib/admin.functions";
 import { DashboardShell, StatCard, fieldClass, btnClass, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -21,6 +23,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 const JOB_STATUSES = ["upcoming", "confirmed", "completed", "cancelled"] as const;
 const PAYMENT_STATUSES = ["pending", "paid", "overdue"] as const;
 const BOOKING_STATUSES = ["new", "contacted", "quoted", "confirmed", "closed", "cancelled"] as const;
+const APPLICATION_STATUSES = ["new", "reviewing", "shortlisted", "approved", "rejected"] as const;
 const CURRENCY_CODES = ["USD", "GHS", "ZAR"] as const;
 
 function money(amount: number, currency: string) {
@@ -35,6 +38,10 @@ function AdminDashboard() {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [openBooking, setOpenBooking] = useState<string | null>(null);
+  const [openApp, setOpenApp] = useState<string | null>(null);
+  const [photoUrls, setPhotoUrls] = useState<Record<string, string | null>>({});
+  const [bankModel, setBankModel] = useState<string>("");
+  const signPaths = useServerFn(signSubmissionPaths);
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-dashboard"],
@@ -42,13 +49,14 @@ function AdminDashboard() {
       const { data: auth } = await supabase.auth.getUser();
       const roles = await supabase.from("user_roles").select("role").eq("user_id", auth.user?.id ?? "");
       const isAdmin = (roles.data ?? []).some((r) => r.role === "admin" || r.role === "staff");
-      if (!isAdmin) return { isAdmin: false as const, models: [], jobs: [], payments: [], bookings: [] };
-      const [models, jobs, payments, profiles, bookings] = await Promise.all([
-        supabase.from("models").select("id, name, slug, location, published, user_id").order("name"),
+      if (!isAdmin) return { isAdmin: false as const, models: [], jobs: [], payments: [], bookings: [], applications: [] };
+      const [models, jobs, payments, profiles, bookings, applications] = await Promise.all([
+        supabase.from("models").select("*").order("name"),
         supabase.from("jobs").select("*").order("job_date", { ascending: false }),
         supabase.from("payments").select("*").order("created_at", { ascending: false }),
         supabase.from("profiles").select("id, email, full_name").order("created_at"),
         supabase.from("bookings").select("*").order("created_at", { ascending: false }),
+        supabase.from("applications").select("*").order("created_at", { ascending: false }),
       ]);
       return {
         isAdmin: true as const,
@@ -57,6 +65,7 @@ function AdminDashboard() {
         jobs: jobs.data ?? [],
         payments: payments.data ?? [],
         bookings: bookings.data ?? [],
+        applications: applications.data ?? [],
       };
     },
   });
@@ -213,6 +222,108 @@ function AdminDashboard() {
     refresh();
   };
 
+  const applications = data.applications;
+  const pendingApps = applications.filter((a) => a.status !== "approved" && a.status !== "rejected");
+
+  const viewApplication = async (app: (typeof applications)[number]) => {
+    if (openApp === app.id) { setOpenApp(null); return; }
+    setOpenApp(app.id);
+    const paths = [app.headshot_url, app.fullbody_url, app.headshot_original_url, app.fullbody_original_url]
+      .filter((p): p is string => Boolean(p) && !photoUrls[p!]);
+    if (paths.length === 0) return;
+    try {
+      const signed = await signPaths({ data: { paths } });
+      setPhotoUrls((prev) => ({ ...prev, ...signed }));
+    } catch {
+      toast.error("Could not load application photos.");
+    }
+  };
+
+  const saveApplication = async (e: React.FormEvent<HTMLFormElement>, id: string) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    setBusy(true);
+    const { error } = await supabase
+      .from("applications")
+      .update({ status: d["status"]!, admin_notes: d["admin_notes"] || null })
+      .eq("id", id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Application updated.");
+    refresh();
+  };
+
+  const approveApplication = async (app: (typeof applications)[number]) => {
+    setBusy(true);
+    const { error } = await supabase.from("models").insert({
+      name: app.full_name,
+      slug: slugify(app.full_name),
+      location: app.city || "Accra",
+      age: app.age ?? null,
+      height: app.height ?? null,
+      bust: app.bust ?? null,
+      waist: app.waist ?? null,
+      hips: app.hips ?? null,
+      shoe: app.shoe ?? null,
+      hair: app.hair ?? null,
+      eyes: app.eyes ?? null,
+      instagram: app.instagram ?? null,
+      tiktok: app.tiktok ?? null,
+      published: false,
+    });
+    if (!error) await supabase.from("applications").update({ status: "approved" }).eq("id", app.id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success(`${app.full_name} added as an unpublished model profile.`);
+    refresh();
+  };
+
+  const saveBankDetails = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    setBusy(true);
+    const { error } = await supabase
+      .from("models")
+      .update({
+        bank_name: d["bank_name"] || null,
+        bank_account_name: d["bank_account_name"] || null,
+        bank_account_number: d["bank_account_number"] || null,
+        bank_branch_code: d["bank_branch_code"] || null,
+        mobile_money_number: d["mobile_money_number"] || null,
+        payout_notes: d["payout_notes"] || null,
+      })
+      .eq("id", d["model_id"]!);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Bank details saved.");
+    refresh();
+  };
+
+  const approvePayment = async (id: string, destination: string) => {
+    const { data: auth } = await supabase.auth.getUser();
+    const { error } = await supabase
+      .from("payments")
+      .update({
+        approved_at: new Date().toISOString(),
+        approved_by: auth.user?.id ?? null,
+        payout_destination: destination || null,
+      })
+      .eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Payment approved.");
+    refresh();
+  };
+
+  const selectedBankModel = models.find((m) => m.id === bankModel);
+  const payoutFor = (modelId: string) => {
+    const m = models.find((x) => x.id === modelId);
+    if (!m) return "";
+    if (m.bank_name || m.bank_account_number) {
+      return `${m.bank_name ?? ""} ${m.bank_account_number ?? ""}`.trim();
+    }
+    return m.mobile_money_number ? `MoMo ${m.mobile_money_number}` : "";
+  };
+
   const paidTotal = data.payments.filter((p) => p.status === "paid").reduce((a, p) => a + Number(p.amount), 0);
 
   return (
@@ -221,6 +332,7 @@ function AdminDashboard() {
         <div className="bg-background"><StatCard label="Open bookings" value={String(openBookings.length)} hint={`${bookings.length} total`} /></div>
         <div className="bg-background"><StatCard label="Models" value={String(models.length)} /></div>
         <div className="bg-background"><StatCard label="Jobs" value={String(data.jobs.length)} /></div>
+        <div className="bg-background"><StatCard label="Applications" value={String(pendingApps.length)} hint={`${applications.length} total`} /></div>
         <div className="bg-background"><StatCard label="Paid out" value={paidTotal.toLocaleString("en-US")} hint="Mixed currencies" /></div>
       </div>
 
@@ -298,6 +410,93 @@ function AdminDashboard() {
       </Section>
 
 
+      <Section title="Model applications">
+        {applications.length === 0 ? <Empty>No applications yet.</Empty> : (
+          <Table head={["Received", "Name", "Age", "City", "Status", ""]}>
+            {applications.map((a) => (
+              <Fragment key={a.id}>
+                <tr className="border-t border-border">
+                  <Td>{a.created_at?.slice(0, 10)}</Td>
+                  <Td>{a.full_name}</Td>
+                  <Td>{a.age ?? "—"}</Td>
+                  <Td>{a.city ?? "—"}</Td>
+                  <Td>{a.status}</Td>
+                  <Td>
+                    <button
+                      type="button"
+                      onClick={() => viewApplication(a)}
+                      className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                    >
+                      {openApp === a.id ? "Close" : "Review"}
+                    </button>
+                  </Td>
+                </tr>
+                {openApp === a.id && (
+                  <tr className="border-t border-border bg-muted/30">
+                    <td colSpan={6} className="p-6">
+                      <div className="grid gap-6 md:grid-cols-2">
+                        {[
+                          { label: "Headshot", web: a.headshot_url, original: a.headshot_original_url },
+                          { label: "Full length", web: a.fullbody_url, original: a.fullbody_original_url },
+                        ].map((photo) => (
+                          <div key={photo.label}>
+                            <p className="brew-eyebrow opacity-60">{photo.label}</p>
+                            {photo.web && photoUrls[photo.web] ? (
+                              <img
+                                src={photoUrls[photo.web]!}
+                                alt={`${a.full_name} ${photo.label.toLowerCase()}`}
+                                className="mt-2 h-80 w-full border border-border object-cover"
+                                loading="lazy"
+                              />
+                            ) : (
+                              <p className="mt-2 text-xs text-muted-foreground">Loading photo…</p>
+                            )}
+                            {photo.original && photoUrls[photo.original] ? (
+                              <a
+                                href={photoUrls[photo.original]!}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="mt-2 inline-block text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                              >
+                                Original file
+                              </a>
+                            ) : null}
+                          </div>
+                        ))}
+                      </div>
+
+                      <dl className="mt-6 grid gap-3 text-sm md:grid-cols-4">
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Email</dt><dd>{a.email}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Phone</dt><dd>{a.phone ?? "—"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Height</dt><dd>{a.height ?? "—"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Measurements</dt><dd>{[a.bust, a.waist, a.hips].filter(Boolean).join(" / ") || "—"}</dd></div>
+                        <div className="md:col-span-4"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Experience</dt><dd className="whitespace-pre-wrap">{a.experience ?? "—"}</dd></div>
+                      </dl>
+
+                      <form onSubmit={(e) => saveApplication(e, a.id)} className="mt-6 grid gap-3 md:grid-cols-3">
+                        <select name="status" aria-label="Application status" defaultValue={a.status} className={fieldClass}>
+                          {APPLICATION_STATUSES.map((s) => <option key={s}>{s}</option>)}
+                        </select>
+                        <textarea name="admin_notes" aria-label="Notes" placeholder="Internal notes" defaultValue={a.admin_notes ?? ""} className={`${fieldClass} h-24 py-3 md:col-span-2`} />
+                        <button type="submit" disabled={busy} className={btnClass}>Save notes</button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => approveApplication(a)}
+                          className="h-11 border border-foreground px-6 text-xs uppercase tracking-[0.2em] transition-opacity hover:opacity-70 disabled:opacity-50"
+                        >
+                          Approve into profile
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            ))}
+          </Table>
+        )}
+      </Section>
+
       <Section title="Create model profile">
         <form onSubmit={addModel} className="grid gap-3 border border-border p-6 md:grid-cols-4">
           <input name="name" required placeholder="Full name" aria-label="Full name" className={fieldClass} />
@@ -346,6 +545,35 @@ function AdminDashboard() {
                 </tr>
               ))}
             </Table>
+          )}
+        </div>
+      </Section>
+
+      <Section title="Bank details">
+        <div className="border border-border p-6">
+          <select
+            aria-label="Model for bank details"
+            value={bankModel}
+            onChange={(e) => setBankModel(e.target.value)}
+            className={fieldClass}
+          >
+            <option value="">Select a model…</option>
+            {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+          </select>
+
+          {selectedBankModel ? (
+            <form key={selectedBankModel.id} onSubmit={saveBankDetails} className="mt-4 grid gap-3 md:grid-cols-3">
+              <input type="hidden" name="model_id" value={selectedBankModel.id} />
+              <input name="bank_name" placeholder="Bank name" aria-label="Bank name" defaultValue={selectedBankModel.bank_name ?? ""} className={fieldClass} />
+              <input name="bank_account_name" placeholder="Account name" aria-label="Account name" defaultValue={selectedBankModel.bank_account_name ?? ""} className={fieldClass} />
+              <input name="bank_account_number" placeholder="Account number" aria-label="Account number" defaultValue={selectedBankModel.bank_account_number ?? ""} className={fieldClass} />
+              <input name="bank_branch_code" placeholder="Branch / sort code" aria-label="Branch code" defaultValue={selectedBankModel.bank_branch_code ?? ""} className={fieldClass} />
+              <input name="mobile_money_number" placeholder="Mobile money number" aria-label="Mobile money number" defaultValue={selectedBankModel.mobile_money_number ?? ""} className={fieldClass} />
+              <input name="payout_notes" placeholder="Payout notes" aria-label="Payout notes" defaultValue={selectedBankModel.payout_notes ?? ""} className={fieldClass} />
+              <button type="submit" disabled={busy} className={`${btnClass} md:col-span-3`}>Save bank details</button>
+            </form>
+          ) : (
+            <p className="mt-4 text-sm text-muted-foreground">Choose a model to record or update payout details.</p>
           )}
         </div>
       </Section>
@@ -422,13 +650,13 @@ function AdminDashboard() {
 
       <Section title="Payments">
         {data.payments.length === 0 ? <Empty>No payments yet.</Empty> : (
-          <Table head={["Model", "Amount", "Paid on", "Method", "Status"]}>
+          <Table head={["Model", "Amount", "Paid on", "Destination", "Status", "Approval"]}>
             {data.payments.map((p) => (
               <tr key={p.id} className="border-t border-border">
                 <Td>{nameOf(p.model_id)}</Td>
                 <Td>{money(Number(p.amount), p.currency)}</Td>
                 <Td>{p.paid_at ?? "—"}</Td>
-                <Td>{p.method ?? "—"}</Td>
+                <Td>{p.payout_destination ?? payoutFor(p.model_id) ?? "—"}</Td>
                 <Td>
                   <select
                     aria-label="Payment status"
@@ -438,6 +666,19 @@ function AdminDashboard() {
                   >
                     {PAYMENT_STATUSES.map((s) => <option key={s}>{s}</option>)}
                   </select>
+                </Td>
+                <Td>
+                  {p.approved_at ? (
+                    <span className="text-xs uppercase tracking-[0.15em] opacity-70">Approved {p.approved_at.slice(0, 10)}</span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => approvePayment(p.id, payoutFor(p.model_id))}
+                      className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                    >
+                      Approve payout
+                    </button>
+                  )}
                 </Td>
               </tr>
             ))}
