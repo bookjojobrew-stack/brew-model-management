@@ -409,6 +409,93 @@ function AdminDashboard() {
       </Section>
 
 
+      <Section title="Model applications">
+        {applications.length === 0 ? <Empty>No applications yet.</Empty> : (
+          <Table head={["Received", "Name", "Age", "City", "Status", ""]}>
+            {applications.map((a) => (
+              <Fragment key={a.id}>
+                <tr className="border-t border-border">
+                  <Td>{a.created_at?.slice(0, 10)}</Td>
+                  <Td>{a.full_name}</Td>
+                  <Td>{a.age ?? "—"}</Td>
+                  <Td>{a.city ?? "—"}</Td>
+                  <Td>{a.status}</Td>
+                  <Td>
+                    <button
+                      type="button"
+                      onClick={() => viewApplication(a)}
+                      className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                    >
+                      {openApp === a.id ? "Close" : "Review"}
+                    </button>
+                  </Td>
+                </tr>
+                {openApp === a.id && (
+                  <tr className="border-t border-border bg-muted/30">
+                    <td colSpan={6} className="p-6">
+                      <div className="grid gap-6 md:grid-cols-2">
+                        {[
+                          { label: "Headshot", web: a.headshot_url, original: a.headshot_original_url },
+                          { label: "Full length", web: a.fullbody_url, original: a.fullbody_original_url },
+                        ].map((photo) => (
+                          <div key={photo.label}>
+                            <p className="brew-eyebrow opacity-60">{photo.label}</p>
+                            {photo.web && photoUrls[photo.web] ? (
+                              <img
+                                src={photoUrls[photo.web]!}
+                                alt={`${a.full_name} ${photo.label.toLowerCase()}`}
+                                className="mt-2 h-80 w-full border border-border object-cover"
+                                loading="lazy"
+                              />
+                            ) : (
+                              <p className="mt-2 text-xs text-muted-foreground">Loading photo…</p>
+                            )}
+                            {photo.original && photoUrls[photo.original] ? (
+                              <a
+                                href={photoUrls[photo.original]!}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="mt-2 inline-block text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                              >
+                                Original file
+                              </a>
+                            ) : null}
+                          </div>
+                        ))}
+                      </div>
+
+                      <dl className="mt-6 grid gap-3 text-sm md:grid-cols-4">
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Email</dt><dd>{a.email}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Phone</dt><dd>{a.phone ?? "—"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Height</dt><dd>{a.height ?? "—"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Measurements</dt><dd>{[a.bust, a.waist, a.hips].filter(Boolean).join(" / ") || "—"}</dd></div>
+                        <div className="md:col-span-4"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Experience</dt><dd className="whitespace-pre-wrap">{a.experience ?? "—"}</dd></div>
+                      </dl>
+
+                      <form onSubmit={(e) => saveApplication(e, a.id)} className="mt-6 grid gap-3 md:grid-cols-3">
+                        <select name="status" aria-label="Application status" defaultValue={a.status} className={fieldClass}>
+                          {APPLICATION_STATUSES.map((s) => <option key={s}>{s}</option>)}
+                        </select>
+                        <textarea name="admin_notes" aria-label="Notes" placeholder="Internal notes" defaultValue={a.admin_notes ?? ""} className={`${fieldClass} h-24 py-3 md:col-span-2`} />
+                        <button type="submit" disabled={busy} className={btnClass}>Save notes</button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => approveApplication(a)}
+                          className="h-11 border border-foreground px-6 text-xs uppercase tracking-[0.2em] transition-opacity hover:opacity-70 disabled:opacity-50"
+                        >
+                          Approve into profile
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            ))}
+          </Table>
+        )}
+      </Section>
+
       <Section title="Create model profile">
         <form onSubmit={addModel} className="grid gap-3 border border-border p-6 md:grid-cols-4">
           <input name="name" required placeholder="Full name" aria-label="Full name" className={fieldClass} />
