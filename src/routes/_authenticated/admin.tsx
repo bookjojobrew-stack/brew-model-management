@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { DashboardShell, StatCard, fieldClass, btnClass, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
@@ -228,8 +228,8 @@ function AdminDashboard() {
         {bookings.length === 0 ? <Empty>No booking enquiries yet.</Empty> : (
           <Table head={["Ref", "Received", "Client", "Contact", "Shoot", "Status", ""]}>
             {bookings.map((b) => (
-              <>
-                <tr key={b.id} className="border-t border-border">
+              <Fragment key={b.id}>
+                <tr className="border-t border-border">
                   <Td>{b.reference}</Td>
                   <Td>{b.created_at?.slice(0, 10)}</Td>
                   <Td>{b.company || b.contact_person}</Td>
@@ -267,7 +267,7 @@ function AdminDashboard() {
                   </Td>
                 </tr>
                 {openBooking === b.id && (
-                  <tr key={`${b.id}-detail`} className="border-t border-border bg-muted/30">
+                  <tr className="border-t border-border bg-muted/30">
                     <td colSpan={7} className="p-6">
                       <dl className="grid gap-3 text-sm md:grid-cols-3">
                         <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Contact</dt><dd>{b.contact_person}</dd></div>
@@ -291,7 +291,7 @@ function AdminDashboard() {
                     </td>
                   </tr>
                 )}
-              </>
+              </Fragment>
             ))}
           </Table>
         )}
