@@ -8,6 +8,8 @@ import { signSubmissionPaths } from "@/lib/admin.functions";
 import { adminDecideAccountRequest } from "@/lib/accounts.functions";
 import { MessageThread } from "@/components/site/MessageThread";
 import { ShootCalendar } from "@/components/site/ShootCalendar";
+import { ModelGalleryManager } from "@/components/site/ModelGalleryManager";
+
 import { DashboardShell, StatCard, fieldClass, btnClass, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
 
 export const Route = createFileRoute("/_authenticated/admin")({
