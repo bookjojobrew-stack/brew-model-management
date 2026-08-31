@@ -27,12 +27,15 @@ export const Route = createFileRoute("/models/")({
   component: ModelsPage,
 });
 
+const PAGE_SIZE = 24;
+
 function ModelsPage() {
   const models = (Route.useLoaderData() ?? []) as PublicModel[];
   const { filter } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState<string | undefined>(undefined);
+  const [visible, setVisible] = useState(PAGE_SIZE);
 
   const active = filter;
 
@@ -49,17 +52,13 @@ function ModelsPage() {
     });
   }, [models, active, location, query]);
 
-  // Target slot count per the active filter. Real matching models fill first,
-  // remaining slots render as empty placeholders (filled later as the board grows).
-  const targetCount = useMemo(() => {
-    if (active === "Women") return 8;
-    if (active === "Men") return 4;
-    if (active === "New Faces") return 3;
-    if (location === "Accra") return 12;
-    if (location === "Cape Town") return 10;
-    return 12; // All models / All locations
-  }, [active, location]);
-  const placeholderCount = Math.max(0, targetCount - results.length);
+  // Reset paging whenever the result set changes.
+  useEffect(() => {
+    setVisible(PAGE_SIZE);
+  }, [active, location, query]);
+
+  const shown = results.slice(0, visible);
+  const remaining = results.length - shown.length;
 
   const setFilter = (value?: string) =>
     navigate({ to: ".", search: value ? { filter: value } : {}, replace: true });
@@ -81,7 +80,7 @@ function ModelsPage() {
           className="h-12 w-full max-w-sm border border-border bg-background px-4 text-sm outline-none focus:border-foreground"
         />
 
-        <div className="flex flex-wrap gap-2">
+        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
           <FilterChip active={!active} onClick={() => setFilter(undefined)}>
             All
           </FilterChip>
@@ -92,7 +91,7 @@ function ModelsPage() {
           ))}
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
           <FilterChip active={!location} onClick={() => setLocation(undefined)}>
             All locations
           </FilterChip>
@@ -107,18 +106,33 @@ function ModelsPage() {
       {results.length === 0 ? (
         <p className="mt-16 text-sm text-muted-foreground">No models match these filters.</p>
       ) : (
-        <div className="mt-14 grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
-          {results.map((m, i) => (
-            <ModelCard key={m.id} model={m} priority={i < 4} />
-          ))}
-          {Array.from({ length: placeholderCount }).map((_, i) => (
-            <PlaceholderCard key={`empty-${i}`} />
-          ))}
-        </div>
+        <>
+          <div className="mt-14 grid grid-cols-2 gap-x-4 gap-y-12 sm:grid-cols-3 md:gap-x-6 lg:grid-cols-4 xl:grid-cols-5">
+            {shown.map((m, i) => (
+              <ModelCard key={m.id} model={m} priority={i < 4} />
+            ))}
+          </div>
+
+          {remaining > 0 && (
+            <div className="mt-16 flex flex-col items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setVisible((v) => v + PAGE_SIZE)}
+                className="h-12 border border-foreground px-10 brew-eyebrow transition-colors hover:bg-foreground hover:text-background"
+              >
+                Load more
+              </button>
+              <p className="text-xs text-muted-foreground">
+                Showing {shown.length} of {results.length}
+              </p>
+            </div>
+          )}
+        </>
       )}
     </main>
   );
 }
+
 
 function FilterChip({
   active,
