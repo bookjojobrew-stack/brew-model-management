@@ -346,6 +346,10 @@ export type Database = {
           age: string | null
           archived: boolean
           availability: string
+          bank_account_name: string | null
+          bank_account_number: string | null
+          bank_branch_code: string | null
+          bank_name: string | null
           bio: string | null
           bust: string | null
           categories: string[]
@@ -360,8 +364,10 @@ export type Database = {
           id: string
           instagram: string | null
           location: string
+          mobile_money_number: string | null
           name: string
           new_face: boolean
+          payout_notes: string | null
           published: boolean
           shoe: string | null
           show_availability: boolean
@@ -376,6 +382,10 @@ export type Database = {
           age?: string | null
           archived?: boolean
           availability?: string
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          bank_branch_code?: string | null
+          bank_name?: string | null
           bio?: string | null
           bust?: string | null
           categories?: string[]
@@ -390,8 +400,10 @@ export type Database = {
           id?: string
           instagram?: string | null
           location?: string
+          mobile_money_number?: string | null
           name: string
           new_face?: boolean
+          payout_notes?: string | null
           published?: boolean
           shoe?: string | null
           show_availability?: boolean
@@ -406,6 +418,10 @@ export type Database = {
           age?: string | null
           archived?: boolean
           availability?: string
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          bank_branch_code?: string | null
+          bank_name?: string | null
           bio?: string | null
           bust?: string | null
           categories?: string[]
@@ -420,8 +436,10 @@ export type Database = {
           id?: string
           instagram?: string | null
           location?: string
+          mobile_money_number?: string | null
           name?: string
           new_face?: boolean
+          payout_notes?: string | null
           published?: boolean
           shoe?: string | null
           show_availability?: boolean
@@ -476,6 +494,8 @@ export type Database = {
       payments: {
         Row: {
           amount: number
+          approved_at: string | null
+          approved_by: string | null
           created_at: string
           currency: string
           id: string
@@ -484,11 +504,14 @@ export type Database = {
           model_id: string
           notes: string | null
           paid_at: string | null
+          payout_destination: string | null
           status: string
           updated_at: string
         }
         Insert: {
           amount?: number
+          approved_at?: string | null
+          approved_by?: string | null
           created_at?: string
           currency?: string
           id?: string
@@ -497,11 +520,14 @@ export type Database = {
           model_id: string
           notes?: string | null
           paid_at?: string | null
+          payout_destination?: string | null
           status?: string
           updated_at?: string
         }
         Update: {
           amount?: number
+          approved_at?: string | null
+          approved_by?: string | null
           created_at?: string
           currency?: string
           id?: string
@@ -510,6 +536,7 @@ export type Database = {
           model_id?: string
           notes?: string | null
           paid_at?: string | null
+          payout_destination?: string | null
           status?: string
           updated_at?: string
         }
@@ -536,18 +563,21 @@ export type Database = {
           email: string | null
           full_name: string | null
           id: string
+          welcomed_at: string | null
         }
         Insert: {
           created_at?: string
           email?: string | null
           full_name?: string | null
           id: string
+          welcomed_at?: string | null
         }
         Update: {
           created_at?: string
           email?: string | null
           full_name?: string | null
           id?: string
+          welcomed_at?: string | null
         }
         Relationships: []
       }

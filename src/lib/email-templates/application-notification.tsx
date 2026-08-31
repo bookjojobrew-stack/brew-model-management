@@ -1,21 +1,13 @@
 import * as React from 'react'
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Hr,
-  Html,
-  Preview,
-  Section,
-  Text,
-} from '@react-email/components'
+import { Button, Heading, Hr, Img, Link, Section, Text } from '@react-email/components'
+import { ADMIN_EMAIL, BrandLayout, SITE_URL, styles } from './brand'
 import type { TemplateEntry } from './registry'
 
 interface ApplicationNotificationProps {
   full_name?: string
   email?: string
   phone?: string
+  age?: string
   city?: string
   height?: string
   bust?: string
@@ -24,62 +16,98 @@ interface ApplicationNotificationProps {
   shoe?: string
   instagram?: string
   experience?: string
+  headshot_url?: string
+  fullbody_url?: string
+  headshot_original_url?: string
+  fullbody_original_url?: string
 }
-
-const body = { backgroundColor: '#ffffff', fontFamily: 'Helvetica, Arial, sans-serif' }
-const container = { margin: '0 auto', padding: '32px 24px', maxWidth: '560px' }
-const eyebrow = {
-  fontSize: '11px',
-  letterSpacing: '0.18em',
-  textTransform: 'uppercase' as const,
-  color: '#777777',
-  margin: '0 0 8px',
-}
-const heading = { fontSize: '22px', color: '#000000', margin: '0 0 24px' }
-const label = {
-  fontSize: '11px',
-  letterSpacing: '0.14em',
-  textTransform: 'uppercase' as const,
-  color: '#888888',
-  margin: '0',
-}
-const value = { fontSize: '15px', color: '#111111', margin: '2px 0 16px' }
 
 function Row({ title, text }: { title: string; text?: string | undefined }) {
   return (
     <>
-      <Text style={label}>{title}</Text>
-      <Text style={value}>{text || '—'}</Text>
+      <Text style={styles.label}>{title}</Text>
+      <Text style={styles.value}>{text || '—'}</Text>
     </>
+  )
+}
+
+function Photo({
+  title,
+  src,
+  original,
+}: {
+  title: string
+  src?: string | undefined
+  original?: string | undefined
+}) {
+  return (
+    <Section style={{ marginBottom: '28px' }}>
+      <Text style={styles.label}>{title}</Text>
+      {src ? (
+        <>
+          <Img
+            src={src}
+            alt={title}
+            width="260"
+            style={{ display: 'block', width: '100%', maxWidth: '260px', margin: '10px 0' }}
+          />
+          <Text style={{ ...styles.value, margin: '4px 0 0', fontSize: '13px' }}>
+            <Link href={src} style={styles.link}>
+              Open photo
+            </Link>
+            {original ? (
+              <>
+                {'  ·  '}
+                <Link href={original} style={styles.link}>
+                  Download original
+                </Link>
+              </>
+            ) : null}
+          </Text>
+        </>
+      ) : (
+        <Text style={styles.value}>Not provided</Text>
+      )}
+    </Section>
   )
 }
 
 function ApplicationNotification(props: ApplicationNotificationProps) {
   return (
-    <Html>
-      <Head />
-      <Preview>{`New model application from ${props.full_name || 'applicant'}`}</Preview>
-      <Body style={body}>
-        <Container style={container}>
-          <Text style={eyebrow}>Brew Model Management</Text>
-          <Heading style={heading}>New model application</Heading>
-          <Hr />
-          <Section>
-            <Row title="Name" text={props.full_name} />
-            <Row title="Email" text={props.email} />
-            <Row title="Phone" text={props.phone} />
-            <Row title="City" text={props.city} />
-            <Row title="Height" text={props.height} />
-            <Row title="Bust / chest" text={props.bust} />
-            <Row title="Waist" text={props.waist} />
-            <Row title="Hips" text={props.hips} />
-            <Row title="Shoe" text={props.shoe} />
-            <Row title="Instagram" text={props.instagram} />
-            <Row title="Experience" text={props.experience} />
-          </Section>
-        </Container>
-      </Body>
-    </Html>
+    <BrandLayout preview={`New model application from ${props.full_name || 'applicant'}`}>
+      <Text style={styles.eyebrow}>Scouting</Text>
+      <Heading style={styles.h1}>New model application</Heading>
+
+      <Photo title="Headshot" src={props.headshot_url} original={props.headshot_original_url} />
+      <Photo
+        title="Full-length photo"
+        src={props.fullbody_url}
+        original={props.fullbody_original_url}
+      />
+
+      <Hr style={styles.hr} />
+
+      <Row title="Name" text={props.full_name} />
+      <Row title="Age" text={props.age} />
+      <Row title="Email" text={props.email} />
+      <Row title="Phone" text={props.phone} />
+      <Row title="City" text={props.city} />
+      <Row title="Height" text={props.height} />
+      <Row title="Bust / chest" text={props.bust} />
+      <Row title="Waist" text={props.waist} />
+      <Row title="Hips" text={props.hips} />
+      <Row title="Shoe" text={props.shoe} />
+      <Row title="Instagram" text={props.instagram} />
+      <Row title="Experience" text={props.experience} />
+
+      <Button style={styles.button} href={`${SITE_URL}/admin`}>
+        Review in admin
+      </Button>
+      <Text style={styles.footer}>
+        Photo links expire in 7 days. The full application, including both photos, stays available in
+        the admin dashboard.
+      </Text>
+    </BrandLayout>
   )
 }
 
@@ -88,11 +116,12 @@ export const template = {
   displayName: 'Model application notification',
   subject: (data: Record<string, any>) =>
     `New model application — ${data['full_name'] || 'Website'}`,
-  to: 'brewmodelmanagement@gmail.com',
+  to: ADMIN_EMAIL,
   previewData: {
     full_name: 'Houda K.',
     email: 'houda@example.com',
-    phone: '+233 53 55777 36',
+    phone: '+233 53 5577 736',
+    age: '21',
     city: 'Accra',
     height: '178cm',
     bust: '82',

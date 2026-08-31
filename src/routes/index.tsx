@@ -78,7 +78,7 @@ function Home() {
         </div>
       </section>
 
-      {/* MODELS GALLERY — each image is editable in the visual editor */}
+      {/* MODELS GALLERY — fully database driven: add or edit models in the admin dashboard */}
       <section className="mx-auto max-w-[1600px] px-5 py-20 md:px-10 md:py-32">
         <Reveal className="flex items-end justify-between gap-6">
           <h2 className="brew-display text-3xl md:text-6xl">Models</h2>
@@ -88,80 +88,45 @@ function Home() {
         </Reveal>
 
         <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
-          <Reveal>
-            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
-              <img
-                src="/models/aya.jpg"
-                alt="Brew Model Management model in editorial portrait"
-                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
-              />
-            </div>
-            <h3 className="brew-display mt-3 text-lg tracking-tight">Houda</h3>
-            <p className="brew-eyebrow mt-1 text-muted-foreground">Women · Accra</p>
-          </Reveal>
-
-          <Reveal delay={80}>
-            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
-              <img
-                src="/models/esi.jpg"
-                alt="Brew Model Management model in editorial portrait"
-                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
-              />
-            </div>
-            <h3 className="brew-display mt-3 text-lg tracking-tight">Ayo</h3>
-            <p className="brew-eyebrow mt-1 text-muted-foreground">Women · Accra</p>
-          </Reveal>
-
-          <Reveal delay={160}>
-            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
-              <img
-                src="/models/naledi.jpg"
-                alt="Brew Model Management model in editorial portrait"
-                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
-              />
-            </div>
-            <h3 className="brew-display mt-3 text-lg tracking-tight">Elizabeth</h3>
-            <p className="brew-eyebrow mt-1 text-muted-foreground">Women · Cape Town</p>
-          </Reveal>
-
-          <Reveal delay={240}>
-            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
-              <img
-                src="/models/zuri.jpg"
-                alt="Brew Model Management model in editorial portrait"
-                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
-              />
-            </div>
-            <h3 className="brew-display mt-3 text-lg tracking-tight">Vincentia</h3>
-            <p className="brew-eyebrow mt-1 text-muted-foreground">Women · Accra</p>
-          </Reveal>
-
-          <Reveal>
-            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
-              <img
-                src="/models/kwesi.jpg"
-                alt="Brew Model Management model in editorial portrait"
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
-              />
-            </div>
-            <h3 className="brew-display mt-3 text-lg tracking-tight">Wayne</h3>
-            <p className="brew-eyebrow mt-1 text-muted-foreground">Men · Accra</p>
-          </Reveal>
-
-          <Reveal delay={80}>
-            <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
-              <img
-                src="/models/tebogo.jpg"
-                alt="Brew Model Management model in editorial portrait"
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-[1200ms] hover:scale-[1.04]"
-              />
-            </div>
-            <h3 className="brew-display mt-3 text-lg tracking-tight">Arsen</h3>
-            <p className="brew-eyebrow mt-1 text-muted-foreground">MEN · ACCRA</p>
-          </Reveal>
-
+          {Array.from({ length: Math.max(HOME_MODEL_SLOTS, boardModels.length) }).map((_, i) => {
+            const model = boardModels[i];
+            return (
+              <Reveal key={model?.id ?? `slot-${i}`} delay={(i % 4) * 80}>
+                {model ? (
+                  <Link to="/models/$slug" params={{ slug: model.slug }} className="group block">
+                    <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
+                      {model.cover_image ? (
+                        <img
+                          src={model.cover_image}
+                          alt={`${model.name} — ${model.categories[0] ?? "model"} represented by Brew Model Management in ${model.location}`}
+                          loading={i < 4 ? "eager" : "lazy"}
+                          decoding="async"
+                          className="h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-[1.04]"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center brew-eyebrow text-muted-foreground">
+                          No image
+                        </div>
+                      )}
+                    </div>
+                    <h3 className="brew-display mt-3 text-lg tracking-tight">{model.name}</h3>
+                    <p className="brew-eyebrow mt-1 text-muted-foreground">
+                      {[model.categories[0], model.location].filter(Boolean).join(" · ")}
+                      {model.height ? ` · ${model.height}` : ""}
+                    </p>
+                  </Link>
+                ) : (
+                  <div className="block" aria-hidden="true">
+                    <div className="flex aspect-[3/4] w-full items-center justify-center bg-muted brew-eyebrow text-muted-foreground/40">
+                      Available slot
+                    </div>
+                    <div className="mt-3 h-5 w-24 bg-muted/60" />
+                    <div className="mt-2 h-3 w-16 bg-muted/40" />
+                  </div>
+                )}
+              </Reveal>
+            );
+          })}
         </div>
       </section>
 
