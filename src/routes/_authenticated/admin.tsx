@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { signSubmissionPaths } from "@/lib/admin.functions";
 import { adminDecideAccountRequest } from "@/lib/accounts.functions";
 import { MessageThread } from "@/components/site/MessageThread";
+import { ShootCalendar } from "@/components/site/ShootCalendar";
 import { DashboardShell, StatCard, fieldClass, btnClass, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -45,6 +46,7 @@ function AdminDashboard() {
   const [bankModel, setBankModel] = useState<string>("");
   const [cmsModel, setCmsModel] = useState<string>("");
   const [messageModel, setMessageModel] = useState<string>("");
+  const [calendarModel, setCalendarModel] = useState<string>("");
   const [openPayout, setOpenPayout] = useState<string | null>(null);
   const signPaths = useServerFn(signSubmissionPaths);
   const decideAccount = useServerFn(adminDecideAccountRequest);
