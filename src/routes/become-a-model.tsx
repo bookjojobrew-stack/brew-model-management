@@ -144,7 +144,13 @@ function ApplyPage() {
       <form onSubmit={onSubmit} className="mt-12 grid max-w-3xl gap-4 md:grid-cols-2">
         <input name="full_name" required placeholder="Full name" aria-label="Full name" className={field} />
         <input name="email" type="email" required placeholder="Email" aria-label="Email" className={field} />
-        <input name="phone" placeholder="Phone" aria-label="Phone" className={field} />
+        <div>
+          <input name="phone" placeholder="Phone" aria-label="Phone" className={field} />
+          <p className="mt-2 text-xs text-muted-foreground">
+            Applying is free. We never charge applicants, send premium SMS, or bill your mobile
+            account — your number is only used to contact you about your application.
+          </p>
+        </div>
         <input
           name="age"
           type="number"
