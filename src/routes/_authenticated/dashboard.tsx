@@ -188,8 +188,7 @@ function ModelDashboard() {
         )}
       </Section>
 
-        )}
-      </Section>
+
 
 
       <Section title="Upcoming shoots">
