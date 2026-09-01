@@ -19,6 +19,10 @@ export const Route = createFileRoute("/")({
         name: "google-site-verification",
         content: "yzvcPR2QBU3H5zCKMlW9Uf5CFb9oWD78Nn5o1IUeK-Q",
       },
+      {
+        name: "google-site-verification",
+        content: "jHcKXbEKK---bAbz9Bf4R-3Zo8scI9RfFwoKQpYKmuY",
+      },
       { property: "og:title", content: "Brew Model Management | Ghana & South Africa" },
       {
         property: "og:description",
