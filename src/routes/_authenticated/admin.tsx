@@ -933,10 +933,27 @@ function AdminDashboard() {
             <option>Cape Town</option>
             <option>Other</option>
           </select>
+          <select name="category" aria-label="Category" className={fieldClass} defaultValue="women">
+            <option value="women">Women</option>
+            <option value="men">Men</option>
+          </select>
+          <input name="age" placeholder="Age" aria-label="Age" className={fieldClass} />
+          <input name="height" placeholder="Height" aria-label="Height" className={fieldClass} />
+          <input name="instagram" placeholder="Instagram handle" aria-label="Instagram handle" className={fieldClass} />
           <input name="user_id" placeholder="Login user ID (optional)" aria-label="Login user ID" className={fieldClass} />
-          <button type="submit" disabled={busy} className={btnClass}>Create</button>
+          <label className="flex items-center gap-3 px-1 text-xs uppercase tracking-[0.15em]">
+            <input type="checkbox" name="published" className="h-4 w-4" />
+            Publish now
+          </label>
+          <label className="flex items-center gap-3 px-1 text-xs uppercase tracking-[0.15em]">
+            <input type="checkbox" name="new_face" className="h-4 w-4" />
+            New face
+          </label>
+          <button type="submit" disabled={busy} className={`${btnClass} md:col-span-2`}>Create</button>
         </form>
       </Section>
+
+
 
       <Section title="Model accounts">
         <form onSubmit={linkAccount} className="grid gap-3 border border-border p-6 md:grid-cols-3">
