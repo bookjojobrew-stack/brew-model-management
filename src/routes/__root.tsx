@@ -147,6 +147,7 @@ function RootComponent() {
     !pathname.startsWith("/admin") &&
     !pathname.startsWith("/dashboard") &&
     !pathname.startsWith("/auth") &&
+    !pathname.startsWith("/reset-password") &&
     !pathname.endsWith("/card");
 
   useEffect(() => {

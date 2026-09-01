@@ -26,7 +26,7 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
   const register = useServerFn(submitAccountRequest);
   const markVerified = useServerFn(markAccountVerified);
 
@@ -43,6 +43,11 @@ function AuthPage() {
   // Arriving from a verification link: the session is set from the URL.
   useEffect(() => {
     let cancelled = false;
+    const url = `${window.location.hash}${window.location.search}`;
+    if (/type=recovery/.test(url)) {
+      navigate({ to: "/reset-password" });
+      return;
+    }
     supabase.auth.getSession().then(async ({ data }) => {
       if (cancelled || !data.session) return;
       await markVerified({}).catch(() => undefined);
@@ -60,6 +65,18 @@ function AuthPage() {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     setBusy(true);
+
+    if (mode === "forgot") {
+      await supabase.auth
+        .resetPasswordForEmail(d["email"]!, {
+          redirectTo: `${window.location.origin}/reset-password`,
+        })
+        .catch(() => undefined);
+      setBusy(false);
+      toast.success("If that email is registered, a reset link is on its way.");
+      setMode("signin");
+      return;
+    }
 
     if (mode === "signup") {
       try {
@@ -110,12 +127,18 @@ function AuthPage() {
     <main className="flex min-h-screen items-center justify-center bg-background px-5">
       <form onSubmit={onSubmit} className="w-full max-w-sm">
         <h1 className="brew-display text-3xl">
-          {mode === "signin" ? "Agency Login" : "Create Account"}
+          {mode === "signin"
+            ? "Agency Login"
+            : mode === "signup"
+              ? "Create Account"
+              : "Forgot Password"}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {mode === "signin"
             ? "Models, staff and administrators."
-            : "For models joining the Brew roster. Registrations are reviewed by the agency — once approved, we email you a verification link to activate your account."}
+            : mode === "signup"
+              ? "For models joining the Brew roster. Registrations are reviewed by the agency — once approved, we email you a verification link to activate your account."
+              : "Enter the email on your account and we will send you a link to set a new password."}
         </p>
         <p className="mt-4 border border-border bg-muted/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
           This portal is reserved exclusively for signed models, staff and
@@ -141,29 +164,47 @@ function AuthPage() {
           aria-label="Email"
           className={mode === "signup" ? `mt-3 ${field}` : `mt-8 ${field}`}
         />
-        <input
-          name="password"
-          type="password"
-          required
-          minLength={8}
-          placeholder="Password"
-          aria-label="Password"
-          className={`mt-3 ${field}`}
-        />
+        {mode !== "forgot" && (
+          <input
+            name="password"
+            type="password"
+            required
+            minLength={8}
+            placeholder="Password"
+            aria-label="Password"
+            className={`mt-3 ${field}`}
+          />
+        )}
         <button
           type="submit"
           disabled={busy}
           className="mt-6 inline-flex h-12 w-full items-center justify-center bg-foreground brew-eyebrow text-background disabled:opacity-50"
         >
-          {busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
+          {busy
+            ? "Please wait…"
+            : mode === "signin"
+              ? "Sign in"
+              : mode === "signup"
+                ? "Create account"
+                : "Send reset link"}
         </button>
+
+        {mode === "signin" && (
+          <button
+            type="button"
+            onClick={() => setMode("forgot")}
+            className="mt-6 w-full text-center text-xs uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4"
+          >
+            Forgot password?
+          </button>
+        )}
 
         <button
           type="button"
           onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-          className="mt-6 w-full text-center text-xs uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4"
+          className="mt-4 w-full text-center text-xs uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4"
         >
-          {mode === "signin" ? "New model? Create an account" : "Already registered? Sign in"}
+          {mode === "signin" ? "New model? Create an account" : "Back to sign in"}
         </button>
       </form>
     </main>
