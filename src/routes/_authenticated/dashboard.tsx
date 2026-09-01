@@ -34,6 +34,22 @@ function sumByCurrency(rows: { amount: number; currency: string }[]) {
 
 function ModelDashboard() {
   const [chatOpen, setChatOpen] = useState(false);
+  const rowRef = useRef<HTMLButtonElement | null>(null);
+  const backRef = useRef<HTMLButtonElement | null>(null);
+  const firstRender = useRef(true);
+
+  // Move focus with the view so keyboard/screen-reader users land in the chat
+  // when it opens and back on the conversation row when it closes.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    if (chatOpen) backRef.current?.focus();
+    else rowRef.current?.focus();
+  }, [chatOpen]);
+
+
 
   const { data, isLoading } = useQuery({
     queryKey: ["model-dashboard"],
