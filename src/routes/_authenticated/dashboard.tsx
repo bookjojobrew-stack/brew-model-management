@@ -1,9 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { DashboardShell, StatCard, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
 import { MessageThread } from "@/components/site/MessageThread";
 import { ShootCalendar } from "@/components/site/ShootCalendar";
+
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -30,14 +33,33 @@ function sumByCurrency(rows: { amount: number; currency: string }[]) {
 }
 
 function ModelDashboard() {
+  const [chatOpen, setChatOpen] = useState(false);
+
   const { data, isLoading } = useQuery({
     queryKey: ["model-dashboard"],
     queryFn: async () => {
-      const [me, jobs, payments, messages] = await Promise.all([
-        supabase.from("models").select("id, name, slug, location, availability").limit(1).maybeSingle(),
-        supabase.from("jobs").select("*").order("job_date", { ascending: true }),
-        supabase.from("payments").select("*").order("created_at", { ascending: false }),
-        supabase.from("messages").select("id, sender_role, read_at"),
+      const { data: auth } = await supabase.auth.getUser();
+      const userId = auth.user?.id ?? null;
+      if (!userId) return { me: null, jobs: [], payments: [], messages: [] };
+
+      // Always resolve the model profile linked to THIS authenticated user.
+      const me = await supabase
+        .from("models")
+        .select("id, name, slug, location, availability")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      if (!me.data) return { me: null, jobs: [], payments: [], messages: [] };
+      const modelId = me.data.id;
+
+      const [jobs, payments, messages] = await Promise.all([
+        supabase.from("jobs").select("*").eq("model_id", modelId).order("job_date", { ascending: true }),
+        supabase.from("payments").select("*").eq("model_id", modelId).order("created_at", { ascending: false }),
+        supabase
+          .from("messages")
+          .select("id, sender_role, sender_name, body, read_at, created_at")
+          .eq("model_id", modelId)
+          .order("created_at", { ascending: true }),
       ]);
       return {
         me: me.data,
@@ -47,6 +69,7 @@ function ModelDashboard() {
       };
     },
   });
+
 
   if (isLoading) {
     return <DashboardShell title="Dashboard"><p className="text-sm text-muted-foreground">Loading…</p></DashboardShell>;
@@ -75,6 +98,8 @@ function ModelDashboard() {
     (m) => m.sender_role === "admin" && !m.read_at,
   ).length;
   const lastPayout = history.find((p) => p.paid_at && (p.status === "paid" || p.approved_at));
+  const lastMessage = (data.messages ?? [])[data.messages.length - 1];
+
 
   return (
     <DashboardShell
@@ -104,13 +129,50 @@ function ModelDashboard() {
       </Section>
 
       <Section title="Messages">
-        <MessageThread
-          modelId={data.me.id}
-          viewerRole="model"
-          senderName={data.me.name}
-          emptyLabel="No messages yet. Send the agency a note and they will reply here."
-        />
+        {chatOpen ? (
+          <div>
+            <button
+              type="button"
+              onClick={() => setChatOpen(false)}
+              className="mb-4 inline-flex min-h-[44px] items-center gap-2 border border-border px-4 text-xs uppercase tracking-[0.2em]"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              All conversations
+            </button>
+            <MessageThread
+              modelId={data.me.id}
+              viewerRole="model"
+              senderName={data.me.name}
+              emptyLabel="No messages yet. Send the agency a note and they will reply here."
+            />
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setChatOpen(true)}
+            aria-label="Open conversation with Brew Agency"
+            className="flex w-full min-h-[64px] items-center justify-between gap-4 border border-border p-5 text-left transition-colors hover:bg-muted"
+          >
+            <span className="min-w-0">
+              <span className="block text-sm font-medium">Brew Agency</span>
+              <span className="mt-1 block truncate text-sm text-muted-foreground">
+                {lastMessage
+                  ? `${lastMessage.sender_role === "model" ? "You: " : ""}${lastMessage.body}`
+                  : "No messages yet — tap to start the conversation."}
+              </span>
+            </span>
+            <span className="flex shrink-0 items-center gap-3">
+              {unreadMessages > 0 && (
+                <span className="rounded-full bg-foreground px-2.5 py-1 text-[11px] font-medium text-background">
+                  {unreadMessages} new
+                </span>
+              )}
+              <ChevronRight className="h-5 w-5 opacity-60" aria-hidden="true" />
+            </span>
+          </button>
+        )}
       </Section>
+
 
       <Section title="Upcoming shoots">
         {upcoming.length === 0 ? (

@@ -1,7 +1,9 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import brewLogo from "@/assets/brew-logo.png.asset.json";
+
 
 export function DashboardShell({
   title,
@@ -28,18 +30,27 @@ export function DashboardShell({
           <Link to="/" className="flex items-center">
             <img src={brewLogo.url} alt="Brew Model Management" className="h-8 w-auto invert" />
           </Link>
-          <div className="flex items-center gap-6">
-            {nav}
+          <div className="flex items-center gap-3 md:gap-6">
+            <div className="hidden md:flex md:items-center md:gap-6">{nav}</div>
             <button
               type="button"
               onClick={signOut}
-              className="brew-eyebrow opacity-70 transition-opacity hover:opacity-100"
+              aria-label="Sign out"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 border border-foreground bg-foreground px-3 text-[11px] uppercase tracking-[0.2em] text-background transition-opacity hover:opacity-85 md:px-5"
             >
-              Sign out
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <span>Sign out</span>
             </button>
           </div>
+
         </div>
       </header>
+
+      {nav ? (
+        <div className="flex items-center gap-4 border-b border-border px-5 py-3 md:hidden">{nav}</div>
+      ) : null}
+
+
 
       <main className="mx-auto max-w-[1400px] px-5 py-10 md:px-10 md:py-14">
         <h1 className="brew-display text-3xl md:text-5xl">{title}</h1>
