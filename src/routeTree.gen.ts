@@ -16,6 +16,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BecomeAModelRouteImport } from './routes/become-a-model'
 import { Route as BookRouteImport } from './routes/book'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as ModelsIndexRouteImport } from './routes/models.index'
@@ -57,6 +58,11 @@ const BookRoute = BookRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -109,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/become-a-model': typeof BecomeAModelRoute
   '/book': typeof BookRoute
   '/contact': typeof ContactRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/models/$slug': typeof ModelsSlugRoute
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/become-a-model': typeof BecomeAModelRoute
   '/book': typeof BookRoute
   '/contact': typeof ContactRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/models/$slug': typeof ModelsSlugRoute
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/become-a-model': typeof BecomeAModelRoute
   '/book': typeof BookRoute
   '/contact': typeof ContactRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/models/$slug': typeof ModelsSlugRoute
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/become-a-model'
     | '/book'
     | '/contact'
+    | '/sitemap.xml'
     | '/admin'
     | '/dashboard'
     | '/models/$slug'
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/become-a-model'
     | '/book'
     | '/contact'
+    | '/sitemap.xml'
     | '/admin'
     | '/dashboard'
     | '/models/$slug'
@@ -194,6 +205,7 @@ export interface FileRouteTypes {
     | '/become-a-model'
     | '/book'
     | '/contact'
+    | '/sitemap.xml'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
     | '/models/$slug'
@@ -212,6 +224,7 @@ export interface RootRouteChildren {
   BecomeAModelRoute: typeof BecomeAModelRoute
   BookRoute: typeof BookRoute
   ContactRoute: typeof ContactRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ModelsSlugRoute: typeof ModelsSlugRoute
   ModelsIndexRoute: typeof ModelsIndexRoute
   ApiPublicAccountDecisionRoute: typeof ApiPublicAccountDecisionRoute
@@ -269,6 +282,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -351,6 +371,7 @@ const rootRouteChildren: RootRouteChildren = {
   BecomeAModelRoute: BecomeAModelRoute,
   BookRoute: BookRoute,
   ContactRoute: ContactRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   ModelsSlugRoute: ModelsSlugRoute,
   ModelsIndexRoute: ModelsIndexRoute,
   ApiPublicAccountDecisionRoute: ApiPublicAccountDecisionRoute,

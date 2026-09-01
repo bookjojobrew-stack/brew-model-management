@@ -195,7 +195,7 @@ function Home() {
           />
         </Reveal>
         <Reveal delay={120}>
-          <p className="brew-eyebrow text-muted-foreground">About Brew</p>
+          <h2 className="brew-eyebrow text-muted-foreground">About Brew</h2>
           <p className="mt-6 text-xl leading-relaxed md:text-3xl md:leading-[1.35]">
             Brew Model Management is a contemporary model management agency representing distinctive
             talent across Ghana, South Africa and international markets.
@@ -222,9 +222,10 @@ function Home() {
             >
               <Reveal>
                 <p className="brew-eyebrow text-muted-foreground">Office 0{i + 1}</p>
-                <h3 className="brew-display mt-5 text-4xl md:text-6xl">
+                <h2 className="brew-display mt-5 text-4xl md:text-6xl">
                   {loc.city.toUpperCase()} — {loc.country.toUpperCase()}
-                </h3>
+                </h2>
+
               </Reveal>
             </div>
           ))}
