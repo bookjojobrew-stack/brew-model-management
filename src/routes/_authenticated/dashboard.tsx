@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,6 +34,22 @@ function sumByCurrency(rows: { amount: number; currency: string }[]) {
 
 function ModelDashboard() {
   const [chatOpen, setChatOpen] = useState(false);
+  const rowRef = useRef<HTMLButtonElement | null>(null);
+  const backRef = useRef<HTMLButtonElement | null>(null);
+  const firstRender = useRef(true);
+
+  // Move focus with the view so keyboard/screen-reader users land in the chat
+  // when it opens and back on the conversation row when it closes.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    if (chatOpen) backRef.current?.focus();
+    else rowRef.current?.focus();
+  }, [chatOpen]);
+
+
 
   const { data, isLoading } = useQuery({
     queryKey: ["model-dashboard"],
@@ -132,9 +148,11 @@ function ModelDashboard() {
         {chatOpen ? (
           <div>
             <button
+              ref={backRef}
               type="button"
               onClick={() => setChatOpen(false)}
-              className="mb-4 inline-flex min-h-[44px] items-center gap-2 border border-border px-4 text-xs uppercase tracking-[0.2em]"
+              aria-label="Back to all conversations"
+              className="mb-4 inline-flex min-h-[44px] items-center gap-2 border border-border px-4 text-xs uppercase tracking-[0.2em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               All conversations
@@ -147,31 +165,46 @@ function ModelDashboard() {
             />
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={() => setChatOpen(true)}
-            aria-label="Open conversation with Brew Agency"
-            className="flex w-full min-h-[64px] items-center justify-between gap-4 border border-border p-5 text-left transition-colors hover:bg-muted"
-          >
-            <span className="min-w-0">
-              <span className="block text-sm font-medium">Brew Agency</span>
-              <span className="mt-1 block truncate text-sm text-muted-foreground">
-                {lastMessage
-                  ? `${lastMessage.sender_role === "model" ? "You: " : ""}${lastMessage.body}`
-                  : "No messages yet — tap to start the conversation."}
-              </span>
-            </span>
-            <span className="flex shrink-0 items-center gap-3">
-              {unreadMessages > 0 && (
-                <span className="rounded-full bg-foreground px-2.5 py-1 text-[11px] font-medium text-background">
-                  {unreadMessages} new
+          <ul className="list-none space-y-px" aria-label="Your conversations">
+            <li>
+              <button
+                ref={rowRef}
+                type="button"
+                onClick={() => setChatOpen(true)}
+                aria-label={
+                  unreadMessages > 0
+                    ? `Open conversation with Brew Agency, ${unreadMessages} unread message${unreadMessages === 1 ? "" : "s"}`
+                    : "Open conversation with Brew Agency"
+                }
+                className="flex w-full min-h-[64px] items-center justify-between gap-4 border border-border p-5 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                <span className="min-w-0">
+                  <span className="block text-sm font-medium">Brew Agency</span>
+                  <span className="mt-1 block truncate text-sm text-muted-foreground">
+                    {lastMessage
+                      ? `${lastMessage.sender_role === "model" ? "You: " : ""}${lastMessage.body}`
+                      : "No messages yet — tap to start the conversation."}
+                  </span>
                 </span>
-              )}
-              <ChevronRight className="h-5 w-5 opacity-60" aria-hidden="true" />
-            </span>
-          </button>
+                <span className="flex shrink-0 items-center gap-3">
+                  {unreadMessages > 0 && (
+                    <span
+                      role="status"
+                      aria-label={`${unreadMessages} unread message${unreadMessages === 1 ? "" : "s"} from the agency`}
+                      className="rounded-full bg-foreground px-2.5 py-1 text-[11px] font-medium text-background"
+                    >
+                      {unreadMessages} new
+                    </span>
+                  )}
+                  <ChevronRight className="h-5 w-5 opacity-60" aria-hidden="true" />
+                </span>
+              </button>
+            </li>
+          </ul>
         )}
       </Section>
+
+
 
 
       <Section title="Upcoming shoots">

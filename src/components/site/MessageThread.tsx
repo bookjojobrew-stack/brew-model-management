@@ -91,6 +91,8 @@ export function MessageThread({
       .then(() => {
         qc.invalidateQueries({ queryKey: ["thread", modelId] });
         qc.invalidateQueries({ queryKey: ["unread-messages"] });
+        qc.invalidateQueries({ queryKey: ["model-dashboard"] });
+        qc.invalidateQueries({ queryKey: ["admin-dashboard"] });
       });
   }, [incoming, modelId, qc]);
 
@@ -119,11 +121,21 @@ export function MessageThread({
     setBody("");
     qc.invalidateQueries({ queryKey: ["thread", modelId] });
     qc.invalidateQueries({ queryKey: ["unread-messages"] });
+    qc.invalidateQueries({ queryKey: ["model-dashboard"] });
+    qc.invalidateQueries({ queryKey: ["admin-dashboard"] });
   };
 
   return (
     <div className="border border-border">
-      <div ref={scrollRef} className="max-h-[420px] space-y-4 overflow-y-auto p-5 md:p-6">
+      <div
+        ref={scrollRef}
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions text"
+        aria-label={viewerRole === "model" ? "Conversation with Brew Agency" : "Conversation with this model"}
+        tabIndex={0}
+        className="max-h-[420px] space-y-4 overflow-y-auto p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:p-6"
+      >
         {isLoading ? (
           <p className="text-sm text-muted-foreground">Loading messages…</p>
         ) : messages.length === 0 ? (
@@ -171,12 +183,14 @@ export function MessageThread({
           onChange={(e) => setBody(e.target.value)}
           rows={2}
           placeholder={viewerRole === "model" ? "Reply to the agency…" : "Message this model…"}
-          className="w-full resize-none border border-border bg-background px-4 py-3 text-sm outline-none focus:border-foreground"
+          aria-label={viewerRole === "model" ? "Reply to the agency" : "Reply to this model"}
+          className="w-full resize-none border border-border bg-background px-4 py-3 text-sm outline-none focus:border-foreground focus-visible:ring-2 focus-visible:ring-ring"
         />
         <button
           type="submit"
           disabled={busy || !body.trim()}
-          className="h-12 shrink-0 bg-foreground px-8 brew-eyebrow text-background transition-opacity hover:opacity-85 disabled:opacity-40"
+          aria-label="Send reply"
+          className="h-12 min-h-[44px] shrink-0 bg-foreground px-8 brew-eyebrow text-background transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-40"
         >
           {busy ? "Sending…" : "Send"}
         </button>
