@@ -95,6 +95,8 @@ function ModelDashboard() {
     (m) => m.sender_role === "admin" && !m.read_at,
   ).length;
   const lastPayout = history.find((p) => p.paid_at && (p.status === "paid" || p.approved_at));
+  const lastMessage = (data.messages ?? [])[data.messages.length - 1];
+
 
   return (
     <DashboardShell
