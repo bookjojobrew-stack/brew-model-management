@@ -1,4 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
+import { createSubmissionUploadUrls } from "@/lib/uploads.functions";
+
 
 export const ACCEPTED_IMAGE_TYPES = ".jpg,.jpeg,.heic,.heif";
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // 20MB
