@@ -1,7 +1,9 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import brewLogo from "@/assets/brew-logo.png.asset.json";
+
 
 export function DashboardShell({
   title,
