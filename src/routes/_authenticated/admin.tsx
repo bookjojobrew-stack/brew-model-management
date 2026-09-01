@@ -176,8 +176,13 @@ function AdminDashboard() {
       name: d["name"]!,
       slug: slugify(d["name"]!),
       location: d["location"] || "Accra",
+      categories: d["category"] ? [d["category"]] : [],
+      age: d["age"] || null,
+      height: d["height"] || null,
+      instagram: d["instagram"] || null,
       user_id: d["user_id"] ? d["user_id"] : null,
-      published: false,
+      new_face: d["new_face"] === "on",
+      published: d["published"] === "on",
     });
     setBusy(false);
     if (error) { toast.error(error.message); return; }
