@@ -66,6 +66,18 @@ function AuthPage() {
     const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     setBusy(true);
 
+    if (mode === "forgot") {
+      await supabase.auth
+        .resetPasswordForEmail(d["email"]!, {
+          redirectTo: `${window.location.origin}/reset-password`,
+        })
+        .catch(() => undefined);
+      setBusy(false);
+      toast.success("If that email is registered, a reset link is on its way.");
+      setMode("signin");
+      return;
+    }
+
     if (mode === "signup") {
       try {
         const result = await register({
