@@ -45,7 +45,8 @@ function AboutPage() {
           },
         ].map((item) => (
           <div key={item.title}>
-            <p className="brew-eyebrow text-muted-foreground">{item.title}</p>
+            <h2 className="brew-eyebrow text-muted-foreground">{item.title}</h2>
+
             <p className="mt-4 text-sm leading-relaxed">{item.body}</p>
           </div>
         ))}
