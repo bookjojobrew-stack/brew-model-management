@@ -92,6 +92,7 @@ export type Database = {
           status: string
           tiktok: string | null
           updated_at: string
+          user_id: string | null
           waist: string | null
         }
         Insert: {
@@ -126,6 +127,7 @@ export type Database = {
           status?: string
           tiktok?: string | null
           updated_at?: string
+          user_id?: string | null
           waist?: string | null
         }
         Update: {
@@ -160,6 +162,7 @@ export type Database = {
           status?: string
           tiktok?: string | null
           updated_at?: string
+          user_id?: string | null
           waist?: string | null
         }
         Relationships: []

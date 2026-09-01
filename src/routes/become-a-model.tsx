@@ -5,9 +5,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { LOCATIONS } from "@/lib/brew";
 import {
   ACCEPTED_IMAGE_TYPES,
-  uploadApplicationImage,
+  uploadApplicationImages,
   validateFile,
 } from "@/lib/image-upload";
+
 import { notifyModelApplication } from "@/lib/notifications.functions";
 
 export const Route = createFileRoute("/become-a-model")({
@@ -64,11 +65,10 @@ function ApplyPage() {
 
     let uploads;
     try {
-      const folder = crypto.randomUUID();
-      const [head, full] = await Promise.all([
-        uploadApplicationImage(folder, "headshot", headshot),
-        uploadApplicationImage(folder, "fullbody", fullbody),
-      ]);
+      const { headshot: head, fullbody: full } = await uploadApplicationImages({
+        headshot,
+        fullbody,
+      });
       uploads = { head, full };
       if (head.lowResolution || full.lowResolution) {
         toast.warning("Photos below 1200 × 1800px were accepted, but higher resolution is preferred.");
@@ -78,6 +78,7 @@ function ApplyPage() {
       toast.error("Photo upload failed. Please try again.");
       return;
     }
+
 
     const { error } = await supabase.from("applications").insert({
       full_name: d["full_name"] ?? "",
