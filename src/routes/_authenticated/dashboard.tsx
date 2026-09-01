@@ -30,14 +30,33 @@ function sumByCurrency(rows: { amount: number; currency: string }[]) {
 }
 
 function ModelDashboard() {
+  const [chatOpen, setChatOpen] = useState(false);
+
   const { data, isLoading } = useQuery({
     queryKey: ["model-dashboard"],
     queryFn: async () => {
-      const [me, jobs, payments, messages] = await Promise.all([
-        supabase.from("models").select("id, name, slug, location, availability").limit(1).maybeSingle(),
-        supabase.from("jobs").select("*").order("job_date", { ascending: true }),
-        supabase.from("payments").select("*").order("created_at", { ascending: false }),
-        supabase.from("messages").select("id, sender_role, read_at"),
+      const { data: auth } = await supabase.auth.getUser();
+      const userId = auth.user?.id ?? null;
+      if (!userId) return { me: null, jobs: [], payments: [], messages: [] };
+
+      // Always resolve the model profile linked to THIS authenticated user.
+      const me = await supabase
+        .from("models")
+        .select("id, name, slug, location, availability")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      if (!me.data) return { me: null, jobs: [], payments: [], messages: [] };
+      const modelId = me.data.id;
+
+      const [jobs, payments, messages] = await Promise.all([
+        supabase.from("jobs").select("*").eq("model_id", modelId).order("job_date", { ascending: true }),
+        supabase.from("payments").select("*").eq("model_id", modelId).order("created_at", { ascending: false }),
+        supabase
+          .from("messages")
+          .select("id, sender_role, sender_name, body, read_at, created_at")
+          .eq("model_id", modelId)
+          .order("created_at", { ascending: true }),
       ]);
       return {
         me: me.data,
@@ -47,6 +66,7 @@ function ModelDashboard() {
       };
     },
   });
+
 
   if (isLoading) {
     return <DashboardShell title="Dashboard"><p className="text-sm text-muted-foreground">Loading…</p></DashboardShell>;
