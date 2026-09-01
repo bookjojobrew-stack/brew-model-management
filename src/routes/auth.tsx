@@ -127,12 +127,18 @@ function AuthPage() {
     <main className="flex min-h-screen items-center justify-center bg-background px-5">
       <form onSubmit={onSubmit} className="w-full max-w-sm">
         <h1 className="brew-display text-3xl">
-          {mode === "signin" ? "Agency Login" : "Create Account"}
+          {mode === "signin"
+            ? "Agency Login"
+            : mode === "signup"
+              ? "Create Account"
+              : "Forgot Password"}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {mode === "signin"
             ? "Models, staff and administrators."
-            : "For models joining the Brew roster. Registrations are reviewed by the agency — once approved, we email you a verification link to activate your account."}
+            : mode === "signup"
+              ? "For models joining the Brew roster. Registrations are reviewed by the agency — once approved, we email you a verification link to activate your account."
+              : "Enter the email on your account and we will send you a link to set a new password."}
         </p>
         <p className="mt-4 border border-border bg-muted/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
           This portal is reserved exclusively for signed models, staff and
