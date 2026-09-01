@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Fragment, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { signSubmissionPaths } from "@/lib/admin.functions";
+import { signSubmissionPaths, adminDeleteModel } from "@/lib/admin.functions";
 import { adminDecideAccountRequest } from "@/lib/accounts.functions";
 import { MessageThread } from "@/components/site/MessageThread";
 import { ShootCalendar } from "@/components/site/ShootCalendar";
@@ -55,6 +55,7 @@ function AdminDashboard() {
 
   const signPaths = useServerFn(signSubmissionPaths);
   const decideAccount = useServerFn(adminDecideAccountRequest);
+  const removeModel = useServerFn(adminDeleteModel);
 
 
   const { data, isLoading } = useQuery({
@@ -146,6 +147,24 @@ function AdminDashboard() {
     toast.success("Account unlinked.");
     refresh();
   };
+  const deleteModel = async (modelId: string, name: string) => {
+    const ok = window.confirm(
+      `Delete ${name}? This permanently removes their profile, gallery, jobs, payments, messages, calendar, payout details and login account.`,
+    );
+    if (!ok) return;
+    setBusy(true);
+    try {
+      const result = await removeModel({ data: { model_id: modelId } });
+      setBusy(false);
+      if (!result.ok) { toast.error(result.message); return; }
+      toast.success(result.message);
+      refresh();
+    } catch {
+      setBusy(false);
+      toast.error("Could not delete this model. Please try again.");
+    }
+  };
+
   const nameOf = (id: string) => models.find((m) => m.id === id)?.name ?? "—";
 
   const addModel = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -935,7 +954,7 @@ function AdminDashboard() {
         </form>
         <div className="mt-4">
           {models.length === 0 ? <Empty>No model profiles yet.</Empty> : (
-            <Table head={["Model", "Linked account", ""]}>
+            <Table head={["Model", "Linked account", "", ""]}>
               {models.map((m) => (
                 <tr key={m.id} className="border-t border-border">
                   <Td>{m.name}</Td>
@@ -950,6 +969,16 @@ function AdminDashboard() {
                         Unlink
                       </button>
                     ) : "—"}
+                  </Td>
+                  <Td>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => deleteModel(m.id, m.name)}
+                      className="text-xs uppercase tracking-[0.15em] text-destructive underline underline-offset-4 disabled:opacity-50"
+                    >
+                      Delete
+                    </button>
                   </Td>
                 </tr>
               ))}
