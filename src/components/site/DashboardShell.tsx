@@ -26,7 +26,7 @@ export function DashboardShell({
       <header className="border-b border-border">
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-5 md:px-10">
           <Link to="/" className="flex items-center">
-            <img src={brewLogo.url} alt="Brew Model Management" className="h-4 w-auto invert" />
+            <img src={brewLogo.url} alt="Brew Model Management" className="h-8 w-auto invert" />
           </Link>
           <div className="flex items-center gap-6">
             {nav}
