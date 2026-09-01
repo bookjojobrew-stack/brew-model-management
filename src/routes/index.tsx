@@ -222,9 +222,10 @@ function Home() {
             >
               <Reveal>
                 <p className="brew-eyebrow text-muted-foreground">Office 0{i + 1}</p>
-                <h3 className="brew-display mt-5 text-4xl md:text-6xl">
+                <h2 className="brew-display mt-5 text-4xl md:text-6xl">
                   {loc.city.toUpperCase()} — {loc.country.toUpperCase()}
-                </h3>
+                </h2>
+
               </Reveal>
             </div>
           ))}
