@@ -146,6 +146,24 @@ function AdminDashboard() {
     toast.success("Account unlinked.");
     refresh();
   };
+  const deleteModel = async (modelId: string, name: string) => {
+    const ok = window.confirm(
+      `Delete ${name}? This permanently removes their profile, gallery, jobs, payments, messages, calendar, payout details and login account.`,
+    );
+    if (!ok) return;
+    setBusy(true);
+    try {
+      const result = await removeModel({ data: { model_id: modelId } });
+      setBusy(false);
+      if (!result.ok) { toast.error(result.message); return; }
+      toast.success(result.message);
+      refresh();
+    } catch {
+      setBusy(false);
+      toast.error("Could not delete this model. Please try again.");
+    }
+  };
+
   const nameOf = (id: string) => models.find((m) => m.id === id)?.name ?? "—";
 
   const addModel = async (e: React.FormEvent<HTMLFormElement>) => {
