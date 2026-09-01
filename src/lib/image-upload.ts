@@ -71,36 +71,66 @@ export type UploadedImage = {
   lowResolution: boolean;
 };
 
+const extOf = (file: File) => {
+  const raw = (file.name.split(".").pop() || "jpg").toLowerCase();
+  return ["jpg", "jpeg", "png", "webp", "heic", "heif"].includes(raw) ? raw : "jpg";
+};
+
 /**
  * Uploads the untouched original for admin review plus a compressed web version.
- * `folder` must be a UUID (storage policies scope anonymous uploads by UUID folder).
+ * Storage paths are issued server-side as signed upload URLs, so callers can never
+ * write into another submitter's folder.
  */
-export async function uploadApplicationImage(
-  folder: string,
-  label: "headshot" | "fullbody",
-  file: File,
-): Promise<UploadedImage> {
-  const dims = await readDimensions(file);
-  const lowResolution = !!dims && (dims.width < MIN_WIDTH || dims.height < MIN_HEIGHT);
+export async function uploadApplicationImages(files: {
+  headshot: File;
+  fullbody: File;
+}): Promise<{ headshot: UploadedImage; fullbody: UploadedImage }> {
+  const labels = ["headshot", "fullbody"] as const;
 
-  const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-  const base = `${folder}/${label}-${Date.now()}`;
-  const originalPath = `${base}-original.${ext}`;
+  const prepared = await Promise.all(
+    labels.map(async (label) => {
+      const file = files[label];
+      const dims = await readDimensions(file);
+      const small = await compress(file);
+      return {
+        label,
+        file,
+        web: small && small.size < file.size ? small : null,
+        lowResolution: !!dims && (dims.width < MIN_WIDTH || dims.height < MIN_HEIGHT),
+      };
+    }),
+  );
 
-  const { error } = await supabase.storage
-    .from("submissions")
-    .upload(originalPath, file, { contentType: file.type || "image/jpeg", upsert: false });
-  if (error) throw error;
+  const request = prepared.flatMap((p) => [
+    { label: p.label, variant: "original" as const, ext: extOf(p.file) as never },
+    ...(p.web ? [{ label: p.label, variant: "web" as const, ext: "jpg" as never }] : []),
+  ]);
 
-  let webPath = originalPath;
-  const small = await compress(file);
-  if (small && small.size < file.size) {
-    const webCandidate = `${base}-web.jpg`;
-    const { error: webError } = await supabase.storage
+  const { uploads } = await createSubmissionUploadUrls({ data: { files: request } });
+  const byKey = new Map(uploads.map((u) => [u.key, u]));
+
+  const result = {} as { headshot: UploadedImage; fullbody: UploadedImage };
+  for (const p of prepared) {
+    const original = byKey.get(`${p.label}:original`);
+    if (!original) throw new Error("Upload could not be prepared.");
+    const { error } = await supabase.storage
       .from("submissions")
-      .upload(webCandidate, small, { contentType: "image/jpeg", upsert: false });
-    if (!webError) webPath = webCandidate;
-  }
+      .uploadToSignedUrl(original.path, original.token, p.file, {
+        contentType: p.file.type || "image/jpeg",
+      });
+    if (error) throw error;
 
-  return { originalPath, webPath, lowResolution };
+    let webPath = original.path;
+    const web = byKey.get(`${p.label}:web`);
+    if (p.web && web) {
+      const { error: webError } = await supabase.storage
+        .from("submissions")
+        .uploadToSignedUrl(web.path, web.token, p.web, { contentType: "image/jpeg" });
+      if (!webError) webPath = web.path;
+    }
+
+    result[p.label] = { originalPath: original.path, webPath, lowResolution: p.lowResolution };
+  }
+  return result;
 }
+
