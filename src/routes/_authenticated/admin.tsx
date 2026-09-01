@@ -935,7 +935,7 @@ function AdminDashboard() {
         </form>
         <div className="mt-4">
           {models.length === 0 ? <Empty>No model profiles yet.</Empty> : (
-            <Table head={["Model", "Linked account", ""]}>
+            <Table head={["Model", "Linked account", "", ""]}>
               {models.map((m) => (
                 <tr key={m.id} className="border-t border-border">
                   <Td>{m.name}</Td>
@@ -950,6 +950,16 @@ function AdminDashboard() {
                         Unlink
                       </button>
                     ) : "—"}
+                  </Td>
+                  <Td>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => deleteModel(m.id, m.name)}
+                      className="text-xs uppercase tracking-[0.15em] text-destructive underline underline-offset-4 disabled:opacity-50"
+                    >
+                      Delete
+                    </button>
                   </Td>
                 </tr>
               ))}
