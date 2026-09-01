@@ -84,6 +84,8 @@ function ModelDashboard() {
         messages: messages.data ?? [],
       };
     },
+    refetchInterval: 15000,
+    refetchOnWindowFocus: true,
   });
 
 
