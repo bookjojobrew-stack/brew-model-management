@@ -1,27 +1,24 @@
-# Restore Jamie's login and add password reset
+# Forgot password reset flow
 
-## What the backend shows
+Let models and staff reset their own password by email, instead of the agency setting temporary passwords manually.
 
-Jamie's account (`jahblesskofi6@gmail.com`, the only model account linked to a profile) is healthy: email confirmed, not banned, not deleted, password set, one identity. Every failed attempt today logged `400 invalid_credentials` from a single Ghana IP between 11:25 and 11:28 — that is a wrong email/password pair, not a disabled or locked account. Last successful sign-in was yesterday 19:03.
+## What the user sees
 
-So the password in use no longer matches. Nothing in the app or database broke.
-
-## What will change
-
-**1. Reset Jamie's password now**
-- Set a fresh temporary password on `jahblesskofi6@gmail.com` and show it once in chat so Jamie can sign in immediately and change it.
-
-**2. Self-service password reset**
-- Add a "Forgot password?" link on `/auth` that emails a reset link.
-- Add a public `/reset-password` page where the user sets a new password.
-- Use the existing branded recovery email template.
-
-**3. Change password from the dashboard**
-- Add a small "Change password" form on the model dashboard so models can rotate their own password without email.
+1. On the login page, a "Forgot password?" link under the sign-in form.
+2. Tapping it switches the form to a single email field ("Send reset link"). Submitting always shows the same neutral confirmation ("If that email is registered, a reset link is on its way") so the page never reveals which emails exist.
+3. The email contains a link back to a new `/reset-password` page.
+4. That page asks for a new password plus confirmation (minimum 8 characters, must match), saves it, and then sends the user to their dashboard signed in.
+5. Bad or expired links show a clear message with a button to request a new one.
 
 ## Technical notes
 
-- Temporary password set server-side with the Auth Admin API; never stored in code.
-- `resetPasswordForEmail(email, { redirectTo: origin + '/reset-password' })`; the reset page handles the recovery session and calls `updateUser({ password })` without `current_password`.
-- `/reset-password` stays a public top-level route, outside `_authenticated`.
-- Dashboard change-password sends `current_password` alongside the new one, as required for signed-in changes.
+- Add `/reset-password` as a public route (no auth gate, `robots: noindex`, own `head()` metadata).
+- Reset request: `supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/reset-password" })`.
+- Reset page: wait for the recovery session (`onAuthStateChange` `PASSWORD_RECOVERY` / `getSession`), then `supabase.auth.updateUser({ password })` with no `current_password` (recovery sessions are exempt). On success, route by role using the same admin/model check as the login page.
+- Guard the existing auto-redirect in `src/routes/auth.tsx`: it currently routes any detected session straight to the dashboard, which would swallow a recovery link if it ever lands on `/auth`. Skip that auto-route when the URL carries `type=recovery`, and send such visits to `/reset-password`.
+- Exclude `/reset-password` from the public site header/footer chrome in `__root.tsx`, matching `/auth`.
+- Reset emails use the existing auth email templates, so no new email plumbing is needed.
+
+## Verification
+
+- Trigger a reset for a test account, follow the link, set a new password, confirm sign-in with the new password works and the old one fails.
