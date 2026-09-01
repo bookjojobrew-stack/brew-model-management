@@ -164,29 +164,47 @@ function AuthPage() {
           aria-label="Email"
           className={mode === "signup" ? `mt-3 ${field}` : `mt-8 ${field}`}
         />
-        <input
-          name="password"
-          type="password"
-          required
-          minLength={8}
-          placeholder="Password"
-          aria-label="Password"
-          className={`mt-3 ${field}`}
-        />
+        {mode !== "forgot" && (
+          <input
+            name="password"
+            type="password"
+            required
+            minLength={8}
+            placeholder="Password"
+            aria-label="Password"
+            className={`mt-3 ${field}`}
+          />
+        )}
         <button
           type="submit"
           disabled={busy}
           className="mt-6 inline-flex h-12 w-full items-center justify-center bg-foreground brew-eyebrow text-background disabled:opacity-50"
         >
-          {busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
+          {busy
+            ? "Please wait…"
+            : mode === "signin"
+              ? "Sign in"
+              : mode === "signup"
+                ? "Create account"
+                : "Send reset link"}
         </button>
+
+        {mode === "signin" && (
+          <button
+            type="button"
+            onClick={() => setMode("forgot")}
+            className="mt-6 w-full text-center text-xs uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4"
+          >
+            Forgot password?
+          </button>
+        )}
 
         <button
           type="button"
           onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-          className="mt-6 w-full text-center text-xs uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4"
+          className="mt-4 w-full text-center text-xs uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4"
         >
-          {mode === "signin" ? "New model? Create an account" : "Already registered? Sign in"}
+          {mode === "signin" ? "New model? Create an account" : "Back to sign in"}
         </button>
       </form>
     </main>
