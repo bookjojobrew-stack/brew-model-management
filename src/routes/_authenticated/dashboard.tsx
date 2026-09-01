@@ -1,9 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { DashboardShell, StatCard, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
 import { MessageThread } from "@/components/site/MessageThread";
 import { ShootCalendar } from "@/components/site/ShootCalendar";
+
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
