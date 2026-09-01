@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Fragment, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { signSubmissionPaths } from "@/lib/admin.functions";
+import { signSubmissionPaths, adminDeleteModel } from "@/lib/admin.functions";
 import { adminDecideAccountRequest } from "@/lib/accounts.functions";
 import { MessageThread } from "@/components/site/MessageThread";
 import { ShootCalendar } from "@/components/site/ShootCalendar";
