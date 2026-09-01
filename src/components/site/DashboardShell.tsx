@@ -46,6 +46,12 @@ export function DashboardShell({
         </div>
       </header>
 
+      {nav ? (
+        <div className="flex items-center gap-4 border-b border-border px-5 py-3 md:hidden">{nav}</div>
+      ) : null}
+
+
+
       <main className="mx-auto max-w-[1400px] px-5 py-10 md:px-10 md:py-14">
         <h1 className="brew-display text-3xl md:text-5xl">{title}</h1>
         {subtitle ? <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p> : null}
