@@ -15,6 +15,10 @@ export const Route = createFileRoute("/")({
         content:
           "Models. Talent. Vision. Brew Model Management represents distinctive talent from Accra and Cape Town to the world. View the board or book a model.",
       },
+      {
+        name: "google-site-verification",
+        content: "yzvcPR2QBU3H5zCKMlW9Uf5CFb9oWD78Nn5o1IUeK-Q",
+      },
       { property: "og:title", content: "Brew Model Management | Ghana & South Africa" },
       {
         property: "og:description",
