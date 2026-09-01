@@ -143,7 +143,11 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const router = useRouter();
-  const chrome = !pathname.startsWith("/admin") && !pathname.startsWith("/auth") && !pathname.endsWith("/card");
+  const chrome =
+    !pathname.startsWith("/admin") &&
+    !pathname.startsWith("/dashboard") &&
+    !pathname.startsWith("/auth") &&
+    !pathname.endsWith("/card");
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
