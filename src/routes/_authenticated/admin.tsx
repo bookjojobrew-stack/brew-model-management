@@ -55,6 +55,7 @@ function AdminDashboard() {
 
   const signPaths = useServerFn(signSubmissionPaths);
   const decideAccount = useServerFn(adminDecideAccountRequest);
+  const removeModel = useServerFn(adminDeleteModel);
 
 
   const { data, isLoading } = useQuery({
