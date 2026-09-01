@@ -94,7 +94,13 @@ function BookPage() {
         <input name="client_name" required placeholder="Your name" aria-label="Your name" className={field} />
         <input name="company" placeholder="Company (optional)" aria-label="Company" className={field} />
         <input name="email" type="email" required placeholder="Email" aria-label="Email" className={field} />
-        <input name="phone" placeholder="Phone (optional)" aria-label="Phone" className={field} />
+        <div>
+          <input name="phone" placeholder="Phone (optional)" aria-label="Phone" className={field} />
+          <p className="mt-2 text-xs text-muted-foreground">
+            Submitting this enquiry is free. We will never charge your phone, send premium SMS, or
+            bill your mobile account — we only use your number to contact you about this enquiry.
+          </p>
+        </div>
         <select name="project_type" required aria-label="Project type" className={field}>
           {PROJECT_TYPES.map((p) => (
             <option key={p} value={p}>
