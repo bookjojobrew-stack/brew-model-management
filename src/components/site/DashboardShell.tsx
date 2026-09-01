@@ -28,16 +28,19 @@ export function DashboardShell({
           <Link to="/" className="flex items-center">
             <img src={brewLogo.url} alt="Brew Model Management" className="h-8 w-auto invert" />
           </Link>
-          <div className="flex items-center gap-6">
-            {nav}
+          <div className="flex items-center gap-3 md:gap-6">
+            <div className="hidden md:flex md:items-center md:gap-6">{nav}</div>
             <button
               type="button"
               onClick={signOut}
-              className="brew-eyebrow opacity-70 transition-opacity hover:opacity-100"
+              aria-label="Sign out"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center gap-2 border border-foreground bg-foreground px-3 text-[11px] uppercase tracking-[0.2em] text-background transition-opacity hover:opacity-85 md:px-5"
             >
-              Sign out
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <span>Sign out</span>
             </button>
           </div>
+
         </div>
       </header>
 
