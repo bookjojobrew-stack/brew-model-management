@@ -43,6 +43,11 @@ function AuthPage() {
   // Arriving from a verification link: the session is set from the URL.
   useEffect(() => {
     let cancelled = false;
+    const url = `${window.location.hash}${window.location.search}`;
+    if (/type=recovery/.test(url)) {
+      navigate({ to: "/reset-password" });
+      return;
+    }
     supabase.auth.getSession().then(async ({ data }) => {
       if (cancelled || !data.session) return;
       await markVerified({}).catch(() => undefined);
