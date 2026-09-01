@@ -195,7 +195,7 @@ function Home() {
           />
         </Reveal>
         <Reveal delay={120}>
-          <p className="brew-eyebrow text-muted-foreground">About Brew</p>
+          <h2 className="brew-eyebrow text-muted-foreground">About Brew</h2>
           <p className="mt-6 text-xl leading-relaxed md:text-3xl md:leading-[1.35]">
             Brew Model Management is a contemporary model management agency representing distinctive
             talent across Ghana, South Africa and international markets.
