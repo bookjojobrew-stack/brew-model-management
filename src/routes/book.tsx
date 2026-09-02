@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { CURRENCIES, budgetRangesFor, type CurrencyCode, PROJECT_TYPES } from "@/lib/brew";
 import { cn } from "@/lib/utils";
 import { notifyBookingEnquiry } from "@/lib/notifications.functions";
+import bookHero from "@/assets/book-hero.jpg.asset.json";
 
 
 export const Route = createFileRoute("/book")({
@@ -84,6 +85,13 @@ function BookPage() {
   };
 
   return (
+    <div className="relative min-h-screen">
+      <div
+        className="fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url(${bookHero.url})` }}
+        aria-hidden="true"
+      />
+      <div className="fixed inset-0 -z-10 bg-background/85" aria-hidden="true" />
     <main className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
       <h1 className="brew-display text-4xl md:text-7xl">Book a Model</h1>
       <p className="mt-4 max-w-md text-sm text-muted-foreground">
@@ -166,5 +174,6 @@ function BookPage() {
         </button>
       </form>
     </main>
+    </div>
   );
 }
