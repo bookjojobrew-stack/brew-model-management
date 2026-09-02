@@ -8,6 +8,7 @@ import {
   uploadApplicationImages,
   validateFile,
 } from "@/lib/image-upload";
+import applyHero from "@/assets/become-a-model-hero.jpg.asset.json";
 
 import { notifyModelApplication } from "@/lib/notifications.functions";
 
@@ -135,6 +136,13 @@ function ApplyPage() {
   };
 
   return (
+    <div className="relative min-h-screen">
+      <div
+        className="fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url(${applyHero.url})` }}
+        aria-hidden="true"
+      />
+      <div className="fixed inset-0 -z-10 bg-background/85" aria-hidden="true" />
     <main className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
       <h1 className="brew-display text-4xl md:text-7xl">Become a Model</h1>
       <p className="mt-4 max-w-md text-sm text-muted-foreground">
@@ -239,6 +247,7 @@ function ApplyPage() {
         </button>
       </form>
     </main>
+    </div>
   );
 }
 
