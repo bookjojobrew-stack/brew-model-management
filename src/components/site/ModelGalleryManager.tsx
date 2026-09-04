@@ -61,12 +61,27 @@ export function ModelGalleryManager({ modelId, modelName }: { modelId: string; m
 
   const srcOf = (url: string) => (isRemote(url) ? url : previews[url]);
 
+  const MAX_GALLERY_BYTES = 25 * 1024 * 1024; // 25MB — matches model-images bucket limit
+
   const upload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     if (files.length === 0) return;
+    const tooLarge = files.filter((f) => f.size > MAX_GALLERY_BYTES);
+    if (tooLarge.length > 0) {
+      toast.error(
+        tooLarge.length === 1
+          ? `“${tooLarge[0]!.name}” is larger than 25MB and can't be uploaded.`
+          : `${tooLarge.length} photos are larger than 25MB and can't be uploaded.`,
+      );
+    }
+    const valid = files.filter((f) => f.size <= MAX_GALLERY_BYTES);
+    if (valid.length === 0) {
+      e.target.value = "";
+      return;
+    }
     setBusy(true);
     let order = images.length > 0 ? Math.max(...images.map((i) => i.sort_order)) + 1 : 0;
-    for (const file of files) {
+    for (const file of valid) {
       const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
       const path = `${modelId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
       const { error: upErr } = await supabase.storage
