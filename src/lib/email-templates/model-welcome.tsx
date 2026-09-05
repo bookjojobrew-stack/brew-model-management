@@ -11,7 +11,7 @@ const bullet = { fontSize: '15px', lineHeight: '1.6', color: '#333333', margin: 
 
 function ModelWelcome({ full_name }: ModelWelcomeProps) {
   return (
-    <BrandLayout preview="Your Brew account is verified — sign in to your dashboard">
+    <BrandLayout preview="Your Brew account is verified, sign in to your dashboard">
       <Text style={styles.eyebrow}>Account verified</Text>
       <Heading style={styles.h1}>You’re in{full_name ? `, ${full_name.split(' ')[0]}` : ''}</Heading>
       <Text style={styles.text}>
@@ -29,7 +29,7 @@ function ModelWelcome({ full_name }: ModelWelcomeProps) {
       <Text style={styles.footer}>
         A member of the Brew team will link your profile to the board shortly.
         <br />
-        Brew Model Management — Accra · Cape Town
+        Brew Model Management, Accra · Cape Town
       </Text>
     </BrandLayout>
   )

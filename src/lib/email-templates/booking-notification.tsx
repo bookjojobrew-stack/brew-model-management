@@ -48,7 +48,7 @@ function Row({ title, text }: { title: string; text?: string | undefined }) {
   return (
     <>
       <Text style={label}>{title}</Text>
-      <Text style={value}>{text || '—'}</Text>
+      <Text style={value}>{text || ', '}</Text>
     </>
   )
 }
@@ -85,7 +85,7 @@ export const template = {
   component: BookingNotification,
   displayName: 'Booking enquiry notification',
   subject: (data: Record<string, any>) =>
-    `New booking enquiry — ${data['contact_person'] || 'Website'}`,
+    `New booking enquiry, ${data['contact_person'] || 'Website'}`,
   to: 'brewmodelmanagement@gmail.com',
   previewData: {
     contact_person: 'Ama Mensah',
@@ -93,7 +93,7 @@ export const template = {
     email: 'ama@example.com',
     phone: '+233 53 5577 736',
     project_type: 'Campaign',
-    budget_range: '$5,000 – $10,000',
+    budget_range: '$5,000 - $10,000',
     shoot_date: '2026-10-02',
     shoot_location: 'Accra',
     preferred_model: 'houda',

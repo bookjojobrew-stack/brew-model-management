@@ -4,7 +4,7 @@ function page(title: string, message: string, status: number) {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex" />
-<title>${title} — Brew Model Management</title>
+<title>${title}, Brew Model Management</title>
 <style>
   body{margin:0;background:#fff;color:#000;font-family:Helvetica,Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px}
   .card{max-width:420px;text-align:center}

@@ -15,9 +15,9 @@ import { DashboardShell, StatCard, fieldClass, btnClass, Section, Empty, Table, 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
-      { title: "Admin Dashboard — Brew Model Management" },
+      { title: "Admin Dashboard | Brew Model Management" },
       { name: "description", content: "Agency administration for models, jobs and payments." },
-      { property: "og:title", content: "Admin Dashboard — Brew Model Management" },
+      { property: "og:title", content: "Admin Dashboard | Brew Model Management" },
       { property: "og:description", content: "Manage models, jobs and payments." },
       { name: "robots", content: "noindex" },
     ],
@@ -123,7 +123,7 @@ function AdminDashboard() {
   const linkedIds = new Set(models.map((m) => m.user_id).filter(Boolean) as string[]);
   const unlinkedProfiles = profiles.filter((p) => !linkedIds.has(p.id));
   const accountLabel = (id: string | null) => {
-    if (!id) return "—";
+    if (!id) return ", ";
     const p = profiles.find((x) => x.id === id);
     return p ? (p.email ?? p.full_name ?? id) : id;
   };
@@ -165,7 +165,7 @@ function AdminDashboard() {
     }
   };
 
-  const nameOf = (id: string) => models.find((m) => m.id === id)?.name ?? "—";
+  const nameOf = (id: string) => models.find((m) => m.id === id)?.name ?? ", ";
 
   const addModel = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -375,7 +375,7 @@ function AdminDashboard() {
       .eq("id", id);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("Payout approved — the model's earnings are updated.");
+    toast.success("Payout approved, the model's earnings are updated.");
     setOpenPayout(null);
     refresh();
   };
@@ -446,7 +446,7 @@ function AdminDashboard() {
     setBusy(true);
     const { error } = await supabase.from("jobs").insert({
       model_id: d["model_id"]!,
-      title: d["title"] || `${booking.company} — ${booking.project_type ?? "Booking"}`,
+      title: d["title"] || `${booking.company}, ${booking.project_type ?? "Booking"}`,
       client: booking.company,
       project_type: booking.project_type,
       location: d["location"] || booking.shoot_location,
@@ -465,7 +465,7 @@ function AdminDashboard() {
     }
     setBusy(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("Job created — it now shows on the model's dashboard.");
+    toast.success("Job created, it now shows on the model's dashboard.");
     form.reset();
     refresh();
   };
@@ -533,12 +533,12 @@ function AdminDashboard() {
       model_id: modelId,
       sender_role: "admin",
       sender_name: "Brew Agency",
-      body: `Your shoot on ${startDate} is confirmed${fee > 0 ? ` — fee ${currency} ${fee.toLocaleString("en-US")}.` : "."}`,
+      body: `Your shoot on ${startDate} is confirmed${fee > 0 ? `, fee ${currency} ${fee.toLocaleString("en-US")}.` : "."}`,
     });
 
     setBusy(false);
     setOpenShoot(null);
-    toast.success("Shoot confirmed — it now shows on the model's dashboard calendar.");
+    toast.success("Shoot confirmed, it now shows on the model's dashboard calendar.");
     refresh();
   };
 
@@ -720,7 +720,7 @@ function AdminDashboard() {
             {pendingAccounts.map((r) => (
               <tr key={r.id} className="border-t border-border">
                 <Td>{r.created_at?.slice(0, 10)}</Td>
-                <Td>{r.full_name ?? "—"}</Td>
+                <Td>{r.full_name ?? ", "}</Td>
                 <Td className="break-all">{r.email}</Td>
                 <Td className="text-xs uppercase tracking-[0.15em]">{r.status}</Td>
                 <Td>
@@ -739,7 +739,7 @@ function AdminDashboard() {
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               {decidedAccounts.slice(0, 12).map((r) => (
                 <li key={r.id} className="break-all">
-                  {r.email} — {r.status}
+                  {r.email}, {r.status}
                   {r.decided_at ? ` on ${r.decided_at.slice(0, 10)}` : ""}
                 </li>
               ))}
@@ -795,10 +795,10 @@ function AdminDashboard() {
                     <td colSpan={7} className="p-6">
                       <dl className="grid gap-3 text-sm md:grid-cols-3">
                         <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Contact</dt><dd>{b.contact_person}</dd></div>
-                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Phone</dt><dd>{b.phone ?? "—"}</dd></div>
-                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Project</dt><dd>{b.project_type ?? "—"}</dd></div>
-                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Preferred model</dt><dd>{b.preferred_model ?? "—"}</dd></div>
-                        <div className="md:col-span-3"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Brief</dt><dd className="whitespace-pre-wrap">{b.description ?? "—"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Phone</dt><dd>{b.phone ?? ", "}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Project</dt><dd>{b.project_type ?? ", "}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Preferred model</dt><dd>{b.preferred_model ?? ", "}</dd></div>
+                        <div className="md:col-span-3"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Brief</dt><dd className="whitespace-pre-wrap">{b.description ?? ", "}</dd></div>
                       </dl>
 
                       <form onSubmit={(e) => saveBooking(e, b.id)} className="mt-6 grid gap-3 md:grid-cols-3">
@@ -819,7 +819,7 @@ function AdminDashboard() {
                           <option value="">Assign model…</option>
                           {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
                         </select>
-                        <input name="title" placeholder="Job title" aria-label="Job title" defaultValue={`${b.company} — ${b.project_type ?? "Booking"}`} className={fieldClass} />
+                        <input name="title" placeholder="Job title" aria-label="Job title" defaultValue={`${b.company}, ${b.project_type ?? "Booking"}`} className={fieldClass} />
                         <input name="job_date" type="date" aria-label="Job start date" defaultValue={b.shoot_date ?? ""} className={fieldClass} />
                         <input name="end_date" type="date" aria-label="Job end date" className={fieldClass} />
                         <input name="location" placeholder="Location" aria-label="Job location" defaultValue={b.shoot_location ?? ""} className={fieldClass} />
@@ -851,8 +851,8 @@ function AdminDashboard() {
                 <tr className="border-t border-border">
                   <Td>{a.created_at?.slice(0, 10)}</Td>
                   <Td>{a.full_name}</Td>
-                  <Td>{a.age ?? "—"}</Td>
-                  <Td>{a.city ?? "—"}</Td>
+                  <Td>{a.age ?? ", "}</Td>
+                  <Td>{a.city ?? ", "}</Td>
                   <Td>{a.status}</Td>
                   <Td>
                     <button
@@ -900,10 +900,10 @@ function AdminDashboard() {
 
                       <dl className="mt-6 grid gap-3 text-sm md:grid-cols-4">
                         <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Email</dt><dd>{a.email}</dd></div>
-                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Phone</dt><dd>{a.phone ?? "—"}</dd></div>
-                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Height</dt><dd>{a.height ?? "—"}</dd></div>
-                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Measurements</dt><dd>{[a.bust, a.waist, a.hips].filter(Boolean).join(" / ") || "—"}</dd></div>
-                        <div className="md:col-span-4"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Experience</dt><dd className="whitespace-pre-wrap">{a.experience ?? "—"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Phone</dt><dd>{a.phone ?? ", "}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Height</dt><dd>{a.height ?? ", "}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Measurements</dt><dd>{[a.bust, a.waist, a.hips].filter(Boolean).join(" / ") || ", "}</dd></div>
+                        <div className="md:col-span-4"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Experience</dt><dd className="whitespace-pre-wrap">{a.experience ?? ", "}</dd></div>
                       </dl>
 
                       <form onSubmit={(e) => saveApplication(e, a.id)} className="mt-6 grid gap-3 md:grid-cols-3">
@@ -990,7 +990,7 @@ function AdminDashboard() {
                       >
                         Unlink
                       </button>
-                    ) : "—"}
+                    ) : ", "}
                   </Td>
                   <Td>
                     <button
@@ -1009,7 +1009,7 @@ function AdminDashboard() {
         </div>
       </Section>
 
-      <Section title="Model profiles — content editor">
+      <Section title="Model profiles, content editor">
         <div className="border border-border p-6">
           <select
             aria-label="Model to edit"
@@ -1243,7 +1243,7 @@ function AdminDashboard() {
                 <Td>{j.job_date ?? "TBC"}</Td>
                 <Td>{nameOf(j.model_id)}</Td>
                 <Td>{j.title}</Td>
-                <Td>{j.client ?? "—"}</Td>
+                <Td>{j.client ?? ", "}</Td>
                 <Td>{money(Number(j.rate_amount), j.currency)}</Td>
                 <Td>
                   <select
@@ -1269,7 +1269,7 @@ function AdminDashboard() {
           </select>
           <select name="job_id" aria-label="Job" className={fieldClass}>
             <option value="">Job (optional)…</option>
-            {data.jobs.map((j) => <option key={j.id} value={j.id}>{j.title} — {nameOf(j.model_id)}</option>)}
+            {data.jobs.map((j) => <option key={j.id} value={j.id}>{j.title}, {nameOf(j.model_id)}</option>)}
           </select>
           <input name="amount" type="number" min="0" step="0.01" required placeholder="Amount" aria-label="Amount" className={fieldClass} />
           <select name="currency" aria-label="Currency" className={fieldClass}>
@@ -1292,8 +1292,8 @@ function AdminDashboard() {
                 <tr className="border-t border-border">
                   <Td>{nameOf(p.model_id)}</Td>
                   <Td>{money(Number(p.amount), p.currency)}</Td>
-                  <Td>{p.paid_at ?? "—"}</Td>
-                  <Td>{p.payout_destination ?? payoutFor(p.model_id) ?? "—"}</Td>
+                  <Td>{p.paid_at ?? ", "}</Td>
+                  <Td>{p.payout_destination ?? payoutFor(p.model_id) ?? ", "}</Td>
                   <Td>
                     <select
                       aria-label="Payment status"

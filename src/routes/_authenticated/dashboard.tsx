@@ -11,9 +11,9 @@ import { ShootCalendar } from "@/components/site/ShootCalendar";
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Model Dashboard — Brew Model Management" },
+      { title: "Model Dashboard | Brew Model Management" },
       { name: "description", content: "Your jobs, earnings and payment status with Brew Model Management." },
-      { property: "og:title", content: "Model Dashboard — Brew Model Management" },
+      { property: "og:title", content: "Model Dashboard | Brew Model Management" },
       { property: "og:description", content: "Track your shoots, earnings and payments." },
       { name: "robots", content: "noindex" },
     ],
@@ -28,7 +28,7 @@ function money(amount: number, currency: string) {
 function sumByCurrency(rows: { amount: number; currency: string }[]) {
   const map = new Map<string, number>();
   for (const r of rows) map.set(r.currency, (map.get(r.currency) ?? 0) + Number(r.amount));
-  if (map.size === 0) return "—";
+  if (map.size === 0) return ", ";
   return [...map.entries()].map(([c, a]) => money(a, c)).join(" · ");
 }
 
@@ -185,7 +185,7 @@ function ModelDashboard() {
                   <span className="mt-1 block truncate text-sm text-muted-foreground">
                     {lastMessage
                       ? `${lastMessage.sender_role === "model" ? "You: " : ""}${lastMessage.body}`
-                      : "No messages yet — tap to start the conversation."}
+                      : "No messages yet, tap to start the conversation."}
                   </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-3">
@@ -218,8 +218,8 @@ function ModelDashboard() {
               <tr key={j.id} className="border-t border-border">
                 <Td>{j.job_date ?? "TBC"}</Td>
                 <Td>{j.title}</Td>
-                <Td>{j.client ?? "—"}</Td>
-                <Td>{j.location ?? "—"}</Td>
+                <Td>{j.client ?? ", "}</Td>
+                <Td>{j.location ?? ", "}</Td>
                 <Td>{money(Number(j.rate_amount), j.currency)}</Td>
                 <Td className="uppercase tracking-[0.15em] text-xs">{j.status}</Td>
               </tr>
@@ -235,9 +235,9 @@ function ModelDashboard() {
           <Table head={["Date", "Job", "Client", "Rate"]}>
             {completed.map((j) => (
               <tr key={j.id} className="border-t border-border">
-                <Td>{j.job_date ?? "—"}</Td>
+                <Td>{j.job_date ?? ", "}</Td>
                 <Td>{j.title}</Td>
-                <Td>{j.client ?? "—"}</Td>
+                <Td>{j.client ?? ", "}</Td>
                 <Td>{money(Number(j.rate_amount), j.currency)}</Td>
               </tr>
             ))}
@@ -257,9 +257,9 @@ function ModelDashboard() {
                 <Td className="uppercase tracking-[0.15em] text-xs">
                   {p.approved_at ? `${p.status} · approved` : p.status}
                 </Td>
-                <Td>{p.payout_destination ?? "—"}</Td>
-                <Td>{p.method ?? "—"}</Td>
-                <Td>{p.notes ?? "—"}</Td>
+                <Td>{p.payout_destination ?? ", "}</Td>
+                <Td>{p.method ?? ", "}</Td>
+                <Td>{p.notes ?? ", "}</Td>
               </tr>
             ))}
           </Table>

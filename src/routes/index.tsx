@@ -55,11 +55,11 @@ function Home() {
           aria-hidden="true"
           className="absolute inset-0 h-full w-full object-cover"
         />
-        {/* subtle dark overlay for text legibility — stronger toward the bottom */}
+        {/* subtle dark overlay for text legibility, stronger toward the bottom */}
         <div className="absolute inset-0 bg-gradient-to-b from-ink/40 via-ink/30 to-ink/70" />
         <div className="relative mx-auto flex min-h-[55svh] max-w-[1600px] flex-col justify-end px-5 pb-16 pt-32 md:px-10 md:pb-20">
           <div className="brew-fade-up">
-            <p className="brew-eyebrow opacity-70">Accra — Cape Town</p>
+            <p className="brew-eyebrow opacity-70">Accra, Cape Town</p>
             <h1 className="brew-display mt-5 text-[3rem] leading-[0.9] sm:text-[4.5rem] md:text-[7rem] lg:text-[9rem]">
               Models.
               <br />
@@ -88,7 +88,7 @@ function Home() {
         </div>
       </section>
 
-      {/* MODELS GALLERY — fully database driven: add or edit models in the admin dashboard */}
+      {/* MODELS GALLERY, fully database driven: add or edit models in the admin dashboard */}
       <section className="mx-auto max-w-[1600px] px-5 py-20 md:px-10 md:py-32">
         <Reveal className="flex items-end justify-between gap-6">
           <h2 className="brew-display text-3xl md:text-6xl">Models</h2>
@@ -107,7 +107,7 @@ function Home() {
                       {model.cover_image ? (
                         <img
                           src={model.cover_image}
-                          alt={`${model.name} — ${model.categories[0] ?? "model"} represented by Brew Model Management in ${model.location}`}
+                          alt={`${model.name}, ${model.categories[0] ?? "model"} represented by Brew Model Management in ${model.location}`}
                           loading={i < 4 ? "eager" : "lazy"}
                           decoding="async"
                           className="h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-[1.04]"
@@ -231,7 +231,7 @@ function Home() {
               <Reveal>
                 <p className="brew-eyebrow text-muted-foreground">Office 0{i + 1}</p>
                 <h2 className="brew-display mt-5 text-4xl md:text-6xl">
-                  {loc.city.toUpperCase()} — {loc.country.toUpperCase()}
+                  {loc.city.toUpperCase()}, {loc.country.toUpperCase()}
                 </h2>
 
               </Reveal>
@@ -245,7 +245,7 @@ function Home() {
         <Reveal className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <h2 className="brew-display text-3xl md:text-5xl">Follow Brew</h2>
           <p className="max-w-md text-sm text-muted-foreground">
-            Campaigns, castings and new faces — first on Instagram and TikTok.
+            Campaigns, castings and new faces, first on Instagram and TikTok.
           </p>
         </Reveal>
       </section>

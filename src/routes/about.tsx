@@ -3,13 +3,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About — Brew Model Management" },
+      { title: "About | Brew Model Management" },
       {
         name: "description",
         content:
           "Brew Model Management is a contemporary agency developing distinctive talent from Accra and Cape Town for international markets.",
       },
-      { property: "og:title", content: "About — Brew Model Management" },
+      { property: "og:title", content: "About | Brew Model Management" },
       {
         property: "og:description",
         content: "A contemporary model agency built on scouting, development and placement.",
@@ -25,7 +25,7 @@ function AboutPage() {
       <h1 className="brew-display text-4xl md:text-7xl">About Brew</h1>
       <p className="mt-8 max-w-3xl text-xl leading-relaxed md:text-3xl md:leading-[1.35]">
         Brew Model Management represents distinctive talent across Ghana, South Africa and
-        international markets — placing faces with the campaigns, editorials and runways that define
+        international markets, placing faces with the campaigns, editorials and runways that define
         the moment.
       </p>
 
@@ -37,7 +37,7 @@ function AboutPage() {
           },
           {
             title: "Development",
-            body: "Portfolio building, movement, casting preparation and career guidance — every model is prepared before they are placed.",
+            body: "Portfolio building, movement, casting preparation and career guidance, every model is prepared before they are placed.",
           },
           {
             title: "Placement",

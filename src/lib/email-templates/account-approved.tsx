@@ -10,7 +10,7 @@ interface AccountApprovedProps {
 
 function AccountApproved(props: AccountApprovedProps) {
   return (
-    <BrandLayout preview="Your Brew account is approved — verify your email">
+    <BrandLayout preview="Your Brew account is approved, verify your email">
       <Text style={styles.eyebrow}>Account approved</Text>
       <Heading style={styles.h1}>Verify your email</Heading>
       <Text style={styles.text}>
@@ -32,8 +32,8 @@ function AccountApproved(props: AccountApprovedProps) {
 
 export const template = {
   component: AccountApproved,
-  displayName: 'Account approved — verify email',
-  subject: 'Your Brew account is approved — verify your email',
+  displayName: 'Account approved, verify email',
+  subject: 'Your Brew account is approved, verify your email',
   previewData: {
     full_name: 'Ama Mensah',
     verify_url: 'https://brewmodels.com/auth',

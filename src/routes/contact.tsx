@@ -8,13 +8,13 @@ import { notifyContactMessage } from "@/lib/notifications.functions";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — Brew Model Management" },
+      { title: "Contact | Brew Model Management" },
       {
         name: "description",
         content:
           "Contact Brew Model Management in Accra and Cape Town for bookings, applications, partnerships and media enquiries.",
       },
-      { property: "og:title", content: "Contact — Brew Model Management" },
+      { property: "og:title", content: "Contact | Brew Model Management" },
       {
         property: "og:description",
         content: "Get in touch with the Brew Model Management team in Accra and Cape Town.",
@@ -54,7 +54,7 @@ function ContactPage() {
     }
     setBusy(false);
     form.reset();
-    toast.success("Thank you — we'll be in touch shortly.");
+    toast.success("Thank you, we'll be in touch shortly.");
   };
 
   return (

@@ -11,11 +11,11 @@ export const Route = createFileRoute("/models/$slug")({
   head: ({ loaderData }) => {
     if (!loaderData) {
       return {
-        meta: [{ title: "Model not found — Brew" }, { name: "robots", content: "noindex" }],
+        meta: [{ title: "Model not found, Brew" }, { name: "robots", content: "noindex" }],
       };
     }
     const m = loaderData.model;
-    const title = `${m.name} — ${m.categories[0] ?? "Model"} | Brew Model Management`;
+    const title = `${m.name}, ${m.categories[0] ?? "Model"} | Brew Model Management`;
     const description = `${m.name}, ${m.categories.join(", ")} model based in ${m.location}, represented by Brew Model Management. View measurements, portfolio and booking details.`;
     return {
       meta: [
@@ -91,7 +91,7 @@ function ModelProfile() {
         <div>
           <h1 className="brew-display text-4xl md:text-7xl">{model.name}</h1>
           <p className="brew-eyebrow mt-3 text-muted-foreground">
-            {model.categories.join(" · ")} — {model.location}
+            {model.categories.join(" · ")}, {model.location}
           </p>
           {model.bio && <p className="mt-8 max-w-2xl text-base leading-relaxed">{model.bio}</p>}
 
@@ -102,7 +102,7 @@ function ModelProfile() {
                 src={src}
                 alt={
                   images[i - 1]?.alt ??
-                  `${model.name} portfolio photo ${i + 1} — Brew Model Management`
+                  `${model.name} portfolio photo ${i + 1} | Brew Model Management`
                 }
                 eager={i < 2}
               />

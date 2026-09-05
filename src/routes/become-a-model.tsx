@@ -15,13 +15,13 @@ import { notifyModelApplication } from "@/lib/notifications.functions";
 export const Route = createFileRoute("/become-a-model")({
   head: () => ({
     meta: [
-      { title: "Become a Model — Apply to Brew Model Management" },
+      { title: "Become a Model, Apply to Brew Model Management" },
       {
         name: "description",
         content:
           "Apply to be scouted by Brew Model Management. Submit your details and digitals for consideration in Accra, Cape Town and internationally.",
       },
-      { property: "og:title", content: "Become a Model — Apply to Brew" },
+      { property: "og:title", content: "Become a Model, Apply to Brew" },
       {
         property: "og:description",
         content: "Submit your application and digitals to Brew Model Management.",
@@ -132,7 +132,7 @@ function ApplyPage() {
     form.reset();
     setHeadshot(null);
     setFullbody(null);
-    toast.success("Application received — our scouting team reviews every submission.");
+    toast.success("Application received, our scouting team reviews every submission.");
   };
 
   return (
@@ -146,7 +146,7 @@ function ApplyPage() {
     <main className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
       <h1 className="brew-display text-4xl md:text-7xl">Become a Model</h1>
       <p className="mt-4 max-w-md text-sm text-muted-foreground">
-        No experience necessary. Send clear, natural photos — no makeup, no filters.
+        No experience necessary. Send clear, natural photos, no makeup, no filters.
       </p>
 
       <form onSubmit={onSubmit} className="mt-12 grid max-w-3xl gap-4 md:grid-cols-2">
@@ -156,7 +156,7 @@ function ApplyPage() {
           <input name="phone" placeholder="Phone" aria-label="Phone" className={field} />
           <p className="mt-2 text-xs text-muted-foreground">
             Applying is free. We never charge applicants, send premium SMS, or bill your mobile
-            account — your number is only used to contact you about your application.
+            account, your number is only used to contact you about your application.
           </p>
         </div>
         <input
@@ -189,7 +189,7 @@ function ApplyPage() {
         />
 
         <div className="border border-border p-5 md:col-span-2">
-          <p className="brew-eyebrow">Upload a headshot — required</p>
+          <p className="brew-eyebrow">Upload a headshot, required</p>
           <p className="mt-3 text-sm text-muted-foreground">
             Recent photo, hair pulled back, no makeup or minimal natural makeup, no filters, looking
             directly at the camera, high resolution.
@@ -208,7 +208,7 @@ function ApplyPage() {
         </div>
 
         <div className="border border-border p-5 md:col-span-2">
-          <p className="brew-eyebrow">Upload a full-length photo — required</p>
+          <p className="brew-eyebrow">Upload a full-length photo, required</p>
           <p className="mt-3 text-sm text-muted-foreground">
             Full body visible, fitted clothing with no oversized layers, standing naturally facing the
             camera, plain background and good lighting.

@@ -16,14 +16,14 @@ function Row({ title, text }: { title: string; text?: string | undefined }) {
   return (
     <>
       <Text style={styles.label}>{title}</Text>
-      <Text style={styles.value}>{text || '—'}</Text>
+      <Text style={styles.value}>{text || ', '}</Text>
     </>
   )
 }
 
 function RegistrationApproval(props: RegistrationApprovalProps) {
   return (
-    <BrandLayout preview={`Approval needed — ${props.full_name || props.email || 'new account'}`}>
+    <BrandLayout preview={`Approval needed, ${props.full_name || props.email || 'new account'}`}>
       <Text style={styles.eyebrow}>Pending account</Text>
       <Heading style={styles.h1}>Approve or reject this registration</Heading>
       <Row title="Name" text={props.full_name} />
@@ -67,7 +67,7 @@ export const template = {
   component: RegistrationApproval,
   displayName: 'Account approval request (admin)',
   subject: (data: Record<string, any>) =>
-    `Approval needed — ${data['full_name'] || data['email'] || 'new account'}`,
+    `Approval needed, ${data['full_name'] || data['email'] || 'new account'}`,
   to: ADMIN_EMAIL,
   previewData: {
     full_name: 'Ama Mensah',
