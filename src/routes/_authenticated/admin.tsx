@@ -761,7 +761,7 @@ function AdminDashboard() {
                         </select>
                         <input name="title" aria-label="Shoot title" placeholder="Shoot title" defaultValue={s.title ?? ""} className={fieldClass} />
                         <input name="start_date" type="date" required aria-label="Shoot date" defaultValue={s.start_date} className={fieldClass} />
-                        <input name="start_time" type="time" aria-label="Call time" defaultValue={s.start_time ?? ""} className={fieldClass} />
+                        <input name="start_time" type="text" placeholder="Call time, e.g. 9:00 AM" aria-label="Call time" defaultValue={s.start_time ?? ""} className={fieldClass} />
                         <input name="end_date" type="date" aria-label="End date" defaultValue={s.end_date ?? ""} className={fieldClass} />
                         <input name="client" aria-label="Client" placeholder="Client" className={fieldClass} />
                         <input name="location" aria-label="Location" placeholder="Location" className={fieldClass} />
@@ -1391,8 +1391,8 @@ function AdminDashboard() {
           <input name="client" placeholder="Client" aria-label="Client" className={fieldClass} />
           <input name="location" placeholder="Location" aria-label="Job location" className={fieldClass} />
           <input name="job_date" type="date" aria-label="Job date" className={fieldClass} />
-          <input name="start_time" type="time" aria-label="Call time" className={fieldClass} />
-          <input name="end_time_of_day" type="time" aria-label="Wrap time" className={fieldClass} />
+          <input name="start_time" type="text" placeholder="Call time, e.g. 9:00 AM" aria-label="Call time" className={fieldClass} />
+          <input name="end_time_of_day" type="text" placeholder="Wrap time, e.g. 5:00 PM" aria-label="Wrap time" className={fieldClass} />
           <input name="rate_amount" type="number" min="0" step="0.01" placeholder="Rate" aria-label="Rate" className={fieldClass} />
           <select name="currency" aria-label="Currency" className={fieldClass}>
             {CURRENCY_CODES.map((c) => <option key={c}>{c}</option>)}
@@ -1458,8 +1458,8 @@ function AdminDashboard() {
                         <input name="location" placeholder="Location" aria-label="Job location" defaultValue={j.location ?? ""} className={fieldClass} />
                         <input name="job_date" type="date" aria-label="Job date" defaultValue={j.job_date ?? ""} className={fieldClass} />
                         <input name="end_date" type="date" aria-label="Job end date" defaultValue={j.end_date ?? ""} className={fieldClass} />
-                        <input name="start_time" type="time" aria-label="Call time" defaultValue={j.start_time ?? ""} className={fieldClass} />
-                        <input name="end_time_of_day" type="time" aria-label="Wrap time" defaultValue={j.end_time_of_day ?? ""} className={fieldClass} />
+                        <input name="start_time" type="text" placeholder="Call time, e.g. 9:00 AM" aria-label="Call time" defaultValue={j.start_time ?? ""} className={fieldClass} />
+                        <input name="end_time_of_day" type="text" placeholder="Wrap time, e.g. 5:00 PM" aria-label="Wrap time" defaultValue={j.end_time_of_day ?? ""} className={fieldClass} />
                         <input name="rate_amount" type="number" min="0" step="0.01" aria-label="Rate" defaultValue={String(j.rate_amount)} className={fieldClass} />
                         <select name="currency" aria-label="Currency" defaultValue={j.currency} className={fieldClass}>
                           {CURRENCY_CODES.map((c) => <option key={c}>{c}</option>)}
