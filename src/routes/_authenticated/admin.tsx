@@ -292,6 +292,52 @@ function AdminDashboard() {
     refresh();
   };
 
+  /** Full edit of an existing job, saved from the inline row form. */
+  const updateJob = async (e: React.FormEvent<HTMLFormElement>, id: string) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    setBusy(true);
+    const { error } = await supabase
+      .from("jobs")
+      .update({
+        model_id: d["model_id"]!,
+        title: d["title"]!,
+        client: d["client"] || null,
+        location: d["location"] || null,
+        job_date: d["job_date"] || null,
+        end_date: d["end_date"] || null,
+        start_time: d["start_time"] || null,
+        end_time_of_day: d["end_time_of_day"] || null,
+        status: d["status"] || "upcoming",
+        rate_amount: Number(d["rate_amount"] || 0),
+        currency: d["currency"] || "USD",
+        notes: d["notes"] || null,
+      })
+      .eq("id", id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    notifyDashboard(
+      d["model_id"]!,
+      "A job on your dashboard was updated.",
+      [d["title"], d["job_date"], d["start_time"] ? `call time ${d["start_time"]}` : "", d["location"]].filter(Boolean).join(", "),
+    );
+    setEditingJob(null);
+    toast.success("Job updated.");
+    refresh();
+  };
+
+  const deleteJob = async (id: string, title: string) => {
+    if (!window.confirm(`Delete the job "${title}"? This cannot be undone.`)) return;
+    setBusy(true);
+    const { error } = await supabase.from("jobs").delete().eq("id", id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Job deleted.");
+    refresh();
+  };
+
+
+
   const updatePaymentStatus = async (id: string, status: string) => {
     const { error } = await supabase
       .from("payments")
