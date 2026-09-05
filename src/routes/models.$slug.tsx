@@ -93,7 +93,12 @@ function ModelProfile() {
           <p className="brew-eyebrow mt-3 text-muted-foreground">
             {model.categories.join(" · ")}, {model.location}
           </p>
-          {model.bio && <p className="mt-8 max-w-2xl text-base leading-relaxed">{model.bio}</p>}
+          {model.bio && (
+            <section className="mt-8 max-w-2xl">
+              <h2 className="brew-eyebrow text-muted-foreground">Biography</h2>
+              <p className="mt-3 whitespace-pre-line text-base leading-relaxed">{model.bio}</p>
+            </section>
+          )}
 
           <div className="mt-12 grid gap-6 sm:grid-cols-2">
             {slots.map((src, i) => (
@@ -108,6 +113,33 @@ function ModelProfile() {
               />
             ))}
           </div>
+
+          {model.video_url && (
+            <section className="mt-16">
+              <h2 className="brew-eyebrow text-muted-foreground">Video</h2>
+              <div className="mt-4 aspect-video w-full overflow-hidden bg-muted">
+                {embedUrl(model.video_url) ? (
+                  <iframe
+                    src={embedUrl(model.video_url)!}
+                    title={`${model.name} video, Brew Model Management`}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture"
+                    allowFullScreen
+                    loading="lazy"
+                    className="h-full w-full border-0"
+                  />
+                ) : (
+                  <video
+                    src={model.video_url}
+                    controls
+                    playsInline
+                    preload="none"
+                    className="h-full w-full object-cover"
+                  />
+                )}
+              </div>
+            </section>
+          )}
+
         </div>
 
 
