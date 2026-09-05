@@ -102,10 +102,13 @@ function ModelProfile() {
 
   // Gallery is managed from the admin dashboard: cover first, then ordered portfolio
   // photos. Empty slots keep the editorial six-up grid balanced.
-  const photos = [model.cover_image, ...images.map((img) => img.url)].filter((u): u is string =>
+  const photoImages = images.filter((img) => img.kind !== "video");
+  const videoImages = images.filter((img) => img.kind === "video");
+  const photos = [model.cover_image, ...photoImages.map((img) => img.url)].filter((u): u is string =>
     Boolean(u),
   );
   const slots = photos.length > 6 ? photos : [...photos, ...Array(6 - photos.length).fill(null)];
+
 
   return (
     <main className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
