@@ -28,7 +28,7 @@ export const SignupEmail = ({ siteName, recipient, confirmationUrl }: SignupEmai
     <Text style={styles.footer}>
       If you didn’t create this account, you can safely ignore this email.
       <br />
-      Brew Model Management — Accra · Cape Town
+      Brew Model Management, Accra · Cape Town
     </Text>
   </BrandLayout>
 )

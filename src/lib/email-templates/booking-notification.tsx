@@ -48,7 +48,7 @@ function Row({ title, text }: { title: string; text?: string | undefined }) {
   return (
     <>
       <Text style={label}>{title}</Text>
-      <Text style={value}>{text || '—'}</Text>
+      <Text style={value}>{text || ', '}</Text>
     </>
   )
 }
@@ -85,7 +85,7 @@ export const template = {
   component: BookingNotification,
   displayName: 'Booking enquiry notification',
   subject: (data: Record<string, any>) =>
-    `New booking enquiry — ${data['contact_person'] || 'Website'}`,
+    `New booking enquiry, ${data['contact_person'] || 'Website'}`,
   to: 'brewmodelmanagement@gmail.com',
   previewData: {
     contact_person: 'Ama Mensah',

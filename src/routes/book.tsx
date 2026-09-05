@@ -13,13 +13,13 @@ export const Route = createFileRoute("/book")({
     typeof search["model"] === "string" ? { model: search["model"] } : {},
   head: () => ({
     meta: [
-      { title: "Book a Model — Brew Model Management" },
+      { title: "Book a Model, Brew Model Management" },
       {
         name: "description",
         content:
           "Submit a booking enquiry to Brew Model Management for campaigns, editorial, commercial, runway and film productions in Ghana and South Africa.",
       },
-      { property: "og:title", content: "Book a Model — Brew Model Management" },
+      { property: "og:title", content: "Book a Model, Brew Model Management" },
       {
         property: "og:description",
         content: "Tell us about your production and we'll propose the right talent.",
@@ -81,7 +81,7 @@ function BookPage() {
     }
     setBusy(false);
     form.reset();
-    toast.success("Enquiry received — our bookings team will respond shortly.");
+    toast.success("Enquiry received, our bookings team will respond shortly.");
   };
 
   return (
@@ -99,7 +99,7 @@ function BookPage() {
           <input name="phone" placeholder="Phone (optional)" aria-label="Phone" className={field} />
           <p className="mt-2 text-xs text-muted-foreground">
             Submitting this enquiry is free. We will never charge your phone, send premium SMS, or
-            bill your mobile account — we only use your number to contact you about this enquiry.
+            bill your mobile account, we only use your number to contact you about this enquiry.
           </p>
         </div>
         <select name="project_type" required aria-label="Project type" className={field}>

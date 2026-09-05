@@ -6,12 +6,12 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Reset Password — Brew Model Management" },
+      { title: "Reset Password, Brew Model Management" },
       {
         name: "description",
         content: "Set a new password for your Brew Model Management account.",
       },
-      { property: "og:title", content: "Reset Password — Brew Model Management" },
+      { property: "og:title", content: "Reset Password, Brew Model Management" },
       { property: "og:description", content: "Set a new password for your Brew account." },
       { name: "robots", content: "noindex" },
     ],

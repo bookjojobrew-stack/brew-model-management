@@ -11,13 +11,13 @@ export const Route = createFileRoute("/models/")({
   loader: () => listPublicModels(),
   head: () => ({
     meta: [
-      { title: "Models — Brew Model Management Board" },
+      { title: "Models, Brew Model Management Board" },
       {
         name: "description",
         content:
           "Browse the Brew Model Management board: women, men, new faces, commercial and editorial talent in Accra and Cape Town.",
       },
-      { property: "og:title", content: "Models — Brew Model Management Board" },
+      { property: "og:title", content: "Models, Brew Model Management Board" },
       {
         property: "og:description",
         content: "Browse the full board of talent represented by Brew Model Management.",

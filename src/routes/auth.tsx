@@ -10,12 +10,12 @@ import { markAccountVerified, submitAccountRequest } from "@/lib/accounts.functi
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Agency Login — Brew Model Management" },
+      { title: "Agency Login, Brew Model Management" },
       {
         name: "description",
         content: "Secure sign-in for Brew Model Management models, staff and administrators.",
       },
-      { property: "og:title", content: "Agency Login — Brew Model Management" },
+      { property: "og:title", content: "Agency Login, Brew Model Management" },
       { property: "og:description", content: "Access the Brew management dashboard." },
       { name: "robots", content: "noindex" },
     ],
@@ -52,7 +52,7 @@ function AuthPage() {
       if (cancelled || !data.session) return;
       await markVerified({}).catch(() => undefined);
       await sendWelcomeEmail().catch(() => undefined);
-      toast.success("Email verified — your account is active.");
+      toast.success("Email verified, your account is active.");
       await routeByRole();
     });
     return () => {
@@ -137,13 +137,13 @@ function AuthPage() {
           {mode === "signin"
             ? "Models, staff and administrators."
             : mode === "signup"
-              ? "For models joining the Brew roster. Registrations are reviewed by the agency — once approved, we email you a verification link to activate your account."
+              ? "For models joining the Brew roster. Registrations are reviewed by the agency, once approved, we email you a verification link to activate your account."
               : "Enter the email on your account and we will send you a link to set a new password."}
         </p>
         <p className="mt-4 border border-border bg-muted/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
           This portal is reserved exclusively for signed models, staff and
           administrators of Brew Model Management. It is not open to the public.
-          Authorised access only — unauthorised attempts to sign in are logged.
+          Authorised access only, unauthorised attempts to sign in are logged.
         </p>
 
 

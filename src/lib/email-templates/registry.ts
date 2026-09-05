@@ -5,7 +5,7 @@ export interface TemplateEntry {
   subject: string | ((data: Record<string, any>) => string)
   displayName?: string
   previewData?: Record<string, any>
-  /** Fixed recipient — overrides caller-provided recipientEmail when set. */
+  /** Fixed recipient, overrides caller-provided recipientEmail when set. */
   to?: string
 }
 
@@ -19,7 +19,7 @@ import { template as accountApproved } from './account-approved'
 import { template as accountRejected } from './account-rejected'
 
 /**
- * Template registry — maps template names to their React Email components.
+ * Template registry, maps template names to their React Email components.
  */
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'contact-notification': contactNotification,

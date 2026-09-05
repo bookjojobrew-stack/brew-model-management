@@ -13,14 +13,14 @@ function Row({ title, text }: { title: string; text?: string | undefined }) {
   return (
     <>
       <Text style={styles.label}>{title}</Text>
-      <Text style={styles.value}>{text || '—'}</Text>
+      <Text style={styles.value}>{text || ', '}</Text>
     </>
   )
 }
 
 function RegistrationNotice(props: RegistrationNoticeProps) {
   return (
-    <BrandLayout preview={`New account registration — ${props.full_name || props.email || 'model'}`}>
+    <BrandLayout preview={`New account registration, ${props.full_name || props.email || 'model'}`}>
       <Text style={styles.eyebrow}>Admin notice</Text>
       <Heading style={styles.h1}>New model registration</Heading>
       <Row title="Name" text={props.full_name} />
@@ -38,7 +38,7 @@ export const template = {
   component: RegistrationNotice,
   displayName: 'New registration notice (admin)',
   subject: (data: Record<string, any>) =>
-    `New model registration — ${data['full_name'] || data['email'] || 'Website'}`,
+    `New model registration, ${data['full_name'] || data['email'] || 'Website'}`,
   to: ADMIN_EMAIL,
   previewData: {
     full_name: 'Houda K.',

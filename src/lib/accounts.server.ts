@@ -65,7 +65,7 @@ export async function decideAccountRequest(opts: {
     return { ok: true, status: 'rejected', message: `${request.email} was rejected and notified.` }
   }
 
-  // Approve — mint a verification link that also confirms the email address.
+  // Approve, mint a verification link that also confirms the email address.
   const { data: link, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
     type: 'magiclink',
     email: request.email,
@@ -110,6 +110,6 @@ export async function decideAccountRequest(opts: {
   return {
     ok: true,
     status: 'approved',
-    message: `${request.email} was approved — a verification email is on its way.`,
+    message: `${request.email} was approved, a verification email is on its way.`,
   }
 }

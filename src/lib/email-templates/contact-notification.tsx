@@ -39,10 +39,10 @@ const label = {
 const value = { fontSize: '15px', color: '#111111', margin: '2px 0 16px' }
 
 function ContactNotification({
-  name = '—',
-  email = '—',
-  category = '—',
-  message = '—',
+  name = ', ',
+  email = ', ',
+  category = ', ',
+  message = ', ',
 }: ContactNotificationProps) {
   return (
     <Html>
@@ -73,7 +73,7 @@ export const template = {
   component: ContactNotification,
   displayName: 'Contact form notification',
   subject: (data: Record<string, any>) =>
-    `New contact message — ${data['name'] || 'Website'}`,
+    `New contact message, ${data['name'] || 'Website'}`,
   to: 'brewmodelmanagement@gmail.com',
   previewData: {
     name: 'Ama Mensah',

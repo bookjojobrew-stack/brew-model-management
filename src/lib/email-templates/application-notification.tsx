@@ -26,7 +26,7 @@ function Row({ title, text }: { title: string; text?: string | undefined }) {
   return (
     <>
       <Text style={styles.label}>{title}</Text>
-      <Text style={styles.value}>{text || '—'}</Text>
+      <Text style={styles.value}>{text || ', '}</Text>
     </>
   )
 }
@@ -115,7 +115,7 @@ export const template = {
   component: ApplicationNotification,
   displayName: 'Model application notification',
   subject: (data: Record<string, any>) =>
-    `New model application — ${data['full_name'] || 'Website'}`,
+    `New model application, ${data['full_name'] || 'Website'}`,
   to: ADMIN_EMAIL,
   previewData: {
     full_name: 'Houda K.',

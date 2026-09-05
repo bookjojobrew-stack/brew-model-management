@@ -85,7 +85,7 @@ export function SiteFooter() {
                   rel="noreferrer noopener"
                   className="hover:underline"
                 >
-                  Facebook — Brew Model Management
+                  Facebook, Brew Model Management
                 </a>
               )}
             </div>

@@ -231,7 +231,7 @@ export function ShootCalendar({
             <p className="brew-eyebrow opacity-60">Add to calendar</p>
             <select name="kind" aria-label="Entry type" className={inputClass} defaultValue="shoot">
               <option value="shoot">{viewerRole === "admin" ? "Shoot" : "Request a shoot date"}</option>
-              <option value="unavailable">Block out — unavailable</option>
+              <option value="unavailable">Block out, unavailable</option>
             </select>
             <input name="title" placeholder="Title / client (optional)" aria-label="Title" className={inputClass} />
             <input name="start_date" type="date" required defaultValue={selected} aria-label="Start date" className={inputClass} />

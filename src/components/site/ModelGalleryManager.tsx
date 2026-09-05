@@ -61,7 +61,7 @@ export function ModelGalleryManager({ modelId, modelName }: { modelId: string; m
 
   const srcOf = (url: string) => (isRemote(url) ? url : previews[url]);
 
-  const MAX_GALLERY_BYTES = 25 * 1024 * 1024; // 25MB — matches model-images bucket limit
+  const MAX_GALLERY_BYTES = 25 * 1024 * 1024; // 25MB, matches model-images bucket limit
 
   const upload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
@@ -208,7 +208,7 @@ export function ModelGalleryManager({ modelId, modelName }: { modelId: string; m
         <p className="text-sm text-muted-foreground">Loading gallery…</p>
       ) : images.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No gallery photos for {modelName} yet — uploads appear on their public profile immediately.
+          No gallery photos for {modelName} yet, uploads appear on their public profile immediately.
         </p>
       ) : (
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
