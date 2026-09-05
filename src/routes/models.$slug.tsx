@@ -71,14 +71,17 @@ function GallerySlot({
   );
 }
 
-/** Turns a YouTube or Vimeo link into an embeddable player URL, else null. */
+/** Turns a YouTube, Vimeo or Google Drive link into an embeddable player URL, else null. */
 function embedUrl(url: string): string | null {
   const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
   if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
   const vimeo = url.match(/vimeo\.com\/(\d+)/);
   if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`;
+  const drive = url.match(/drive\.google\.com\/(?:file\/d\/([\w-]+)|open\?id=([\w-]+)|uc\?[^ ]*id=([\w-]+))/);
+  if (drive) return `https://drive.google.com/file/d/${drive[1] ?? drive[2] ?? drive[3]}/preview`;
   return null;
 }
+
 
 /** Accepts either a full URL or a bare handle and returns a usable link. */
 function socialHref(value: string, base: string): string {
@@ -102,10 +105,13 @@ function ModelProfile() {
 
   // Gallery is managed from the admin dashboard: cover first, then ordered portfolio
   // photos. Empty slots keep the editorial six-up grid balanced.
-  const photos = [model.cover_image, ...images.map((img) => img.url)].filter((u): u is string =>
+  const photoImages = images.filter((img) => img.kind !== "video");
+  const videoImages = images.filter((img) => img.kind === "video");
+  const photos = [model.cover_image, ...photoImages.map((img) => img.url)].filter((u): u is string =>
     Boolean(u),
   );
   const slots = photos.length > 6 ? photos : [...photos, ...Array(6 - photos.length).fill(null)];
+
 
   return (
     <main className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
@@ -132,7 +138,7 @@ function ModelProfile() {
                 key={`${src ?? "slot"}-${i}`}
                 src={src}
                 alt={
-                  images[i - 1]?.alt ??
+                  photoImages[i - 1]?.alt ??
                   `${model.name} portfolio photo ${i + 1} | Brew Model Management`
                 }
                 eager={i < 2}
@@ -140,31 +146,39 @@ function ModelProfile() {
             ))}
           </div>
 
-          {model.video_url && (
+          {(model.video_url || videoImages.length > 0) && (
             <section className="mt-16">
               <h2 className="brew-eyebrow text-muted-foreground">Video</h2>
-              <div className="mt-4 aspect-video w-full overflow-hidden bg-muted">
-                {embedUrl(model.video_url) ? (
-                  <iframe
-                    src={embedUrl(model.video_url)!}
-                    title={`${model.name} video, Brew Model Management`}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture"
-                    allowFullScreen
-                    loading="lazy"
-                    className="h-full w-full border-0"
-                  />
-                ) : (
-                  <video
-                    src={model.video_url}
-                    controls
-                    playsInline
-                    preload="none"
-                    className="h-full w-full object-cover"
-                  />
-                )}
+              <div className="mt-4 grid gap-6">
+                {[
+                  ...(model.video_url ? [{ id: "primary", url: model.video_url }] : []),
+                  ...videoImages.map((v) => ({ id: v.id, url: v.url })),
+                ].map((v) => (
+                  <div key={v.id} className="aspect-video w-full overflow-hidden bg-muted">
+                    {embedUrl(v.url) ? (
+                      <iframe
+                        src={embedUrl(v.url)!}
+                        title={`${model.name} video, Brew Model Management`}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture"
+                        allowFullScreen
+                        loading="lazy"
+                        className="h-full w-full border-0"
+                      />
+                    ) : (
+                      <video
+                        src={v.url}
+                        controls
+                        playsInline
+                        preload="none"
+                        className="h-full w-full object-cover"
+                      />
+                    )}
+                  </div>
+                ))}
               </div>
             </section>
           )}
+
 
         </div>
 

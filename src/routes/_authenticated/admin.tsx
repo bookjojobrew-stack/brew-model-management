@@ -54,6 +54,8 @@ function AdminDashboard() {
   const [galleryModel, setGalleryModel] = useState<string>("");
   const [openShoot, setOpenShoot] = useState<string | null>(null);
   const [openPayout, setOpenPayout] = useState<string | null>(null);
+  const [editingJob, setEditingJob] = useState<string | null>(null);
+
 
   const signPaths = useServerFn(signSubmissionPaths);
   const decideAccount = useServerFn(adminDecideAccountRequest);
@@ -292,6 +294,52 @@ function AdminDashboard() {
     refresh();
   };
 
+  /** Full edit of an existing job, saved from the inline row form. */
+  const updateJob = async (e: React.FormEvent<HTMLFormElement>, id: string) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    setBusy(true);
+    const { error } = await supabase
+      .from("jobs")
+      .update({
+        model_id: d["model_id"]!,
+        title: d["title"]!,
+        client: d["client"] || null,
+        location: d["location"] || null,
+        job_date: d["job_date"] || null,
+        end_date: d["end_date"] || null,
+        start_time: d["start_time"] || null,
+        end_time_of_day: d["end_time_of_day"] || null,
+        status: d["status"] || "upcoming",
+        rate_amount: Number(d["rate_amount"] || 0),
+        currency: d["currency"] || "USD",
+        notes: d["notes"] || null,
+      })
+      .eq("id", id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    notifyDashboard(
+      d["model_id"]!,
+      "A job on your dashboard was updated.",
+      [d["title"], d["job_date"], d["start_time"] ? `call time ${d["start_time"]}` : "", d["location"]].filter(Boolean).join(", "),
+    );
+    setEditingJob(null);
+    toast.success("Job updated.");
+    refresh();
+  };
+
+  const deleteJob = async (id: string, title: string) => {
+    if (!window.confirm(`Delete the job "${title}"? This cannot be undone.`)) return;
+    setBusy(true);
+    const { error } = await supabase.from("jobs").delete().eq("id", id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Job deleted.");
+    refresh();
+  };
+
+
+
   const updatePaymentStatus = async (id: string, status: string) => {
     const { error } = await supabase
       .from("payments")
@@ -496,7 +544,7 @@ function AdminDashboard() {
     refresh();
   };
 
-  const patchModel = async (id: string, patch: { sort_order?: number; published?: boolean; new_face?: boolean }) => {
+  const patchModel = async (id: string, patch: { sort_order?: number; published?: boolean; new_face?: boolean; featured?: boolean }) => {
     const { error } = await supabase.from("models").update(patch).eq("id", id);
     if (error) { toast.error(error.message); return; }
     refresh();
@@ -1177,11 +1225,11 @@ function AdminDashboard() {
 
       <Section title="Homepage Models grid">
         <p className="mb-4 text-sm text-muted-foreground">
-          The homepage grid shows the first 12 published models in this order. Lower numbers appear first.
+          Only the published models you switch to "On homepage" appear in the homepage grid, up to 12, in this order. Lower numbers appear first. If none are chosen, the first 12 published models are used.
         </p>
         {models.length === 0 ? <Empty>No model profiles yet.</Empty> : (
-          <Table head={["Order", "Model", "Location", "On homepage", "New face", ""]}>
-            {[...models].sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name)).map((m, i) => (
+          <Table head={["Order", "Model", "Location", "Visibility", "On homepage", "New face", ""]}>
+            {[...models].sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name)).map((m) => (
               <tr key={m.id} className="border-t border-border">
                 <Td>
                   <input
@@ -1195,7 +1243,7 @@ function AdminDashboard() {
                     className="h-9 w-20 border border-border bg-background px-2 text-sm"
                   />
                 </Td>
-                <Td>{m.name}{i < 12 && m.published ? <span className="ml-2 text-[10px] uppercase tracking-[0.2em] opacity-50">grid</span> : null}</Td>
+                <Td>{m.name}{m.featured && m.published ? <span className="ml-2 text-[10px] uppercase tracking-[0.2em] opacity-50">grid</span> : null}</Td>
                 <Td>{m.location}</Td>
                 <Td>
                   <button
@@ -1209,12 +1257,23 @@ function AdminDashboard() {
                 <Td>
                   <button
                     type="button"
+                    aria-label={`${m.featured ? "Remove" : "Add"} ${m.name} on the homepage grid`}
+                    onClick={() => patchModel(m.id, { featured: !m.featured })}
+                    className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                  >
+                    {m.featured ? "Shown" : "Not shown"}
+                  </button>
+                </Td>
+                <Td>
+                  <button
+                    type="button"
                     onClick={() => patchModel(m.id, { new_face: !m.new_face })}
                     className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
                   >
                     {m.new_face ? "Yes" : "No"}
                   </button>
                 </Td>
+
                 <Td>
                   <button
                     type="button"
@@ -1347,27 +1406,76 @@ function AdminDashboard() {
 
       <Section title="Jobs">
         {data.jobs.length === 0 ? <Empty>No jobs yet.</Empty> : (
-          <Table head={["Date", "Time", "Model", "Job", "Client", "Rate", "Status"]}>
+          <Table head={["Date", "Time", "Model", "Job", "Client", "Rate", "Status", ""]}>
             {data.jobs.map((j) => (
-              <tr key={j.id} className="border-t border-border">
-                <Td>{j.job_date ?? "TBC"}</Td>
-                <Td>{[j.start_time, j.end_time_of_day].filter(Boolean).join(" to ") || "TBC"}</Td>
-                <Td>{nameOf(j.model_id)}</Td>
-                <Td>{j.title}</Td>
-                <Td>{j.client ?? ", "}</Td>
-                <Td>{money(Number(j.rate_amount), j.currency)}</Td>
-                <Td>
-                  <select
-                    aria-label="Job status"
-                    value={j.status}
-                    onChange={(e) => updateJobStatus(j.id, e.target.value)}
-                    className="h-9 border border-border bg-background px-2 text-xs uppercase tracking-[0.15em]"
-                  >
-                    {JOB_STATUSES.map((s) => <option key={s}>{s}</option>)}
-                  </select>
-                </Td>
-              </tr>
+              <Fragment key={j.id}>
+                <tr className="border-t border-border">
+                  <Td>{j.job_date ?? "TBC"}</Td>
+                  <Td>{[j.start_time, j.end_time_of_day].filter(Boolean).join(" to ") || "TBC"}</Td>
+                  <Td>{nameOf(j.model_id)}</Td>
+                  <Td>{j.title}</Td>
+                  <Td>{j.client ?? ", "}</Td>
+                  <Td>{money(Number(j.rate_amount), j.currency)}</Td>
+                  <Td>
+                    <select
+                      aria-label="Job status"
+                      value={j.status}
+                      onChange={(e) => updateJobStatus(j.id, e.target.value)}
+                      className="h-9 border border-border bg-background px-2 text-xs uppercase tracking-[0.15em]"
+                    >
+                      {JOB_STATUSES.map((s) => <option key={s}>{s}</option>)}
+                    </select>
+                  </Td>
+                  <Td>
+                    <div className="flex gap-4 text-xs uppercase tracking-[0.15em]">
+                      <button
+                        type="button"
+                        onClick={() => setEditingJob(editingJob === j.id ? null : j.id)}
+                        className="underline underline-offset-4"
+                      >
+                        {editingJob === j.id ? "Close" : "Edit"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => deleteJob(j.id, j.title)}
+                        className="underline underline-offset-4 opacity-70"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </Td>
+                </tr>
+                {editingJob === j.id && (
+                  <tr className="border-t border-border bg-muted/30">
+                    <td colSpan={8} className="p-4">
+                      <form onSubmit={(e) => updateJob(e, j.id)} className="grid gap-3 md:grid-cols-4">
+                        <select name="model_id" required aria-label="Model" defaultValue={j.model_id} className={fieldClass}>
+                          {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                        </select>
+                        <input name="title" required aria-label="Job title" defaultValue={j.title} className={fieldClass} />
+                        <input name="client" placeholder="Client" aria-label="Client" defaultValue={j.client ?? ""} className={fieldClass} />
+                        <input name="location" placeholder="Location" aria-label="Job location" defaultValue={j.location ?? ""} className={fieldClass} />
+                        <input name="job_date" type="date" aria-label="Job date" defaultValue={j.job_date ?? ""} className={fieldClass} />
+                        <input name="end_date" type="date" aria-label="Job end date" defaultValue={j.end_date ?? ""} className={fieldClass} />
+                        <input name="start_time" type="time" aria-label="Call time" defaultValue={j.start_time ?? ""} className={fieldClass} />
+                        <input name="end_time_of_day" type="time" aria-label="Wrap time" defaultValue={j.end_time_of_day ?? ""} className={fieldClass} />
+                        <input name="rate_amount" type="number" min="0" step="0.01" aria-label="Rate" defaultValue={String(j.rate_amount)} className={fieldClass} />
+                        <select name="currency" aria-label="Currency" defaultValue={j.currency} className={fieldClass}>
+                          {CURRENCY_CODES.map((c) => <option key={c}>{c}</option>)}
+                        </select>
+                        <select name="status" aria-label="Status" defaultValue={j.status} className={fieldClass}>
+                          {JOB_STATUSES.map((s) => <option key={s}>{s}</option>)}
+                        </select>
+                        <input name="notes" placeholder="Notes" aria-label="Notes" defaultValue={j.notes ?? ""} className={fieldClass} />
+                        <button type="submit" disabled={busy} className={`${btnClass} md:col-span-4`}>Save job</button>
+                      </form>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
             ))}
+
           </Table>
         )}
       </Section>
