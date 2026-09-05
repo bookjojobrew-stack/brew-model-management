@@ -54,6 +54,8 @@ function AdminDashboard() {
   const [galleryModel, setGalleryModel] = useState<string>("");
   const [openShoot, setOpenShoot] = useState<string | null>(null);
   const [openPayout, setOpenPayout] = useState<string | null>(null);
+  const [editingJob, setEditingJob] = useState<string | null>(null);
+
 
   const signPaths = useServerFn(signSubmissionPaths);
   const decideAccount = useServerFn(adminDecideAccountRequest);
