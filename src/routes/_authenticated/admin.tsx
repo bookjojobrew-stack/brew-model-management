@@ -1458,8 +1458,8 @@ function AdminDashboard() {
                         <input name="location" placeholder="Location" aria-label="Job location" defaultValue={j.location ?? ""} className={fieldClass} />
                         <input name="job_date" type="date" aria-label="Job date" defaultValue={j.job_date ?? ""} className={fieldClass} />
                         <input name="end_date" type="date" aria-label="Job end date" defaultValue={j.end_date ?? ""} className={fieldClass} />
-                        <input name="start_time" type="time" aria-label="Call time" defaultValue={j.start_time ?? ""} className={fieldClass} />
-                        <input name="end_time_of_day" type="time" aria-label="Wrap time" defaultValue={j.end_time_of_day ?? ""} className={fieldClass} />
+                        <input name="start_time" type="text" placeholder="Call time, e.g. 9:00 AM" aria-label="Call time" defaultValue={j.start_time ?? ""} className={fieldClass} />
+                        <input name="end_time_of_day" type="text" placeholder="Wrap time, e.g. 5:00 PM" aria-label="Wrap time" defaultValue={j.end_time_of_day ?? ""} className={fieldClass} />
                         <input name="rate_amount" type="number" min="0" step="0.01" aria-label="Rate" defaultValue={String(j.rate_amount)} className={fieldClass} />
                         <select name="currency" aria-label="Currency" defaultValue={j.currency} className={fieldClass}>
                           {CURRENCY_CODES.map((c) => <option key={c}>{c}</option>)}
