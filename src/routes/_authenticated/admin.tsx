@@ -174,6 +174,42 @@ function AdminDashboard() {
     }
   };
 
+  const deleteApplication = async (id: string, name: string) => {
+    if (!window.confirm(`Delete the application from ${name}? This cannot be undone.`)) return;
+    setBusy(true);
+    const { error } = await supabase.from("applications").delete().eq("id", id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Application deleted.");
+    setOpenApp(null);
+    refresh();
+  };
+
+  const deleteBooking = async (id: string, reference: string) => {
+    if (!window.confirm(`Delete booking enquiry ${reference}? This cannot be undone.`)) return;
+    setBusy(true);
+    const { error } = await supabase.from("bookings").delete().eq("id", id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Booking enquiry deleted.");
+    setOpenBooking(null);
+    refresh();
+  };
+
+  const deleteAccountRequest = async (id: string, email: string) => {
+    if (!window.confirm(`Delete the registration for ${email}? Their unapproved login is removed too.`)) return;
+    setBusy(true);
+    try {
+      const result = await removeAccountRequest({ data: { id } });
+      if (!result.ok) toast.error(result.message);
+      else toast.success(result.message);
+    } catch {
+      toast.error("Could not delete this registration.");
+    }
+    setBusy(false);
+    refresh();
+  };
+
   const nameOf = (id: string) => models.find((m) => m.id === id)?.name ?? ", ";
 
   const addModel = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -429,6 +465,11 @@ function AdminDashboard() {
         dress_size: d["dress_size"] || null,
         instagram: d["instagram"] || null,
         tiktok: d["tiktok"] || null,
+        youtube: d["youtube"] || null,
+        facebook: d["facebook"] || null,
+        x_url: d["x_url"] || null,
+        website: d["website"] || null,
+        video_url: d["video_url"] || null,
         availability: d["availability"] || "available",
         sort_order: Number(d["sort_order"] || 0),
         published: d["published"] === "on",
@@ -518,6 +559,7 @@ function AdminDashboard() {
       .update({
         model_id: modelId,
         start_date: startDate,
+        start_time: d["start_time"] || null,
         end_date: d["end_date"] || shoot.end_date,
         title,
         status: "confirmed",
@@ -534,6 +576,7 @@ function AdminDashboard() {
         client: d["client"] || null,
         location: d["location"] || null,
         job_date: startDate,
+        start_time: d["start_time"] || null,
         end_date: d["end_date"] || null,
         status: "confirmed",
         rate_amount: fee,
@@ -561,6 +604,11 @@ function AdminDashboard() {
       body: `Your shoot on ${startDate} is confirmed${fee > 0 ? `, fee ${currency} ${fee.toLocaleString("en-US")}.` : "."}`,
     });
 
+    notifyDashboard(
+      modelId,
+      "A shoot on your dashboard was confirmed.",
+      `${title} on ${startDate}${d["start_time"] ? `, call time ${d["start_time"]}` : ""}.`,
+    );
     setBusy(false);
     setOpenShoot(null);
     toast.success("Shoot confirmed, it now shows on the model's dashboard calendar.");
@@ -665,6 +713,7 @@ function AdminDashboard() {
                         </select>
                         <input name="title" aria-label="Shoot title" placeholder="Shoot title" defaultValue={s.title ?? ""} className={fieldClass} />
                         <input name="start_date" type="date" required aria-label="Shoot date" defaultValue={s.start_date} className={fieldClass} />
+                        <input name="start_time" type="time" aria-label="Call time" defaultValue={s.start_time ?? ""} className={fieldClass} />
                         <input name="end_date" type="date" aria-label="End date" defaultValue={s.end_date ?? ""} className={fieldClass} />
                         <input name="client" aria-label="Client" placeholder="Client" className={fieldClass} />
                         <input name="location" aria-label="Location" placeholder="Location" className={fieldClass} />
@@ -752,6 +801,7 @@ function AdminDashboard() {
                   <div className="flex flex-wrap gap-4">
                     <button type="button" disabled={busy} onClick={() => decideAccountRequest(r.id, "approve")} className="text-xs uppercase tracking-[0.15em] underline underline-offset-4">Approve</button>
                     <button type="button" disabled={busy} onClick={() => decideAccountRequest(r.id, "reject")} className="text-xs uppercase tracking-[0.15em] underline underline-offset-4 opacity-70">Reject</button>
+                    <button type="button" disabled={busy} onClick={() => deleteAccountRequest(r.id, r.email)} className="text-xs uppercase tracking-[0.15em] text-destructive underline underline-offset-4">Delete</button>
                   </div>
                 </Td>
               </tr>
@@ -763,9 +813,19 @@ function AdminDashboard() {
             <p className="brew-eyebrow opacity-60">Decided registrations</p>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               {decidedAccounts.slice(0, 12).map((r) => (
-                <li key={r.id} className="break-all">
-                  {r.email}, {r.status}
-                  {r.decided_at ? ` on ${r.decided_at.slice(0, 10)}` : ""}
+                <li key={r.id} className="flex flex-wrap items-center gap-3 break-all">
+                  <span>
+                    {r.email}, {r.status}
+                    {r.decided_at ? ` on ${r.decided_at.slice(0, 10)}` : ""}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => deleteAccountRequest(r.id, r.email)}
+                    className="text-xs uppercase tracking-[0.15em] text-destructive underline underline-offset-4 disabled:opacity-50"
+                  >
+                    Delete
+                  </button>
                 </li>
               ))}
             </ul>
@@ -802,6 +862,14 @@ function AdminDashboard() {
                         className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
                       >
                         {openBooking === b.id ? "Close" : "View"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => deleteBooking(b.id, b.reference)}
+                        className="text-xs uppercase tracking-[0.15em] text-destructive underline underline-offset-4 disabled:opacity-50"
+                      >
+                        Delete
                       </button>
                       {b.status !== "closed" && (
                         <button
@@ -880,13 +948,23 @@ function AdminDashboard() {
                   <Td>{a.city ?? ", "}</Td>
                   <Td>{a.status}</Td>
                   <Td>
-                    <button
-                      type="button"
-                      onClick={() => viewApplication(a)}
-                      className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
-                    >
-                      {openApp === a.id ? "Close" : "Review"}
-                    </button>
+                    <div className="flex gap-4">
+                      <button
+                        type="button"
+                        onClick={() => viewApplication(a)}
+                        className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                      >
+                        {openApp === a.id ? "Close" : "Review"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => deleteApplication(a.id, a.full_name)}
+                        className="text-xs uppercase tracking-[0.15em] text-destructive underline underline-offset-4 disabled:opacity-50"
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </Td>
                 </tr>
                 {openApp === a.id && (
@@ -1068,6 +1146,11 @@ function AdminDashboard() {
               <input name="eyes" placeholder="Eyes" aria-label="Eyes" defaultValue={selectedCmsModel.eyes ?? ""} className={fieldClass} />
               <input name="instagram" placeholder="Instagram" aria-label="Instagram" defaultValue={selectedCmsModel.instagram ?? ""} className={fieldClass} />
               <input name="tiktok" placeholder="TikTok" aria-label="TikTok" defaultValue={selectedCmsModel.tiktok ?? ""} className={fieldClass} />
+              <input name="youtube" placeholder="YouTube" aria-label="YouTube" defaultValue={selectedCmsModel.youtube ?? ""} className={fieldClass} />
+              <input name="x_url" placeholder="X (Twitter)" aria-label="X" defaultValue={selectedCmsModel.x_url ?? ""} className={fieldClass} />
+              <input name="facebook" placeholder="Facebook" aria-label="Facebook" defaultValue={selectedCmsModel.facebook ?? ""} className={fieldClass} />
+              <input name="website" placeholder="Website" aria-label="Website" defaultValue={selectedCmsModel.website ?? ""} className={fieldClass} />
+              <input name="video_url" placeholder="Video link (YouTube, Vimeo or MP4)" aria-label="Video link" defaultValue={selectedCmsModel.video_url ?? ""} className={`${fieldClass} md:col-span-4`} />
               <select name="availability" aria-label="Availability" defaultValue={selectedCmsModel.availability} className={fieldClass}>
                 <option value="available">available</option>
                 <option value="on job">on job</option>
