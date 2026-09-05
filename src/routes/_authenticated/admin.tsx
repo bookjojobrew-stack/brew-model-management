@@ -5,7 +5,8 @@ import { Fragment, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { signSubmissionPaths, adminDeleteModel } from "@/lib/admin.functions";
-import { adminDecideAccountRequest } from "@/lib/accounts.functions";
+import { adminDecideAccountRequest, adminDeleteAccountRequest } from "@/lib/accounts.functions";
+import { notifyModelDashboardUpdate } from "@/lib/notifications.functions";
 import { MessageThread } from "@/components/site/MessageThread";
 import { ShootCalendar } from "@/components/site/ShootCalendar";
 import { ModelGalleryManager } from "@/components/site/ModelGalleryManager";
@@ -30,6 +31,7 @@ const PAYMENT_STATUSES = ["pending", "paid", "overdue"] as const;
 const BOOKING_STATUSES = ["new", "contacted", "quoted", "confirmed", "closed", "cancelled"] as const;
 const APPLICATION_STATUSES = ["new", "reviewing", "shortlisted", "approved", "rejected"] as const;
 const CURRENCY_CODES = ["USD", "GHS", "ZAR"] as const;
+const PAYMENT_METHODS = ["Bank transfer", "Mobile money", "Cheque"] as const;
 
 function money(amount: number, currency: string) {
   return `${currency} ${Number(amount).toLocaleString("en-US")}`;
@@ -56,6 +58,13 @@ function AdminDashboard() {
   const signPaths = useServerFn(signSubmissionPaths);
   const decideAccount = useServerFn(adminDecideAccountRequest);
   const removeModel = useServerFn(adminDeleteModel);
+  const removeAccountRequest = useServerFn(adminDeleteAccountRequest);
+  const notifyModel = useServerFn(notifyModelDashboardUpdate);
+
+  /** Fire-and-forget email so the model knows their dashboard changed. */
+  const notifyDashboard = (modelId: string, headline: string, detail?: string) => {
+    void notifyModel({ data: { model_id: modelId, headline, detail: detail ?? "" } }).catch(() => undefined);
+  };
 
 
   const { data, isLoading } = useQuery({
@@ -165,6 +174,42 @@ function AdminDashboard() {
     }
   };
 
+  const deleteApplication = async (id: string, name: string) => {
+    if (!window.confirm(`Delete the application from ${name}? This cannot be undone.`)) return;
+    setBusy(true);
+    const { error } = await supabase.from("applications").delete().eq("id", id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Application deleted.");
+    setOpenApp(null);
+    refresh();
+  };
+
+  const deleteBooking = async (id: string, reference: string) => {
+    if (!window.confirm(`Delete booking enquiry ${reference}? This cannot be undone.`)) return;
+    setBusy(true);
+    const { error } = await supabase.from("bookings").delete().eq("id", id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Booking enquiry deleted.");
+    setOpenBooking(null);
+    refresh();
+  };
+
+  const deleteAccountRequest = async (id: string, email: string) => {
+    if (!window.confirm(`Delete the registration for ${email}? Their unapproved login is removed too.`)) return;
+    setBusy(true);
+    try {
+      const result = await removeAccountRequest({ data: { id } });
+      if (!result.ok) toast.error(result.message);
+      else toast.success(result.message);
+    } catch {
+      toast.error("Could not delete this registration.");
+    }
+    setBusy(false);
+    refresh();
+  };
+
   const nameOf = (id: string) => models.find((m) => m.id === id)?.name ?? ", ";
 
   const addModel = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -202,12 +247,19 @@ function AdminDashboard() {
       client: d["client"] || null,
       location: d["location"] || null,
       job_date: d["job_date"] || null,
+      start_time: d["start_time"] || null,
+      end_time_of_day: d["end_time_of_day"] || null,
       status: d["status"] || "upcoming",
       rate_amount: Number(d["rate_amount"] || 0),
       currency: d["currency"] || "USD",
     });
     setBusy(false);
     if (error) { toast.error(error.message); return; }
+    notifyDashboard(
+      d["model_id"]!,
+      "A new job was added to your dashboard.",
+      [d["title"], d["job_date"], d["start_time"] ? `call time ${d["start_time"]}` : "", d["location"]].filter(Boolean).join(", "),
+    );
     toast.success("Job added.");
     form.reset();
     refresh();
@@ -370,11 +422,20 @@ function AdminDashboard() {
         status: "paid",
         approved_at: new Date().toISOString(),
         approved_by: auth.user?.id ?? null,
+        method: d["method"] || null,
         payout_destination: d["payout_destination"] || null,
       })
       .eq("id", id);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
+    const paidModel = data.payments.find((row) => row.id === id)?.model_id;
+    if (paidModel) {
+      notifyDashboard(
+        paidModel,
+        "A payment on your dashboard was updated.",
+        `${d["currency"] || "USD"} ${Number(d["amount"] || 0).toLocaleString("en-US")} marked paid on ${d["paid_at"]}.`,
+      );
+    }
     toast.success("Payout approved, the model's earnings are updated.");
     setOpenPayout(null);
     refresh();
@@ -404,6 +465,11 @@ function AdminDashboard() {
         dress_size: d["dress_size"] || null,
         instagram: d["instagram"] || null,
         tiktok: d["tiktok"] || null,
+        youtube: d["youtube"] || null,
+        facebook: d["facebook"] || null,
+        x_url: d["x_url"] || null,
+        website: d["website"] || null,
+        video_url: d["video_url"] || null,
         availability: d["availability"] || "available",
         sort_order: Number(d["sort_order"] || 0),
         published: d["published"] === "on",
@@ -493,6 +559,7 @@ function AdminDashboard() {
       .update({
         model_id: modelId,
         start_date: startDate,
+        start_time: d["start_time"] || null,
         end_date: d["end_date"] || shoot.end_date,
         title,
         status: "confirmed",
@@ -509,6 +576,7 @@ function AdminDashboard() {
         client: d["client"] || null,
         location: d["location"] || null,
         job_date: startDate,
+        start_time: d["start_time"] || null,
         end_date: d["end_date"] || null,
         status: "confirmed",
         rate_amount: fee,
@@ -536,6 +604,11 @@ function AdminDashboard() {
       body: `Your shoot on ${startDate} is confirmed${fee > 0 ? `, fee ${currency} ${fee.toLocaleString("en-US")}.` : "."}`,
     });
 
+    notifyDashboard(
+      modelId,
+      "A shoot on your dashboard was confirmed.",
+      `${title} on ${startDate}${d["start_time"] ? `, call time ${d["start_time"]}` : ""}.`,
+    );
     setBusy(false);
     setOpenShoot(null);
     toast.success("Shoot confirmed, it now shows on the model's dashboard calendar.");
@@ -640,6 +713,7 @@ function AdminDashboard() {
                         </select>
                         <input name="title" aria-label="Shoot title" placeholder="Shoot title" defaultValue={s.title ?? ""} className={fieldClass} />
                         <input name="start_date" type="date" required aria-label="Shoot date" defaultValue={s.start_date} className={fieldClass} />
+                        <input name="start_time" type="time" aria-label="Call time" defaultValue={s.start_time ?? ""} className={fieldClass} />
                         <input name="end_date" type="date" aria-label="End date" defaultValue={s.end_date ?? ""} className={fieldClass} />
                         <input name="client" aria-label="Client" placeholder="Client" className={fieldClass} />
                         <input name="location" aria-label="Location" placeholder="Location" className={fieldClass} />
@@ -727,6 +801,7 @@ function AdminDashboard() {
                   <div className="flex flex-wrap gap-4">
                     <button type="button" disabled={busy} onClick={() => decideAccountRequest(r.id, "approve")} className="text-xs uppercase tracking-[0.15em] underline underline-offset-4">Approve</button>
                     <button type="button" disabled={busy} onClick={() => decideAccountRequest(r.id, "reject")} className="text-xs uppercase tracking-[0.15em] underline underline-offset-4 opacity-70">Reject</button>
+                    <button type="button" disabled={busy} onClick={() => deleteAccountRequest(r.id, r.email)} className="text-xs uppercase tracking-[0.15em] text-destructive underline underline-offset-4">Delete</button>
                   </div>
                 </Td>
               </tr>
@@ -738,9 +813,19 @@ function AdminDashboard() {
             <p className="brew-eyebrow opacity-60">Decided registrations</p>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               {decidedAccounts.slice(0, 12).map((r) => (
-                <li key={r.id} className="break-all">
-                  {r.email}, {r.status}
-                  {r.decided_at ? ` on ${r.decided_at.slice(0, 10)}` : ""}
+                <li key={r.id} className="flex flex-wrap items-center gap-3 break-all">
+                  <span>
+                    {r.email}, {r.status}
+                    {r.decided_at ? ` on ${r.decided_at.slice(0, 10)}` : ""}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => deleteAccountRequest(r.id, r.email)}
+                    className="text-xs uppercase tracking-[0.15em] text-destructive underline underline-offset-4 disabled:opacity-50"
+                  >
+                    Delete
+                  </button>
                 </li>
               ))}
             </ul>
@@ -777,6 +862,14 @@ function AdminDashboard() {
                         className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
                       >
                         {openBooking === b.id ? "Close" : "View"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => deleteBooking(b.id, b.reference)}
+                        className="text-xs uppercase tracking-[0.15em] text-destructive underline underline-offset-4 disabled:opacity-50"
+                      >
+                        Delete
                       </button>
                       {b.status !== "closed" && (
                         <button
@@ -855,13 +948,23 @@ function AdminDashboard() {
                   <Td>{a.city ?? ", "}</Td>
                   <Td>{a.status}</Td>
                   <Td>
-                    <button
-                      type="button"
-                      onClick={() => viewApplication(a)}
-                      className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
-                    >
-                      {openApp === a.id ? "Close" : "Review"}
-                    </button>
+                    <div className="flex gap-4">
+                      <button
+                        type="button"
+                        onClick={() => viewApplication(a)}
+                        className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                      >
+                        {openApp === a.id ? "Close" : "Review"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => deleteApplication(a.id, a.full_name)}
+                        className="text-xs uppercase tracking-[0.15em] text-destructive underline underline-offset-4 disabled:opacity-50"
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </Td>
                 </tr>
                 {openApp === a.id && (
@@ -1043,6 +1146,11 @@ function AdminDashboard() {
               <input name="eyes" placeholder="Eyes" aria-label="Eyes" defaultValue={selectedCmsModel.eyes ?? ""} className={fieldClass} />
               <input name="instagram" placeholder="Instagram" aria-label="Instagram" defaultValue={selectedCmsModel.instagram ?? ""} className={fieldClass} />
               <input name="tiktok" placeholder="TikTok" aria-label="TikTok" defaultValue={selectedCmsModel.tiktok ?? ""} className={fieldClass} />
+              <input name="youtube" placeholder="YouTube" aria-label="YouTube" defaultValue={selectedCmsModel.youtube ?? ""} className={fieldClass} />
+              <input name="x_url" placeholder="X (Twitter)" aria-label="X" defaultValue={selectedCmsModel.x_url ?? ""} className={fieldClass} />
+              <input name="facebook" placeholder="Facebook" aria-label="Facebook" defaultValue={selectedCmsModel.facebook ?? ""} className={fieldClass} />
+              <input name="website" placeholder="Website" aria-label="Website" defaultValue={selectedCmsModel.website ?? ""} className={fieldClass} />
+              <input name="video_url" placeholder="Video link (YouTube, Vimeo or MP4)" aria-label="Video link" defaultValue={selectedCmsModel.video_url ?? ""} className={`${fieldClass} md:col-span-4`} />
               <select name="availability" aria-label="Availability" defaultValue={selectedCmsModel.availability} className={fieldClass}>
                 <option value="available">available</option>
                 <option value="on job">on job</option>
@@ -1224,6 +1332,8 @@ function AdminDashboard() {
           <input name="client" placeholder="Client" aria-label="Client" className={fieldClass} />
           <input name="location" placeholder="Location" aria-label="Job location" className={fieldClass} />
           <input name="job_date" type="date" aria-label="Job date" className={fieldClass} />
+          <input name="start_time" type="time" aria-label="Call time" className={fieldClass} />
+          <input name="end_time_of_day" type="time" aria-label="Wrap time" className={fieldClass} />
           <input name="rate_amount" type="number" min="0" step="0.01" placeholder="Rate" aria-label="Rate" className={fieldClass} />
           <select name="currency" aria-label="Currency" className={fieldClass}>
             {CURRENCY_CODES.map((c) => <option key={c}>{c}</option>)}
@@ -1237,10 +1347,11 @@ function AdminDashboard() {
 
       <Section title="Jobs">
         {data.jobs.length === 0 ? <Empty>No jobs yet.</Empty> : (
-          <Table head={["Date", "Model", "Job", "Client", "Rate", "Status"]}>
+          <Table head={["Date", "Time", "Model", "Job", "Client", "Rate", "Status"]}>
             {data.jobs.map((j) => (
               <tr key={j.id} className="border-t border-border">
                 <Td>{j.job_date ?? "TBC"}</Td>
+                <Td>{[j.start_time, j.end_time_of_day].filter(Boolean).join(" to ") || "TBC"}</Td>
                 <Td>{nameOf(j.model_id)}</Td>
                 <Td>{j.title}</Td>
                 <Td>{j.client ?? ", "}</Td>
@@ -1279,7 +1390,9 @@ function AdminDashboard() {
             {PAYMENT_STATUSES.map((s) => <option key={s}>{s}</option>)}
           </select>
           <input name="paid_at" type="date" aria-label="Paid on" className={fieldClass} />
-          <input name="method" placeholder="Method" aria-label="Method" className={fieldClass} />
+          <select name="method" aria-label="Payment method" defaultValue="Bank transfer" className={fieldClass}>
+            {PAYMENT_METHODS.map((m) => <option key={m}>{m}</option>)}
+          </select>
           <button type="submit" disabled={busy} className={btnClass}>Record</button>
         </form>
       </Section>
@@ -1328,6 +1441,9 @@ function AdminDashboard() {
                           {CURRENCY_CODES.map((c) => <option key={c}>{c}</option>)}
                         </select>
                         <input name="paid_at" type="date" required aria-label="Payout date" defaultValue={p.paid_at ?? new Date().toISOString().slice(0, 10)} className={fieldClass} />
+                        <select name="method" aria-label="Payout method" defaultValue={p.method ?? "Bank transfer"} className={fieldClass}>
+                          {PAYMENT_METHODS.map((m) => <option key={m}>{m}</option>)}
+                        </select>
                         <input name="payout_destination" aria-label="Payout destination" placeholder="Payout destination" defaultValue={p.payout_destination ?? payoutFor(p.model_id)} className={fieldClass} />
                         <button type="submit" disabled={busy} className={`${btnClass} md:col-span-4`}>
                           {p.approved_at ? "Update payout" : "Approve payout"}

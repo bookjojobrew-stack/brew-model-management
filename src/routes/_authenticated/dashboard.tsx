@@ -213,10 +213,11 @@ function ModelDashboard() {
         {upcoming.length === 0 ? (
           <Empty>No upcoming shoots scheduled.</Empty>
         ) : (
-          <Table head={["Date", "Job", "Client", "Location", "Rate", "Status"]}>
+          <Table head={["Date", "Time", "Job", "Client", "Location", "Rate", "Status"]}>
             {upcoming.map((j) => (
               <tr key={j.id} className="border-t border-border">
                 <Td>{j.job_date ?? "TBC"}</Td>
+                <Td>{[j.start_time, j.end_time_of_day].filter(Boolean).join(" to ") || "TBC"}</Td>
                 <Td>{j.title}</Td>
                 <Td>{j.client ?? ", "}</Td>
                 <Td>{j.location ?? ", "}</Td>

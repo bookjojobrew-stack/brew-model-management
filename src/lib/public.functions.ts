@@ -20,7 +20,7 @@ function publicClient() {
 }
 
 const MODEL_COLUMNS =
-  "id, slug, name, categories, location, bio, cover_image, height, bust, waist, hips, shoe, hair, eyes, dress_size, age, instagram, tiktok, availability, show_availability, featured, new_face, sort_order";
+  "id, slug, name, categories, location, bio, cover_image, height, bust, waist, hips, shoe, hair, eyes, dress_size, age, instagram, tiktok, youtube, facebook, x_url, website, video_url, availability, show_availability, featured, new_face, sort_order";
 
 const isRemote = (u: string) => /^https?:\/\//i.test(u);
 
