@@ -298,6 +298,7 @@ export type Database = {
           created_at: string
           currency: string
           end_date: string | null
+          end_time_of_day: string | null
           id: string
           job_date: string | null
           location: string | null
@@ -305,6 +306,7 @@ export type Database = {
           notes: string | null
           project_type: string | null
           rate_amount: number
+          start_time: string | null
           status: string
           title: string
           updated_at: string
@@ -314,6 +316,7 @@ export type Database = {
           created_at?: string
           currency?: string
           end_date?: string | null
+          end_time_of_day?: string | null
           id?: string
           job_date?: string | null
           location?: string | null
@@ -321,6 +324,7 @@ export type Database = {
           notes?: string | null
           project_type?: string | null
           rate_amount?: number
+          start_time?: string | null
           status?: string
           title: string
           updated_at?: string
@@ -330,6 +334,7 @@ export type Database = {
           created_at?: string
           currency?: string
           end_date?: string | null
+          end_time_of_day?: string | null
           id?: string
           job_date?: string | null
           location?: string | null
@@ -337,6 +342,7 @@ export type Database = {
           notes?: string | null
           project_type?: string | null
           rate_amount?: number
+          start_time?: string | null
           status?: string
           title?: string
           updated_at?: string
@@ -405,6 +411,7 @@ export type Database = {
           model_id: string
           notes: string | null
           start_date: string
+          start_time: string | null
           status: string
           title: string | null
           updated_at: string
@@ -418,6 +425,7 @@ export type Database = {
           model_id: string
           notes?: string | null
           start_date: string
+          start_time?: string | null
           status?: string
           title?: string | null
           updated_at?: string
@@ -431,6 +439,7 @@ export type Database = {
           model_id?: string
           notes?: string | null
           start_date?: string
+          start_time?: string | null
           status?: string
           title?: string | null
           updated_at?: string
@@ -539,6 +548,7 @@ export type Database = {
           created_at: string
           dress_size: string | null
           eyes: string | null
+          facebook: string | null
           featured: boolean
           hair: string | null
           height: string | null
@@ -556,7 +566,11 @@ export type Database = {
           tiktok: string | null
           updated_at: string
           user_id: string | null
+          video_url: string | null
           waist: string | null
+          website: string | null
+          x_url: string | null
+          youtube: string | null
         }
         Insert: {
           age?: string | null
@@ -569,6 +583,7 @@ export type Database = {
           created_at?: string
           dress_size?: string | null
           eyes?: string | null
+          facebook?: string | null
           featured?: boolean
           hair?: string | null
           height?: string | null
@@ -586,7 +601,11 @@ export type Database = {
           tiktok?: string | null
           updated_at?: string
           user_id?: string | null
+          video_url?: string | null
           waist?: string | null
+          website?: string | null
+          x_url?: string | null
+          youtube?: string | null
         }
         Update: {
           age?: string | null
@@ -599,6 +618,7 @@ export type Database = {
           created_at?: string
           dress_size?: string | null
           eyes?: string | null
+          facebook?: string | null
           featured?: boolean
           hair?: string | null
           height?: string | null
@@ -616,7 +636,11 @@ export type Database = {
           tiktok?: string | null
           updated_at?: string
           user_id?: string | null
+          video_url?: string | null
           waist?: string | null
+          website?: string | null
+          x_url?: string | null
+          youtube?: string | null
         }
         Relationships: []
       }
