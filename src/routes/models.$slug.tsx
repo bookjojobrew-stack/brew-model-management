@@ -71,14 +71,17 @@ function GallerySlot({
   );
 }
 
-/** Turns a YouTube or Vimeo link into an embeddable player URL, else null. */
+/** Turns a YouTube, Vimeo or Google Drive link into an embeddable player URL, else null. */
 function embedUrl(url: string): string | null {
   const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
   if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
   const vimeo = url.match(/vimeo\.com\/(\d+)/);
   if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`;
+  const drive = url.match(/drive\.google\.com\/(?:file\/d\/([\w-]+)|open\?id=([\w-]+)|uc\?[^ ]*id=([\w-]+))/);
+  if (drive) return `https://drive.google.com/file/d/${drive[1] ?? drive[2] ?? drive[3]}/preview`;
   return null;
 }
+
 
 /** Accepts either a full URL or a bare handle and returns a usable link. */
 function socialHref(value: string, base: string): string {
