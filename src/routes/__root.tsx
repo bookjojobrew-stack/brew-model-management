@@ -104,6 +104,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     scripts: [
       {
+        children: `(() => {
+          const key = "brew-module-recovery";
+          const recover = (event) => {
+            const reason = event && (event.reason || event.error);
+            const message = reason && reason.message ? reason.message : String(reason || "");
+            const isModuleFailure =
+              event?.type === "vite:preloadError" ||
+              /Importing a module script failed|Failed to fetch dynamically imported module|error loading dynamically imported module|ChunkLoadError/i.test(message);
+            if (!isModuleFailure) return;
+            event.preventDefault?.();
+            const previous = Number(sessionStorage.getItem(key) || 0);
+            if (Date.now() - previous < 30000) return;
+            sessionStorage.setItem(key, String(Date.now()));
+            window.location.reload();
+          };
+          window.addEventListener("vite:preloadError", recover);
+          window.addEventListener("unhandledrejection", recover);
+        })();`,
+      },
+      {
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
