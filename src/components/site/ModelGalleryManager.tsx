@@ -61,7 +61,9 @@ export function ModelGalleryManager({ modelId, modelName }: { modelId: string; m
 
   const srcOf = (url: string) => (isRemote(url) ? url : previews[url]);
 
-  const MAX_GALLERY_BYTES = 25 * 1024 * 1024; // 25MB, matches model-images bucket limit
+  const MAX_GALLERY_BYTES = 200 * 1024 * 1024; // 200MB, matches model-images bucket limit
+  const VIDEO_EXT = /\.(mp4|mov|webm|m4v)$/i;
+  const isVideoUrl = (u: string) => VIDEO_EXT.test(u) || /youtube\.com|youtu\.be|vimeo\.com|drive\.google\.com/i.test(u);
 
   const upload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
@@ -70,8 +72,8 @@ export function ModelGalleryManager({ modelId, modelName }: { modelId: string; m
     if (tooLarge.length > 0) {
       toast.error(
         tooLarge.length === 1
-          ? `“${tooLarge[0]!.name}” is larger than 25MB and can't be uploaded.`
-          : `${tooLarge.length} photos are larger than 25MB and can't be uploaded.`,
+          ? `“${tooLarge[0]!.name}” is larger than 200MB and can't be uploaded.`
+          : `${tooLarge.length} files are larger than 200MB and can't be uploaded.`,
       );
     }
     const valid = files.filter((f) => f.size <= MAX_GALLERY_BYTES);
@@ -94,8 +96,8 @@ export function ModelGalleryManager({ modelId, modelName }: { modelId: string; m
       const { error } = await supabase.from("model_images").insert({
         model_id: modelId,
         url: path,
-        alt: `${modelName} portfolio photo`,
-        kind: "editorial",
+        alt: file.type.startsWith("video/") ? `${modelName} portfolio video` : `${modelName} portfolio photo`,
+        kind: file.type.startsWith("video/") ? "video" : "editorial",
         sort_order: order,
       });
       if (error) toast.error(error.message);
@@ -103,7 +105,7 @@ export function ModelGalleryManager({ modelId, modelName }: { modelId: string; m
     }
     setBusy(false);
     e.target.value = "";
-    toast.success("Photos uploaded.");
+    toast.success("Uploaded.");
     refresh();
   };
 
@@ -117,7 +119,7 @@ export function ModelGalleryManager({ modelId, modelName }: { modelId: string; m
       model_id: modelId,
       url: d["url"]!,
       alt: d["alt"] || `${modelName} portfolio photo`,
-      kind: "editorial",
+      kind: isVideoUrl(d["url"]!) ? "video" : "editorial",
       sort_order: images.length > 0 ? Math.max(...images.map((i) => i.sort_order)) + 1 : 0,
     });
     setBusy(false);
@@ -126,7 +128,7 @@ export function ModelGalleryManager({ modelId, modelName }: { modelId: string; m
       return;
     }
     form.reset();
-    toast.success("Photo added.");
+    toast.success(isVideoUrl(d["url"]!) ? "Video added." : "Photo added.");
     refresh();
   };
 
@@ -176,10 +178,10 @@ export function ModelGalleryManager({ modelId, modelName }: { modelId: string; m
     <div className="space-y-6">
       <div className="grid gap-3 border border-border p-6 md:grid-cols-2">
         <label className="block">
-          <span className="brew-eyebrow opacity-60">Upload photos</span>
+          <span className="brew-eyebrow opacity-60">Upload photos or video</span>
           <input
             type="file"
-            accept="image/jpeg,image/jpg,image/png,image/webp"
+            accept="image/jpeg,image/jpg,image/png,image/webp,video/mp4,video/quicktime,video/webm"
             multiple
             disabled={busy}
             onChange={upload}
@@ -187,11 +189,11 @@ export function ModelGalleryManager({ modelId, modelName }: { modelId: string; m
           />
         </label>
         <form onSubmit={addByUrl} className="flex flex-col gap-2">
-          <span className="brew-eyebrow opacity-60">Or add an image URL</span>
+          <span className="brew-eyebrow opacity-60">Or paste a photo, video or Google Drive link</span>
           <input
             name="url"
-            placeholder="https://…"
-            aria-label="Image URL"
+            placeholder="https://… (YouTube, Vimeo, Google Drive or a direct file)"
+            aria-label="Photo or video link"
             className="h-11 w-full border border-border bg-background px-3 text-sm outline-none focus:border-foreground"
           />
           <button
@@ -199,7 +201,7 @@ export function ModelGalleryManager({ modelId, modelName }: { modelId: string; m
             disabled={busy}
             className="h-11 bg-foreground px-6 text-xs uppercase tracking-[0.2em] text-background disabled:opacity-50"
           >
-            Add photo
+            Add item
           </button>
         </form>
       </div>
@@ -215,7 +217,19 @@ export function ModelGalleryManager({ modelId, modelName }: { modelId: string; m
           {images.map((img, i) => (
             <li key={img.id} className="border border-border p-3">
               <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
-                {srcOf(img.url) ? (
+                {img.kind === "video" ? (
+                  isRemote(img.url) && !VIDEO_EXT.test(img.url) ? (
+                    <div className="flex h-full items-center justify-center px-3 text-center text-xs uppercase tracking-[0.15em] text-muted-foreground">
+                      Video link
+                    </div>
+                  ) : srcOf(img.url) ? (
+                    <video src={srcOf(img.url)} controls playsInline preload="metadata" className="h-full w-full object-cover" />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-xs uppercase tracking-[0.15em] text-muted-foreground">
+                      Loading…
+                    </div>
+                  )
+                ) : srcOf(img.url) ? (
                   <img src={srcOf(img.url)} alt={img.alt ?? ""} className="h-full w-full object-cover" loading="lazy" />
                 ) : (
                   <div className="flex h-full items-center justify-center text-xs uppercase tracking-[0.15em] text-muted-foreground">
@@ -245,9 +259,11 @@ export function ModelGalleryManager({ modelId, modelName }: { modelId: string; m
                 >
                   Down
                 </button>
-                <button type="button" disabled={busy} onClick={() => setCover(img)} className="underline underline-offset-4">
-                  Set cover
-                </button>
+                {img.kind !== "video" && (
+                  <button type="button" disabled={busy} onClick={() => setCover(img)} className="underline underline-offset-4">
+                    Set cover
+                  </button>
+                )}
                 <button type="button" disabled={busy} onClick={() => remove(img)} className="underline underline-offset-4 opacity-70">
                   Remove
                 </button>
