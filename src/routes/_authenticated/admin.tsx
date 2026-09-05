@@ -1177,11 +1177,11 @@ function AdminDashboard() {
 
       <Section title="Homepage Models grid">
         <p className="mb-4 text-sm text-muted-foreground">
-          The homepage grid shows the first 12 published models in this order. Lower numbers appear first.
+          Only the published models you switch to "On homepage" appear in the homepage grid, up to 12, in this order. Lower numbers appear first. If none are chosen, the first 12 published models are used.
         </p>
         {models.length === 0 ? <Empty>No model profiles yet.</Empty> : (
-          <Table head={["Order", "Model", "Location", "On homepage", "New face", ""]}>
-            {[...models].sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name)).map((m, i) => (
+          <Table head={["Order", "Model", "Location", "Visibility", "On homepage", "New face", ""]}>
+            {[...models].sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name)).map((m) => (
               <tr key={m.id} className="border-t border-border">
                 <Td>
                   <input
@@ -1195,7 +1195,7 @@ function AdminDashboard() {
                     className="h-9 w-20 border border-border bg-background px-2 text-sm"
                   />
                 </Td>
-                <Td>{m.name}{i < 12 && m.published ? <span className="ml-2 text-[10px] uppercase tracking-[0.2em] opacity-50">grid</span> : null}</Td>
+                <Td>{m.name}{m.featured && m.published ? <span className="ml-2 text-[10px] uppercase tracking-[0.2em] opacity-50">grid</span> : null}</Td>
                 <Td>{m.location}</Td>
                 <Td>
                   <button
@@ -1209,12 +1209,23 @@ function AdminDashboard() {
                 <Td>
                   <button
                     type="button"
+                    aria-label={`${m.featured ? "Remove" : "Add"} ${m.name} on the homepage grid`}
+                    onClick={() => patchModel(m.id, { featured: !m.featured })}
+                    className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                  >
+                    {m.featured ? "Shown" : "Not shown"}
+                  </button>
+                </Td>
+                <Td>
+                  <button
+                    type="button"
                     onClick={() => patchModel(m.id, { new_face: !m.new_face })}
                     className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
                   >
                     {m.new_face ? "Yes" : "No"}
                   </button>
                 </Td>
+
                 <Td>
                   <button
                     type="button"
