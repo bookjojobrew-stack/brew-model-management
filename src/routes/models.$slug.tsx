@@ -135,7 +135,7 @@ function ModelProfile() {
                 key={`${src ?? "slot"}-${i}`}
                 src={src}
                 alt={
-                  images[i - 1]?.alt ??
+                  photoImages[i - 1]?.alt ??
                   `${model.name} portfolio photo ${i + 1} | Brew Model Management`
                 }
                 eager={i < 2}
@@ -143,31 +143,39 @@ function ModelProfile() {
             ))}
           </div>
 
-          {model.video_url && (
+          {(model.video_url || videoImages.length > 0) && (
             <section className="mt-16">
               <h2 className="brew-eyebrow text-muted-foreground">Video</h2>
-              <div className="mt-4 aspect-video w-full overflow-hidden bg-muted">
-                {embedUrl(model.video_url) ? (
-                  <iframe
-                    src={embedUrl(model.video_url)!}
-                    title={`${model.name} video, Brew Model Management`}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture"
-                    allowFullScreen
-                    loading="lazy"
-                    className="h-full w-full border-0"
-                  />
-                ) : (
-                  <video
-                    src={model.video_url}
-                    controls
-                    playsInline
-                    preload="none"
-                    className="h-full w-full object-cover"
-                  />
-                )}
+              <div className="mt-4 grid gap-6">
+                {[
+                  ...(model.video_url ? [{ id: "primary", url: model.video_url }] : []),
+                  ...videoImages.map((v) => ({ id: v.id, url: v.url })),
+                ].map((v) => (
+                  <div key={v.id} className="aspect-video w-full overflow-hidden bg-muted">
+                    {embedUrl(v.url) ? (
+                      <iframe
+                        src={embedUrl(v.url)!}
+                        title={`${model.name} video, Brew Model Management`}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture"
+                        allowFullScreen
+                        loading="lazy"
+                        className="h-full w-full border-0"
+                      />
+                    ) : (
+                      <video
+                        src={v.url}
+                        controls
+                        playsInline
+                        preload="none"
+                        className="h-full w-full object-cover"
+                      />
+                    )}
+                  </div>
+                ))}
               </div>
             </section>
           )}
+
 
         </div>
 
