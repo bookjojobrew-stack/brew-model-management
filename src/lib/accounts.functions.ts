@@ -138,3 +138,49 @@ export const markAccountVerified = createServerFn({ method: 'POST' })
       .eq('status', 'approved')
     return { verified: true }
   })
+
+const deleteRequestSchema = z.object({ id: z.string().uuid() })
+
+/** Admin/staff: permanently remove a registration request and its unapproved login. */
+export const adminDeleteAccountRequest = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => deleteRequestSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    const { data: roles } = await context.supabase.from('user_roles').select('role')
+    const isStaff = (roles ?? []).some((r) => r.role === 'admin' || r.role === 'staff')
+    if (!isStaff) return { ok: false as const, message: 'Forbidden.' }
+
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { data: request } = await supabaseAdmin
+      .from('account_requests')
+      .select('id, email, user_id, status')
+      .eq('id', data.id)
+      .maybeSingle()
+    if (!request) return { ok: false as const, message: 'Registration not found.' }
+
+    if (request.user_id) {
+      const { data: targetRoles } = await supabaseAdmin
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', request.user_id)
+      if ((targetRoles ?? []).some((r) => r.role === 'admin' || r.role === 'staff')) {
+        return { ok: false as const, message: 'This registration belongs to a staff account.' }
+      }
+      const { data: linkedModel } = await supabaseAdmin
+        .from('models')
+        .select('id')
+        .eq('user_id', request.user_id)
+        .maybeSingle()
+      if (linkedModel) {
+        return {
+          ok: false as const,
+          message: 'This account is linked to a model profile. Delete the model profile instead.',
+        }
+      }
+      await supabaseAdmin.auth.admin.deleteUser(request.user_id).catch(() => undefined)
+    }
+
+    const { error } = await supabaseAdmin.from('account_requests').delete().eq('id', request.id)
+    if (error) return { ok: false as const, message: error.message }
+    return { ok: true as const, message: `${request.email} was removed.` }
+  })

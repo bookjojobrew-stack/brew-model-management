@@ -176,3 +176,49 @@ export const sendWelcomeEmail = createServerFn({ method: 'POST' })
     await supabase.from('profiles').update({ welcomed_at: new Date().toISOString() }).eq('id', userId)
     return { sent: true }
   })
+
+const dashboardUpdateSchema = z.object({
+  model_id: z.string().uuid(),
+  headline: z.string().min(2).max(300),
+  detail: z.string().max(1000).optional(),
+})
+
+/** Admin-only: email a model when their dashboard is updated with new information. */
+export const notifyModelDashboardUpdate = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => dashboardUpdateSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    const { data: roles } = await context.supabase.from('user_roles').select('role')
+    const isStaff = (roles ?? []).some((r) => r.role === 'admin' || r.role === 'staff')
+    if (!isStaff) return { sent: false as const }
+
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { data: model } = await supabaseAdmin
+      .from('models')
+      .select('id, name, user_id')
+      .eq('id', data.model_id)
+      .maybeSingle()
+    if (!model?.user_id) return { sent: false as const }
+
+    const { data: profile } = await supabaseAdmin
+      .from('profiles')
+      .select('email, full_name')
+      .eq('id', model.user_id)
+      .maybeSingle()
+    if (!profile?.email) return { sent: false as const }
+
+    const { sendTemplateEmail } = await import('./email-templates/send-email')
+    try {
+      await sendTemplateEmail('dashboard-update', profile.email, {
+        templateData: {
+          full_name: profile.full_name ?? model.name,
+          headline: data.headline,
+          detail: data.detail ?? '',
+        },
+      })
+    } catch (error) {
+      console.error('dashboard update email failed', error)
+      return { sent: false as const }
+    }
+    return { sent: true as const }
+  })
