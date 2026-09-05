@@ -71,8 +71,34 @@ function GallerySlot({
   );
 }
 
+/** Turns a YouTube or Vimeo link into an embeddable player URL, else null. */
+function embedUrl(url: string): string | null {
+  const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
+  if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
+  const vimeo = url.match(/vimeo\.com\/(\d+)/);
+  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`;
+  return null;
+}
+
+/** Accepts either a full URL or a bare handle and returns a usable link. */
+function socialHref(value: string, base: string): string {
+  const v = value.trim();
+  if (/^https?:\/\//i.test(v)) return v;
+  return `${base}${v.replace(/^@/, "")}`;
+}
+
 function ModelProfile() {
   const { model, images } = Route.useLoaderData();
+
+  const socials = [
+    model.instagram && { label: "Instagram", href: socialHref(model.instagram, "https://instagram.com/") },
+    model.tiktok && { label: "TikTok", href: socialHref(model.tiktok, "https://tiktok.com/@") },
+    model.youtube && { label: "YouTube", href: socialHref(model.youtube, "https://youtube.com/@") },
+    model.x_url && { label: "X", href: socialHref(model.x_url, "https://x.com/") },
+    model.facebook && { label: "Facebook", href: socialHref(model.facebook, "https://facebook.com/") },
+    model.website && { label: "Website", href: socialHref(model.website, "https://") },
+  ].filter(Boolean) as { label: string; href: string }[];
+
 
   // Gallery is managed from the admin dashboard: cover first, then ordered portfolio
   // photos. Empty slots keep the editorial six-up grid balanced.
