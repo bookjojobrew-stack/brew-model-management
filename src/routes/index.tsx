@@ -38,8 +38,11 @@ export const Route = createFileRoute("/")({
 function Home() {
   const models = (Route.useLoaderData() ?? []) as PublicModel[];
   const newFaces = models.filter((m) => m.new_face).slice(0, 3);
-  // Homepage showcases the first models on the board; /models lists every profile.
-  const boardModels = models.slice(0, 12);
+  // Admin picks which profiles appear in the homepage grid (the "Homepage" toggle).
+  // With none chosen, the first models on the board are shown instead.
+  const chosen = models.filter((m) => m.featured);
+  const boardModels = (chosen.length > 0 ? chosen : models).slice(0, 12);
+
 
   return (
     <main>
