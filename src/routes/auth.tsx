@@ -10,12 +10,12 @@ import { markAccountVerified, submitAccountRequest } from "@/lib/accounts.functi
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Agency Login, Brew Model Management" },
+      { title: "Agency Login | Brew Model Management" },
       {
         name: "description",
         content: "Secure sign-in for Brew Model Management models, staff and administrators.",
       },
-      { property: "og:title", content: "Agency Login, Brew Model Management" },
+      { property: "og:title", content: "Agency Login | Brew Model Management" },
       { property: "og:description", content: "Access the Brew management dashboard." },
       { name: "robots", content: "noindex" },
     ],

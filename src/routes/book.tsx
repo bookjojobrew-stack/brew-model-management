@@ -13,13 +13,13 @@ export const Route = createFileRoute("/book")({
     typeof search["model"] === "string" ? { model: search["model"] } : {},
   head: () => ({
     meta: [
-      { title: "Book a Model, Brew Model Management" },
+      { title: "Book a Model | Brew Model Management" },
       {
         name: "description",
         content:
           "Submit a booking enquiry to Brew Model Management for campaigns, editorial, commercial, runway and film productions in Ghana and South Africa.",
       },
-      { property: "og:title", content: "Book a Model, Brew Model Management" },
+      { property: "og:title", content: "Book a Model | Brew Model Management" },
       {
         property: "og:description",
         content: "Tell us about your production and we'll propose the right talent.",

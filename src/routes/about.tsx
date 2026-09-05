@@ -3,13 +3,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About, Brew Model Management" },
+      { title: "About | Brew Model Management" },
       {
         name: "description",
         content:
           "Brew Model Management is a contemporary agency developing distinctive talent from Accra and Cape Town for international markets.",
       },
-      { property: "og:title", content: "About, Brew Model Management" },
+      { property: "og:title", content: "About | Brew Model Management" },
       {
         property: "og:description",
         content: "A contemporary model agency built on scouting, development and placement.",

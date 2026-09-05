@@ -40,9 +40,9 @@ export function budgetRangesFor(currency: CurrencyCode): string[] {
   const tiers = BUDGET_TIERS_USD.map((t) => t * RATES[c.code]);
   return [
     `Under ${fmt(c.symbol, tiers[0]!)}`,
-    `${fmt(c.symbol, tiers[0]!)} – ${fmt(c.symbol, tiers[1]!)}`,
-    `${fmt(c.symbol, tiers[1]!)} – ${fmt(c.symbol, tiers[2]!)}`,
-    `${fmt(c.symbol, tiers[2]!)} – ${fmt(c.symbol, tiers[3]!)}`,
+    `${fmt(c.symbol, tiers[0]!)} - ${fmt(c.symbol, tiers[1]!)}`,
+    `${fmt(c.symbol, tiers[1]!)} - ${fmt(c.symbol, tiers[2]!)}`,
+    `${fmt(c.symbol, tiers[2]!)} - ${fmt(c.symbol, tiers[3]!)}`,
     `${fmt(c.symbol, tiers[3]!)}+`,
     "To be discussed",
   ];

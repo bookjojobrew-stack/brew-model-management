@@ -102,7 +102,7 @@ function ModelProfile() {
                 src={src}
                 alt={
                   images[i - 1]?.alt ??
-                  `${model.name} portfolio photo ${i + 1}, Brew Model Management`
+                  `${model.name} portfolio photo ${i + 1} | Brew Model Management`
                 }
                 eager={i < 2}
               />

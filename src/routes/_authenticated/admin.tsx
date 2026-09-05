@@ -15,9 +15,9 @@ import { DashboardShell, StatCard, fieldClass, btnClass, Section, Empty, Table, 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
-      { title: "Admin Dashboard, Brew Model Management" },
+      { title: "Admin Dashboard | Brew Model Management" },
       { name: "description", content: "Agency administration for models, jobs and payments." },
-      { property: "og:title", content: "Admin Dashboard, Brew Model Management" },
+      { property: "og:title", content: "Admin Dashboard | Brew Model Management" },
       { property: "og:description", content: "Manage models, jobs and payments." },
       { name: "robots", content: "noindex" },
     ],

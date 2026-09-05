@@ -11,9 +11,9 @@ import { ShootCalendar } from "@/components/site/ShootCalendar";
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Model Dashboard, Brew Model Management" },
+      { title: "Model Dashboard | Brew Model Management" },
       { name: "description", content: "Your jobs, earnings and payment status with Brew Model Management." },
-      { property: "og:title", content: "Model Dashboard, Brew Model Management" },
+      { property: "og:title", content: "Model Dashboard | Brew Model Management" },
       { property: "og:description", content: "Track your shoots, earnings and payments." },
       { name: "robots", content: "noindex" },
     ],
