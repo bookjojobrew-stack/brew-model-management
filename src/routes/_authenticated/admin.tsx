@@ -496,7 +496,7 @@ function AdminDashboard() {
     refresh();
   };
 
-  const patchModel = async (id: string, patch: { sort_order?: number; published?: boolean; new_face?: boolean }) => {
+  const patchModel = async (id: string, patch: { sort_order?: number; published?: boolean; new_face?: boolean; featured?: boolean }) => {
     const { error } = await supabase.from("models").update(patch).eq("id", id);
     if (error) { toast.error(error.message); return; }
     refresh();
