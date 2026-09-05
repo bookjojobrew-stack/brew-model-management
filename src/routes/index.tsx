@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { listPublicModels } from "@/lib/public.functions";
 import heroVideo from "@/assets/hero.mp4.asset.json";
+import aboutBrew from "@/assets/about-brew.jpg.asset.json";
 
 import { Reveal } from "@/components/site/Reveal";
 import type { PublicModel } from "@/lib/brew";
@@ -193,10 +194,10 @@ function Home() {
       <section className="mx-auto grid max-w-[1600px] gap-10 px-5 py-20 md:grid-cols-2 md:items-center md:px-10 md:py-32">
         <Reveal>
           <img
-            src="/models/about.jpg"
-            alt="Two Brew Model Management models walking in a minimal concrete space"
-            width={1600}
-            height={1008}
+            src={aboutBrew.url}
+            alt="Brew Model Management talent in a monochrome studio portrait"
+            width={1920}
+            height={1162}
             loading="lazy"
             decoding="async"
             className="w-full object-cover"
