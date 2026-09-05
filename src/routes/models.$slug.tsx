@@ -168,28 +168,26 @@ function ModelProfile() {
             Book {model.name}
           </Link>
 
-          <div className="mt-6 flex gap-4">
-            {model.instagram && (
-              <a
-                href={model.instagram}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="brew-eyebrow hover:underline"
-              >
-                Instagram
-              </a>
-            )}
-            {model.tiktok && (
-              <a
-                href={model.tiktok}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="brew-eyebrow hover:underline"
-              >
-                TikTok
-              </a>
-            )}
-          </div>
+          {socials.length > 0 && (
+            <div className="mt-8">
+              <h2 className="brew-eyebrow text-muted-foreground">Follow</h2>
+              <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+                {socials.map((s) => (
+                  <li key={s.label}>
+                    <a
+                      href={s.href}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="brew-eyebrow hover:underline"
+                    >
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
         </aside>
       </div>
     </main>
