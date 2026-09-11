@@ -148,7 +148,7 @@ function FilterChip({
       type="button"
       onClick={onClick}
       className={cn(
-        "h-9 border px-4 brew-eyebrow transition-colors",
+        "inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap border px-4 brew-eyebrow transition-colors",
         active
           ? "border-foreground bg-foreground text-background"
           : "border-border text-muted-foreground hover:border-foreground hover:text-foreground",
