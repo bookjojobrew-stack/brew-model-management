@@ -735,7 +735,7 @@ function AdminDashboard() {
                       <button
                         type="button"
                         onClick={() => setOpenShoot(openShoot === s.id ? null : s.id)}
-                        className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                        className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] underline underline-offset-4"
                       >
                         {openShoot === s.id ? "Close" : s.status === "confirmed" ? "Re-approve" : "Approve"}
                       </button>
@@ -744,7 +744,7 @@ function AdminDashboard() {
                           type="button"
                           disabled={busy}
                           onClick={() => declineShoot(s.id)}
-                          className="text-xs uppercase tracking-[0.15em] underline underline-offset-4 opacity-70"
+                          className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] underline underline-offset-4 opacity-70"
                         >
                           Decline
                         </button>
@@ -847,8 +847,8 @@ function AdminDashboard() {
                 <Td className="text-xs uppercase tracking-[0.15em]">{r.status}</Td>
                 <Td>
                   <div className="flex flex-wrap gap-4">
-                    <button type="button" disabled={busy} onClick={() => decideAccountRequest(r.id, "approve")} className="text-xs uppercase tracking-[0.15em] underline underline-offset-4">Approve</button>
-                    <button type="button" disabled={busy} onClick={() => decideAccountRequest(r.id, "reject")} className="text-xs uppercase tracking-[0.15em] underline underline-offset-4 opacity-70">Reject</button>
+                    <button type="button" disabled={busy} onClick={() => decideAccountRequest(r.id, "approve")} className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] underline underline-offset-4">Approve</button>
+                    <button type="button" disabled={busy} onClick={() => decideAccountRequest(r.id, "reject")} className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] underline underline-offset-4 opacity-70">Reject</button>
                     <button type="button" disabled={busy} onClick={() => deleteAccountRequest(r.id, r.email)} className="text-xs uppercase tracking-[0.15em] text-destructive underline underline-offset-4">Delete</button>
                   </div>
                 </Td>
@@ -907,7 +907,7 @@ function AdminDashboard() {
                       <button
                         type="button"
                         onClick={() => setOpenBooking(openBooking === b.id ? null : b.id)}
-                        className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                        className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] underline underline-offset-4"
                       >
                         {openBooking === b.id ? "Close" : "View"}
                       </button>
@@ -923,7 +923,7 @@ function AdminDashboard() {
                         <button
                           type="button"
                           onClick={() => updateBooking(b.id, "closed")}
-                          className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                          className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] underline underline-offset-4"
                         >
                           Mark closed
                         </button>
@@ -1000,7 +1000,7 @@ function AdminDashboard() {
                       <button
                         type="button"
                         onClick={() => viewApplication(a)}
-                        className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                        className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] underline underline-offset-4"
                       >
                         {openApp === a.id ? "Close" : "Review"}
                       </button>
@@ -1137,7 +1137,7 @@ function AdminDashboard() {
                       <button
                         type="button"
                         onClick={() => unlinkAccount(m.id)}
-                        className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                        className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] underline underline-offset-4"
                       >
                         Unlink
                       </button>
@@ -1249,7 +1249,7 @@ function AdminDashboard() {
                   <button
                     type="button"
                     onClick={() => patchModel(m.id, { published: !m.published })}
-                    className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                    className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] underline underline-offset-4"
                   >
                     {m.published ? "Published" : "Hidden"}
                   </button>
@@ -1259,7 +1259,7 @@ function AdminDashboard() {
                     type="button"
                     aria-label={`${m.featured ? "Remove" : "Add"} ${m.name} on the homepage grid`}
                     onClick={() => patchModel(m.id, { featured: !m.featured })}
-                    className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                    className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] underline underline-offset-4"
                   >
                     {m.featured ? "Shown" : "Not shown"}
                   </button>
@@ -1268,7 +1268,7 @@ function AdminDashboard() {
                   <button
                     type="button"
                     onClick={() => patchModel(m.id, { new_face: !m.new_face })}
-                    className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                    className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] underline underline-offset-4"
                   >
                     {m.new_face ? "Yes" : "No"}
                   </button>
@@ -1278,7 +1278,7 @@ function AdminDashboard() {
                   <button
                     type="button"
                     onClick={() => setCmsModel(m.id)}
-                    className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                    className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] underline underline-offset-4"
                   >
                     Edit
                   </button>
@@ -1533,7 +1533,7 @@ function AdminDashboard() {
                       <button
                         type="button"
                         onClick={() => setOpenPayout(openPayout === p.id ? null : p.id)}
-                        className="text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                        className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] underline underline-offset-4"
                       >
                         {openPayout === p.id ? "Close" : p.approved_at ? "Edit payout" : "Approve payout"}
                       </button>

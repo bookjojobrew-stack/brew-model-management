@@ -138,12 +138,22 @@ export function ShootCalendar({
     <div className="space-y-8">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="border border-border">
-          <div className="flex items-center justify-between border-b border-border px-4 py-3">
-            <button type="button" onClick={() => shiftMonth(-1)} className="brew-eyebrow opacity-70 hover:opacity-100">
+          <div className="flex items-center justify-between gap-2 border-b border-border px-2 py-2">
+            <button
+              type="button"
+              onClick={() => shiftMonth(-1)}
+              aria-label="Previous month"
+              className="brew-eyebrow inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 opacity-70 hover:opacity-100"
+            >
               Prev
             </button>
-            <p className="brew-eyebrow">{monthLabel(cursor.year, cursor.month)}</p>
-            <button type="button" onClick={() => shiftMonth(1)} className="brew-eyebrow opacity-70 hover:opacity-100">
+            <p className="brew-eyebrow truncate text-center">{monthLabel(cursor.year, cursor.month)}</p>
+            <button
+              type="button"
+              onClick={() => shiftMonth(1)}
+              aria-label="Next month"
+              className="brew-eyebrow inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 opacity-70 hover:opacity-100"
+            >
               Next
             </button>
           </div>
