@@ -935,12 +935,45 @@ function AdminDashboard() {
                   <tr className="border-t border-border bg-muted/30">
                     <td colSpan={7} className="p-6">
                       <dl className="grid gap-3 text-sm md:grid-cols-3">
-                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Contact</dt><dd>{b.contact_person}</dd></div>
-                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Phone</dt><dd>{b.phone ?? ", "}</dd></div>
-                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Project</dt><dd>{b.project_type ?? ", "}</dd></div>
-                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Preferred model</dt><dd>{b.preferred_model ?? ", "}</dd></div>
-                        <div className="md:col-span-3"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Brief</dt><dd className="whitespace-pre-wrap">{b.description ?? ", "}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Reference</dt><dd>{b.reference}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Received</dt><dd>{b.created_at ? new Date(b.created_at).toLocaleString() : "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Status</dt><dd>{b.status}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Contact person</dt><dd>{b.contact_person}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Company</dt><dd>{b.company || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Brand</dt><dd>{b.brand || "-"}</dd></div>
+                        <div>
+                          <dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Email</dt>
+                          <dd><a href={`mailto:${b.email}`} className="underline underline-offset-4">{b.email}</a></dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Phone</dt>
+                          <dd>{b.phone ? <a href={`tel:${b.phone}`} className="underline underline-offset-4">{b.phone}</a> : "-"}</dd>
+                        </div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Country</dt><dd>{b.country || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Project type</dt><dd>{b.project_type || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Preferred model</dt><dd>{b.preferred_model || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Models required</dt><dd>{b.models_required || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Shoot date</dt><dd>{b.shoot_date ?? "TBC"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Shoot location</dt><dd>{b.shoot_location || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Duration</dt><dd>{b.duration || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Usage rights</dt><dd>{b.usage_rights || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Budget</dt><dd>{b.budget_range || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Consent given</dt><dd>{b.consent ? "Yes" : "No"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Assigned models</dt><dd>{b.assigned_models || "-"}</dd></div>
+                        <div className="md:col-span-3"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Brief</dt><dd className="whitespace-pre-wrap">{b.description || "-"}</dd></div>
+                        {b.reference_urls?.length ? (
+                          <div className="md:col-span-3">
+                            <dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Reference links</dt>
+                            <dd className="flex flex-col gap-1">
+                              {b.reference_urls.map((u) => (
+                                <a key={u} href={u} target="_blank" rel="noreferrer" className="break-all underline underline-offset-4">{u}</a>
+                              ))}
+                            </dd>
+                          </div>
+                        ) : null}
+                        <div className="md:col-span-3"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Internal notes</dt><dd className="whitespace-pre-wrap">{b.admin_notes || "-"}</dd></div>
                       </dl>
+
 
                       <form onSubmit={(e) => saveBooking(e, b.id)} className="mt-6 grid gap-3 md:grid-cols-3">
                         <select name="status" aria-label="Status" defaultValue={b.status} className={fieldClass}>
