@@ -366,12 +366,25 @@ function AdminDashboard() {
       .from("bookings")
       .update({
         status: d["status"]!,
+        contact_person: d["contact_person"] || "",
+        company: d["company"] || "",
+        email: d["email"] || "",
+        phone: d["phone"] || null,
+        country: d["country"] || null,
+        brand: d["brand"] || null,
+        project_type: d["project_type"] || null,
+        preferred_model: d["preferred_model"] || null,
+        models_required: d["models_required"] || null,
+        duration: d["duration"] || null,
+        usage_rights: d["usage_rights"] || null,
+        description: d["description"] || null,
         assigned_models: d["assigned_models"] || null,
         admin_notes: d["admin_notes"] || null,
         shoot_date: d["shoot_date"] || null,
         shoot_location: d["shoot_location"] || null,
         budget_range: d["budget_range"] || null,
       })
+
       .eq("id", id);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
@@ -935,17 +948,63 @@ function AdminDashboard() {
                   <tr className="border-t border-border bg-muted/30">
                     <td colSpan={7} className="p-6">
                       <dl className="grid gap-3 text-sm md:grid-cols-3">
-                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Contact</dt><dd>{b.contact_person}</dd></div>
-                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Phone</dt><dd>{b.phone ?? ", "}</dd></div>
-                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Project</dt><dd>{b.project_type ?? ", "}</dd></div>
-                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Preferred model</dt><dd>{b.preferred_model ?? ", "}</dd></div>
-                        <div className="md:col-span-3"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Brief</dt><dd className="whitespace-pre-wrap">{b.description ?? ", "}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Reference</dt><dd>{b.reference}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Received</dt><dd>{b.created_at ? new Date(b.created_at).toLocaleString() : "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Status</dt><dd>{b.status}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Contact person</dt><dd>{b.contact_person}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Company</dt><dd>{b.company || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Brand</dt><dd>{b.brand || "-"}</dd></div>
+                        <div>
+                          <dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Email</dt>
+                          <dd><a href={`mailto:${b.email}`} className="underline underline-offset-4">{b.email}</a></dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Phone</dt>
+                          <dd>{b.phone ? <a href={`tel:${b.phone}`} className="underline underline-offset-4">{b.phone}</a> : "-"}</dd>
+                        </div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Country</dt><dd>{b.country || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Project type</dt><dd>{b.project_type || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Preferred model</dt><dd>{b.preferred_model || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Models required</dt><dd>{b.models_required || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Shoot date</dt><dd>{b.shoot_date ?? "TBC"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Shoot location</dt><dd>{b.shoot_location || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Duration</dt><dd>{b.duration || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Usage rights</dt><dd>{b.usage_rights || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Budget</dt><dd>{b.budget_range || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Consent given</dt><dd>{b.consent ? "Yes" : "No"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Assigned models</dt><dd>{b.assigned_models || "-"}</dd></div>
+                        <div className="md:col-span-3"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Brief</dt><dd className="whitespace-pre-wrap">{b.description || "-"}</dd></div>
+                        {b.reference_urls?.length ? (
+                          <div className="md:col-span-3">
+                            <dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Reference links</dt>
+                            <dd className="flex flex-col gap-1">
+                              {b.reference_urls.map((u) => (
+                                <a key={u} href={u} target="_blank" rel="noreferrer" className="break-all underline underline-offset-4">{u}</a>
+                              ))}
+                            </dd>
+                          </div>
+                        ) : null}
+                        <div className="md:col-span-3"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Internal notes</dt><dd className="whitespace-pre-wrap">{b.admin_notes || "-"}</dd></div>
                       </dl>
+
 
                       <form onSubmit={(e) => saveBooking(e, b.id)} className="mt-6 grid gap-3 md:grid-cols-3">
                         <select name="status" aria-label="Status" defaultValue={b.status} className={fieldClass}>
                           {BOOKING_STATUSES.map((s) => <option key={s}>{s}</option>)}
                         </select>
+                        <input name="contact_person" aria-label="Contact person" placeholder="Contact person" defaultValue={b.contact_person ?? ""} className={fieldClass} />
+                        <input name="company" aria-label="Company" placeholder="Company" defaultValue={b.company ?? ""} className={fieldClass} />
+                        <input name="email" type="email" aria-label="Email" placeholder="Email" defaultValue={b.email ?? ""} className={fieldClass} />
+                        <input name="phone" aria-label="Phone" placeholder="Phone" defaultValue={b.phone ?? ""} className={fieldClass} />
+                        <input name="country" aria-label="Country" placeholder="Country" defaultValue={b.country ?? ""} className={fieldClass} />
+                        <input name="brand" aria-label="Brand" placeholder="Brand" defaultValue={b.brand ?? ""} className={fieldClass} />
+                        <input name="project_type" aria-label="Project type" placeholder="Project type" defaultValue={b.project_type ?? ""} className={fieldClass} />
+                        <input name="preferred_model" aria-label="Preferred model" placeholder="Preferred model" defaultValue={b.preferred_model ?? ""} className={fieldClass} />
+                        <input name="models_required" aria-label="Models required" placeholder="Models required" defaultValue={b.models_required ?? ""} className={fieldClass} />
+                        <input name="duration" aria-label="Duration" placeholder="Duration" defaultValue={b.duration ?? ""} className={fieldClass} />
+                        <input name="usage_rights" aria-label="Usage rights" placeholder="Usage rights" defaultValue={b.usage_rights ?? ""} className={fieldClass} />
+                        <textarea name="description" aria-label="Brief" placeholder="Brief" defaultValue={b.description ?? ""} className={`${fieldClass} h-24 py-3 md:col-span-3`} />
+
                         <input name="shoot_date" type="date" aria-label="Shoot date" defaultValue={b.shoot_date ?? ""} className={fieldClass} />
                         <input name="shoot_location" aria-label="Shoot location" placeholder="Shoot location" defaultValue={b.shoot_location ?? ""} className={fieldClass} />
                         <input name="budget_range" aria-label="Budget" placeholder="Budget" defaultValue={b.budget_range ?? ""} className={fieldClass} />
