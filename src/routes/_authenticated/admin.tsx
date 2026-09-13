@@ -992,6 +992,19 @@ function AdminDashboard() {
                         <select name="status" aria-label="Status" defaultValue={b.status} className={fieldClass}>
                           {BOOKING_STATUSES.map((s) => <option key={s}>{s}</option>)}
                         </select>
+                        <input name="contact_person" aria-label="Contact person" placeholder="Contact person" defaultValue={b.contact_person ?? ""} className={fieldClass} />
+                        <input name="company" aria-label="Company" placeholder="Company" defaultValue={b.company ?? ""} className={fieldClass} />
+                        <input name="email" type="email" aria-label="Email" placeholder="Email" defaultValue={b.email ?? ""} className={fieldClass} />
+                        <input name="phone" aria-label="Phone" placeholder="Phone" defaultValue={b.phone ?? ""} className={fieldClass} />
+                        <input name="country" aria-label="Country" placeholder="Country" defaultValue={b.country ?? ""} className={fieldClass} />
+                        <input name="brand" aria-label="Brand" placeholder="Brand" defaultValue={b.brand ?? ""} className={fieldClass} />
+                        <input name="project_type" aria-label="Project type" placeholder="Project type" defaultValue={b.project_type ?? ""} className={fieldClass} />
+                        <input name="preferred_model" aria-label="Preferred model" placeholder="Preferred model" defaultValue={b.preferred_model ?? ""} className={fieldClass} />
+                        <input name="models_required" aria-label="Models required" placeholder="Models required" defaultValue={b.models_required ?? ""} className={fieldClass} />
+                        <input name="duration" aria-label="Duration" placeholder="Duration" defaultValue={b.duration ?? ""} className={fieldClass} />
+                        <input name="usage_rights" aria-label="Usage rights" placeholder="Usage rights" defaultValue={b.usage_rights ?? ""} className={fieldClass} />
+                        <textarea name="description" aria-label="Brief" placeholder="Brief" defaultValue={b.description ?? ""} className={`${fieldClass} h-24 py-3 md:col-span-3`} />
+
                         <input name="shoot_date" type="date" aria-label="Shoot date" defaultValue={b.shoot_date ?? ""} className={fieldClass} />
                         <input name="shoot_location" aria-label="Shoot location" placeholder="Shoot location" defaultValue={b.shoot_location ?? ""} className={fieldClass} />
                         <input name="budget_range" aria-label="Budget" placeholder="Budget" defaultValue={b.budget_range ?? ""} className={fieldClass} />
