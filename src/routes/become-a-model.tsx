@@ -86,19 +86,31 @@ function ApplyPage() {
       email: d["email"] ?? "",
       phone: d["phone"] || null,
       city: d["location"] ?? "",
+      country: d["country"] || null,
+      gender: d["gender"] || null,
+      date_of_birth: d["date_of_birth"] || null,
       age: d["age"] || null,
       height: d["height"] || null,
       bust: d["bust"] || null,
       waist: d["waist"] || null,
       hips: d["hips"] || null,
       shoe: d["shoe"] || null,
+      hair: d["hair"] || null,
+      eyes: d["eyes"] || null,
       instagram: d["instagram"] || null,
+      tiktok: d["tiktok"] || null,
+      profile_url: d["profile_url"] || null,
+      languages: d["languages"] || null,
+      prior_agency: d["prior_agency"] || null,
+      availability: d["availability"] || null,
+      motivation: d["motivation"] || null,
       experience: d["experience"] || null,
       headshot_url: uploads.head.webPath,
       fullbody_url: uploads.full.webPath,
       headshot_original_url: uploads.head.originalPath,
       fullbody_original_url: uploads.full.originalPath,
     });
+
     if (error) {
       setBusy(false);
       toast.error("Application could not be sent. Please try again.");
@@ -169,6 +181,19 @@ function ApplyPage() {
           aria-label="Age"
           className={field}
         />
+        <input
+          name="date_of_birth"
+          type="date"
+          aria-label="Date of birth"
+          className={field}
+        />
+        <select name="gender" aria-label="Gender" defaultValue="" className={field}>
+          <option value="">Gender</option>
+          <option>Female</option>
+          <option>Male</option>
+          <option>Non-binary</option>
+          <option>Prefer not to say</option>
+        </select>
         <select name="location" required aria-label="Location" className={field}>
           {LOCATIONS.map((l) => (
             <option key={l} value={l}>
@@ -176,17 +201,36 @@ function ApplyPage() {
             </option>
           ))}
         </select>
+        <input name="country" placeholder="Country" aria-label="Country" className={field} />
         <input name="height" placeholder="Height" aria-label="Height" className={field} />
         <input name="bust" placeholder="Bust / chest" aria-label="Bust or chest" className={field} />
         <input name="waist" placeholder="Waist" aria-label="Waist" className={field} />
         <input name="hips" placeholder="Hips" aria-label="Hips" className={field} />
         <input name="shoe" placeholder="Shoe size" aria-label="Shoe size" className={field} />
+        <input name="hair" placeholder="Hair colour" aria-label="Hair colour" className={field} />
+        <input name="eyes" placeholder="Eye colour" aria-label="Eye colour" className={field} />
+        <input name="languages" placeholder="Languages spoken" aria-label="Languages spoken" className={field} />
+        <input name="prior_agency" placeholder="Current or previous agency (optional)" aria-label="Current or previous agency" className={field} />
+        <input name="availability" placeholder="Availability, e.g. weekends, full-time" aria-label="Availability" className={field} />
         <input
           name="instagram"
           placeholder="Instagram handle"
           aria-label="Instagram handle"
+          className={field}
+        />
+        <input
+          name="tiktok"
+          placeholder="TikTok handle"
+          aria-label="TikTok handle"
+          className={field}
+        />
+        <input
+          name="profile_url"
+          placeholder="Portfolio or profile link (optional)"
+          aria-label="Portfolio or profile link"
           className={`${field} md:col-span-2`}
         />
+
 
         <div className="border border-border p-5 md:col-span-2">
           <p className="brew-eyebrow">Upload a headshot, required</p>
@@ -238,6 +282,14 @@ function ApplyPage() {
           aria-label="Previous experience"
           className="w-full border border-border bg-background p-4 text-sm outline-none focus:border-foreground md:col-span-2"
         />
+        <textarea
+          name="motivation"
+          rows={5}
+          placeholder="Why do you want to join Brew Model Management? (optional)"
+          aria-label="Why you want to join"
+          className="w-full border border-border bg-background p-4 text-sm outline-none focus:border-foreground md:col-span-2"
+        />
+
         <button
           type="submit"
           disabled={busy}

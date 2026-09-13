@@ -63,6 +63,7 @@ export type Database = {
         Row: {
           admin_notes: string | null
           age: string | null
+          availability: string | null
           bust: string | null
           city: string | null
           country: string | null
@@ -98,6 +99,7 @@ export type Database = {
         Insert: {
           admin_notes?: string | null
           age?: string | null
+          availability?: string | null
           bust?: string | null
           city?: string | null
           country?: string | null
@@ -133,6 +135,7 @@ export type Database = {
         Update: {
           admin_notes?: string | null
           age?: string | null
+          availability?: string | null
           bust?: string | null
           city?: string | null
           country?: string | null
