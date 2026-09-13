@@ -86,19 +86,31 @@ function ApplyPage() {
       email: d["email"] ?? "",
       phone: d["phone"] || null,
       city: d["location"] ?? "",
+      country: d["country"] || null,
+      gender: d["gender"] || null,
+      date_of_birth: d["date_of_birth"] || null,
       age: d["age"] || null,
       height: d["height"] || null,
       bust: d["bust"] || null,
       waist: d["waist"] || null,
       hips: d["hips"] || null,
       shoe: d["shoe"] || null,
+      hair: d["hair"] || null,
+      eyes: d["eyes"] || null,
       instagram: d["instagram"] || null,
+      tiktok: d["tiktok"] || null,
+      profile_url: d["profile_url"] || null,
+      languages: d["languages"] || null,
+      prior_agency: d["prior_agency"] || null,
+      availability: d["availability"] || null,
+      motivation: d["motivation"] || null,
       experience: d["experience"] || null,
       headshot_url: uploads.head.webPath,
       fullbody_url: uploads.full.webPath,
       headshot_original_url: uploads.head.originalPath,
       fullbody_original_url: uploads.full.originalPath,
     });
+
     if (error) {
       setBusy(false);
       toast.error("Application could not be sent. Please try again.");
