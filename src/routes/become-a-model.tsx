@@ -282,6 +282,14 @@ function ApplyPage() {
           aria-label="Previous experience"
           className="w-full border border-border bg-background p-4 text-sm outline-none focus:border-foreground md:col-span-2"
         />
+        <textarea
+          name="motivation"
+          rows={5}
+          placeholder="Why do you want to join Brew Model Management? (optional)"
+          aria-label="Why you want to join"
+          className="w-full border border-border bg-background p-4 text-sm outline-none focus:border-foreground md:col-span-2"
+        />
+
         <button
           type="submit"
           disabled={busy}
