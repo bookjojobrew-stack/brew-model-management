@@ -415,8 +415,35 @@ function AdminDashboard() {
     setBusy(true);
     const { error } = await supabase
       .from("applications")
-      .update({ status: d["status"]!, admin_notes: d["admin_notes"] || null })
+      .update({
+        status: d["status"]!,
+        full_name: d["full_name"] || "",
+        email: d["email"] || "",
+        phone: d["phone"] || null,
+        age: d["age"] || null,
+        date_of_birth: d["date_of_birth"] || null,
+        gender: d["gender"] || null,
+        city: d["city"] || null,
+        country: d["country"] || null,
+        height: d["height"] || null,
+        bust: d["bust"] || null,
+        waist: d["waist"] || null,
+        hips: d["hips"] || null,
+        shoe: d["shoe"] || null,
+        hair: d["hair"] || null,
+        eyes: d["eyes"] || null,
+        instagram: d["instagram"] || null,
+        tiktok: d["tiktok"] || null,
+        profile_url: d["profile_url"] || null,
+        languages: d["languages"] || null,
+        prior_agency: d["prior_agency"] || null,
+        availability: d["availability"] || null,
+        experience: d["experience"] || null,
+        motivation: d["motivation"] || null,
+        admin_notes: d["admin_notes"] || null,
+      })
       .eq("id", id);
+
     setBusy(false);
     if (error) { toast.error(error.message); return; }
     toast.success("Application updated.");
