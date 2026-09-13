@@ -1136,19 +1136,82 @@ function AdminDashboard() {
                       </div>
 
                       <dl className="mt-6 grid gap-3 text-sm md:grid-cols-4">
-                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Email</dt><dd>{a.email}</dd></div>
-                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Phone</dt><dd>{a.phone ?? ", "}</dd></div>
-                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Height</dt><dd>{a.height ?? ", "}</dd></div>
-                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Measurements</dt><dd>{[a.bust, a.waist, a.hips].filter(Boolean).join(" / ") || ", "}</dd></div>
-                        <div className="md:col-span-4"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Experience</dt><dd className="whitespace-pre-wrap">{a.experience ?? ", "}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Received</dt><dd>{a.created_at ? new Date(a.created_at).toLocaleString() : "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Status</dt><dd>{a.status}</dd></div>
+                        <div>
+                          <dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Email</dt>
+                          <dd><a href={`mailto:${a.email}`} className="break-all underline underline-offset-4">{a.email}</a></dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Phone</dt>
+                          <dd>{a.phone ? <a href={`tel:${a.phone}`} className="underline underline-offset-4">{a.phone}</a> : "-"}</dd>
+                        </div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Age</dt><dd>{a.age || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Date of birth</dt><dd>{a.date_of_birth || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Gender</dt><dd>{a.gender || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">City</dt><dd>{a.city || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Country</dt><dd>{a.country || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Height</dt><dd>{a.height || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Bust / chest</dt><dd>{a.bust || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Waist</dt><dd>{a.waist || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Hips</dt><dd>{a.hips || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Shoe</dt><dd>{a.shoe || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Hair</dt><dd>{a.hair || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Eyes</dt><dd>{a.eyes || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Instagram</dt><dd>{a.instagram || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">TikTok</dt><dd>{a.tiktok || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Languages</dt><dd>{a.languages || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Previous agency</dt><dd>{a.prior_agency || "-"}</dd></div>
+                        <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Availability</dt><dd>{a.availability || "-"}</dd></div>
+                        <div className="md:col-span-2">
+                          <dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Portfolio link</dt>
+                          <dd>{a.profile_url ? <a href={a.profile_url} target="_blank" rel="noreferrer" className="break-all underline underline-offset-4">{a.profile_url}</a> : "-"}</dd>
+                        </div>
+                        {a.extra_urls?.length ? (
+                          <div className="md:col-span-4">
+                            <dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Additional links</dt>
+                            <dd className="flex flex-col gap-1">
+                              {a.extra_urls.map((u) => (
+                                <a key={u} href={u} target="_blank" rel="noreferrer" className="break-all underline underline-offset-4">{u}</a>
+                              ))}
+                            </dd>
+                          </div>
+                        ) : null}
+                        <div className="md:col-span-4"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Experience</dt><dd className="whitespace-pre-wrap">{a.experience || "-"}</dd></div>
+                        <div className="md:col-span-4"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Why Brew</dt><dd className="whitespace-pre-wrap">{a.motivation || "-"}</dd></div>
+                        <div className="md:col-span-4"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Internal notes</dt><dd className="whitespace-pre-wrap">{a.admin_notes || "-"}</dd></div>
                       </dl>
 
                       <form onSubmit={(e) => saveApplication(e, a.id)} className="mt-6 grid gap-3 md:grid-cols-3">
+                        <p className="brew-eyebrow opacity-60 md:col-span-3">Edit application</p>
                         <select name="status" aria-label="Application status" defaultValue={a.status} className={fieldClass}>
                           {APPLICATION_STATUSES.map((s) => <option key={s}>{s}</option>)}
                         </select>
-                        <textarea name="admin_notes" aria-label="Notes" placeholder="Internal notes" defaultValue={a.admin_notes ?? ""} className={`${fieldClass} h-24 py-3 md:col-span-2`} />
-                        <button type="submit" disabled={busy} className={btnClass}>Save notes</button>
+                        <input name="full_name" aria-label="Full name" placeholder="Full name" defaultValue={a.full_name ?? ""} className={fieldClass} />
+                        <input name="email" type="email" aria-label="Email" placeholder="Email" defaultValue={a.email ?? ""} className={fieldClass} />
+                        <input name="phone" aria-label="Phone" placeholder="Phone" defaultValue={a.phone ?? ""} className={fieldClass} />
+                        <input name="age" aria-label="Age" placeholder="Age" defaultValue={a.age ?? ""} className={fieldClass} />
+                        <input name="date_of_birth" type="date" aria-label="Date of birth" defaultValue={a.date_of_birth ?? ""} className={fieldClass} />
+                        <input name="gender" aria-label="Gender" placeholder="Gender" defaultValue={a.gender ?? ""} className={fieldClass} />
+                        <input name="city" aria-label="City" placeholder="City" defaultValue={a.city ?? ""} className={fieldClass} />
+                        <input name="country" aria-label="Country" placeholder="Country" defaultValue={a.country ?? ""} className={fieldClass} />
+                        <input name="height" aria-label="Height" placeholder="Height" defaultValue={a.height ?? ""} className={fieldClass} />
+                        <input name="bust" aria-label="Bust or chest" placeholder="Bust / chest" defaultValue={a.bust ?? ""} className={fieldClass} />
+                        <input name="waist" aria-label="Waist" placeholder="Waist" defaultValue={a.waist ?? ""} className={fieldClass} />
+                        <input name="hips" aria-label="Hips" placeholder="Hips" defaultValue={a.hips ?? ""} className={fieldClass} />
+                        <input name="shoe" aria-label="Shoe size" placeholder="Shoe size" defaultValue={a.shoe ?? ""} className={fieldClass} />
+                        <input name="hair" aria-label="Hair" placeholder="Hair" defaultValue={a.hair ?? ""} className={fieldClass} />
+                        <input name="eyes" aria-label="Eyes" placeholder="Eyes" defaultValue={a.eyes ?? ""} className={fieldClass} />
+                        <input name="instagram" aria-label="Instagram" placeholder="Instagram" defaultValue={a.instagram ?? ""} className={fieldClass} />
+                        <input name="tiktok" aria-label="TikTok" placeholder="TikTok" defaultValue={a.tiktok ?? ""} className={fieldClass} />
+                        <input name="languages" aria-label="Languages" placeholder="Languages" defaultValue={a.languages ?? ""} className={fieldClass} />
+                        <input name="prior_agency" aria-label="Previous agency" placeholder="Previous agency" defaultValue={a.prior_agency ?? ""} className={fieldClass} />
+                        <input name="availability" aria-label="Availability" placeholder="Availability" defaultValue={a.availability ?? ""} className={fieldClass} />
+                        <input name="profile_url" aria-label="Portfolio link" placeholder="Portfolio link" defaultValue={a.profile_url ?? ""} className={`${fieldClass} md:col-span-2`} />
+                        <textarea name="experience" aria-label="Experience" placeholder="Experience" defaultValue={a.experience ?? ""} className={`${fieldClass} h-24 py-3 md:col-span-3`} />
+                        <textarea name="motivation" aria-label="Why Brew" placeholder="Why Brew" defaultValue={a.motivation ?? ""} className={`${fieldClass} h-24 py-3 md:col-span-3`} />
+                        <textarea name="admin_notes" aria-label="Notes" placeholder="Internal notes" defaultValue={a.admin_notes ?? ""} className={`${fieldClass} h-24 py-3 md:col-span-3`} />
+                        <button type="submit" disabled={busy} className={btnClass}>Save application</button>
                         <button
                           type="button"
                           disabled={busy}
@@ -1158,6 +1221,7 @@ function AdminDashboard() {
                           Approve into profile
                         </button>
                       </form>
+
                     </td>
                   </tr>
                 )}
