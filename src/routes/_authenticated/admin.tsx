@@ -366,12 +366,25 @@ function AdminDashboard() {
       .from("bookings")
       .update({
         status: d["status"]!,
+        contact_person: d["contact_person"] || "",
+        company: d["company"] || "",
+        email: d["email"] || "",
+        phone: d["phone"] || null,
+        country: d["country"] || null,
+        brand: d["brand"] || null,
+        project_type: d["project_type"] || null,
+        preferred_model: d["preferred_model"] || null,
+        models_required: d["models_required"] || null,
+        duration: d["duration"] || null,
+        usage_rights: d["usage_rights"] || null,
+        description: d["description"] || null,
         assigned_models: d["assigned_models"] || null,
         admin_notes: d["admin_notes"] || null,
         shoot_date: d["shoot_date"] || null,
         shoot_location: d["shoot_location"] || null,
         budget_range: d["budget_range"] || null,
       })
+
       .eq("id", id);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
