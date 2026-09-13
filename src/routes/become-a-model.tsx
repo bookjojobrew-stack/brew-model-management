@@ -181,6 +181,19 @@ function ApplyPage() {
           aria-label="Age"
           className={field}
         />
+        <input
+          name="date_of_birth"
+          type="date"
+          aria-label="Date of birth"
+          className={field}
+        />
+        <select name="gender" aria-label="Gender" defaultValue="" className={field}>
+          <option value="">Gender</option>
+          <option>Female</option>
+          <option>Male</option>
+          <option>Non-binary</option>
+          <option>Prefer not to say</option>
+        </select>
         <select name="location" required aria-label="Location" className={field}>
           {LOCATIONS.map((l) => (
             <option key={l} value={l}>
@@ -188,17 +201,36 @@ function ApplyPage() {
             </option>
           ))}
         </select>
+        <input name="country" placeholder="Country" aria-label="Country" className={field} />
         <input name="height" placeholder="Height" aria-label="Height" className={field} />
         <input name="bust" placeholder="Bust / chest" aria-label="Bust or chest" className={field} />
         <input name="waist" placeholder="Waist" aria-label="Waist" className={field} />
         <input name="hips" placeholder="Hips" aria-label="Hips" className={field} />
         <input name="shoe" placeholder="Shoe size" aria-label="Shoe size" className={field} />
+        <input name="hair" placeholder="Hair colour" aria-label="Hair colour" className={field} />
+        <input name="eyes" placeholder="Eye colour" aria-label="Eye colour" className={field} />
+        <input name="languages" placeholder="Languages spoken" aria-label="Languages spoken" className={field} />
+        <input name="prior_agency" placeholder="Current or previous agency (optional)" aria-label="Current or previous agency" className={field} />
+        <input name="availability" placeholder="Availability, e.g. weekends, full-time" aria-label="Availability" className={field} />
         <input
           name="instagram"
           placeholder="Instagram handle"
           aria-label="Instagram handle"
+          className={field}
+        />
+        <input
+          name="tiktok"
+          placeholder="TikTok handle"
+          aria-label="TikTok handle"
+          className={field}
+        />
+        <input
+          name="profile_url"
+          placeholder="Portfolio or profile link (optional)"
+          aria-label="Portfolio or profile link"
           className={`${field} md:col-span-2`}
         />
+
 
         <div className="border border-border p-5 md:col-span-2">
           <p className="brew-eyebrow">Upload a headshot, required</p>
