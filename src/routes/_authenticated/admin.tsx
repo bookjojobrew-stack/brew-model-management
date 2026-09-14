@@ -1137,7 +1137,7 @@ function AdminDashboard() {
                         ))}
                       </div>
 
-                      <dl className="mt-6 grid gap-3 text-sm md:grid-cols-4">
+                      <dl className="mt-6 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3 md:grid-cols-4">
                         <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Received</dt><dd>{a.created_at ? new Date(a.created_at).toLocaleString() : "-"}</dd></div>
                         <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Status</dt><dd>{a.status}</dd></div>
                         <div>
@@ -1184,7 +1184,7 @@ function AdminDashboard() {
                         <div className="md:col-span-4"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Internal notes</dt><dd className="whitespace-pre-wrap">{a.admin_notes || "-"}</dd></div>
                       </dl>
 
-                      <form onSubmit={(e) => saveApplication(e, a.id)} className="mt-6 grid gap-3 md:grid-cols-3">
+                      <form onSubmit={(e) => saveApplication(e, a.id)} className="mt-6 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
                         <p className="brew-eyebrow opacity-60 md:col-span-3">Edit application</p>
                         <select name="status" aria-label="Application status" defaultValue={a.status} className={fieldClass}>
                           {APPLICATION_STATUSES.map((s) => <option key={s}>{s}</option>)}
