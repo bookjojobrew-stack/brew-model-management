@@ -24,21 +24,30 @@ const MODEL_COLUMNS =
 
 const isRemote = (u: string) => /^https?:\/\//i.test(u);
 
-/** Gallery photos live in a private bucket, so storage paths become short-lived signed URLs. */
+/**
+ * Gallery photos live in a private bucket, so storage paths become short-lived signed URLs.
+ * Signed links are resized and re-compressed on delivery so phones download far fewer bytes.
+ */
 async function signPaths(
   client: ReturnType<typeof publicClient>,
   urls: (string | null | undefined)[],
+  transform: { width: number; quality: number } = { width: 900, quality: 68 },
 ): Promise<Record<string, string>> {
   const paths = Array.from(new Set(urls.filter((u): u is string => Boolean(u) && !isRemote(u!))));
   if (paths.length === 0) return {};
-  const { data } = await client.storage.from("model-images").createSignedUrls(paths, 60 * 60);
   const map: Record<string, string> = {};
-  (data ?? []).forEach((row, i) => {
-    const path = paths[i]!;
-    if (row.signedUrl) map[path] = row.signedUrl;
-  });
+  const results = await Promise.all(
+    paths.map(async (path) => {
+      const { data } = await client.storage
+        .from("model-images")
+        .createSignedUrl(path, 60 * 60, { transform });
+      return [path, data?.signedUrl ?? null] as const;
+    }),
+  );
+  for (const [path, url] of results) if (url) map[path] = url;
   return map;
 }
+
 
 export const listPublicModels = createServerFn({ method: "GET" }).handler(async () => {
   const client = publicClient();
