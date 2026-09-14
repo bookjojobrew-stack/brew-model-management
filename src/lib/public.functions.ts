@@ -58,7 +58,7 @@ export const listPublicModels = createServerFn({ method: "GET" }).handler(async 
     .order("name", { ascending: true });
   if (error) throw new Error(error.message);
   const rows = data ?? [];
-  const signed = await signPaths(client, rows.map((m) => m.cover_image));
+  const signed = await signPaths(client, rows.map((m) => m.cover_image), { width: 700, quality: 65 });
   return rows.map((m) => ({
     ...m,
     cover_image: m.cover_image ? (signed[m.cover_image] ?? m.cover_image) : m.cover_image,
@@ -82,7 +82,7 @@ export const getPublicModel = createServerFn({ method: "GET" })
       .eq("model_id", model.id)
       .order("sort_order", { ascending: true });
     const rows = images ?? [];
-    const signed = await signPaths(supabase, [model.cover_image, ...rows.map((i) => i.url)]);
+    const signed = await signPaths(supabase, [model.cover_image, ...rows.map((i) => i.url)], { width: 1200, quality: 72 });
     return {
       model: {
         ...model,
