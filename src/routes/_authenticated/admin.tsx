@@ -1072,38 +1072,40 @@ function AdminDashboard() {
 
       <Section title="Model applications">
         {applications.length === 0 ? <Empty>No applications yet.</Empty> : (
-          <Table head={["Received", "Name", "Age", "City", "Status", ""]}>
+          <div className="grid gap-4">
             {applications.map((a) => (
-              <Fragment key={a.id}>
-                <tr className="border-t border-border">
-                  <Td>{a.created_at?.slice(0, 10)}</Td>
-                  <Td>{a.full_name}</Td>
-                  <Td>{a.age ?? ", "}</Td>
-                  <Td>{a.city ?? ", "}</Td>
-                  <Td>{a.status}</Td>
-                  <Td>
-                    <div className="flex gap-4">
-                      <button
-                        type="button"
-                        onClick={() => viewApplication(a)}
-                        className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] underline underline-offset-4"
-                      >
-                        {openApp === a.id ? "Close" : "Review"}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => deleteApplication(a.id, a.full_name)}
-                        className="text-xs uppercase tracking-[0.15em] text-destructive underline underline-offset-4 disabled:opacity-50"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </Td>
-                </tr>
+              <div key={a.id} className="border border-border">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 p-4 md:p-5">
+                  <div className="min-w-0">
+                    <p className="brew-display truncate text-lg">{a.full_name}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {[a.created_at?.slice(0, 10), a.age ? `Age ${a.age}` : null, a.city, a.status]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                    <p className="mt-1 break-all text-xs text-muted-foreground">{a.email}</p>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => viewApplication(a)}
+                      className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                    >
+                      {openApp === a.id ? "Close" : "Review"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => deleteApplication(a.id, a.full_name)}
+                      className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] text-destructive underline underline-offset-4 disabled:opacity-50"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
                 {openApp === a.id && (
-                  <tr className="border-t border-border bg-muted/30">
-                    <td colSpan={6} className="p-6">
+                  <div className="border-t border-border bg-muted/30 p-4 md:p-6">
+
                       <div className="grid gap-6 md:grid-cols-2">
                         {[
                           { label: "Headshot", web: a.headshot_url, original: a.headshot_original_url },
@@ -1135,7 +1137,7 @@ function AdminDashboard() {
                         ))}
                       </div>
 
-                      <dl className="mt-6 grid gap-3 text-sm md:grid-cols-4">
+                      <dl className="mt-6 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3 md:grid-cols-4">
                         <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Received</dt><dd>{a.created_at ? new Date(a.created_at).toLocaleString() : "-"}</dd></div>
                         <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Status</dt><dd>{a.status}</dd></div>
                         <div>
@@ -1182,7 +1184,7 @@ function AdminDashboard() {
                         <div className="md:col-span-4"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Internal notes</dt><dd className="whitespace-pre-wrap">{a.admin_notes || "-"}</dd></div>
                       </dl>
 
-                      <form onSubmit={(e) => saveApplication(e, a.id)} className="mt-6 grid gap-3 md:grid-cols-3">
+                      <form onSubmit={(e) => saveApplication(e, a.id)} className="mt-6 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
                         <p className="brew-eyebrow opacity-60 md:col-span-3">Edit application</p>
                         <select name="status" aria-label="Application status" defaultValue={a.status} className={fieldClass}>
                           {APPLICATION_STATUSES.map((s) => <option key={s}>{s}</option>)}
@@ -1222,12 +1224,12 @@ function AdminDashboard() {
                         </button>
                       </form>
 
-                    </td>
-                  </tr>
+                  </div>
                 )}
-              </Fragment>
+              </div>
             ))}
-          </Table>
+          </div>
+
         )}
       </Section>
 
