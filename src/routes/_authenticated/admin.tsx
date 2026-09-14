@@ -1224,12 +1224,12 @@ function AdminDashboard() {
                         </button>
                       </form>
 
-                    </td>
-                  </tr>
+                  </div>
                 )}
-              </Fragment>
+              </div>
             ))}
-          </Table>
+          </div>
+
         )}
       </Section>
 
