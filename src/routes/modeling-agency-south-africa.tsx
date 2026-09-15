@@ -1,0 +1,139 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { listPublicModels } from "@/lib/public.functions";
+import { ModelCard } from "@/components/site/ModelCard";
+import type { PublicModel } from "@/lib/brew";
+
+const URL = "https://www.brewmodels.com/modeling-agency-south-africa";
+const TITLE = "Modelling Agency in South Africa | Brew Model Management, Cape Town";
+const DESCRIPTION =
+  "Brew Model Management is a modelling agency in Cape Town, South Africa, representing women, men and new faces for campaigns, editorial, runway and commercial productions. Book a model or apply.";
+
+export const Route = createFileRoute("/modeling-agency-south-africa")({
+  loader: () => listPublicModels(),
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: URL },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: URL }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "LocalBusiness",
+              name: "Brew Model Management, Cape Town",
+              description: DESCRIPTION,
+              url: URL,
+              areaServed: { "@type": "Country", name: "South Africa" },
+              address: {
+                "@type": "PostalAddress",
+                addressLocality: "Cape Town",
+                addressCountry: "ZA",
+              },
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                {
+                  "@type": "ListItem",
+                  position: 1,
+                  name: "Home",
+                  item: "https://www.brewmodels.com/",
+                },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: "Modelling Agency in South Africa",
+                  item: URL,
+                },
+              ],
+            },
+          ],
+        }),
+      },
+    ],
+  }),
+  component: SouthAfricaPage,
+});
+
+function SouthAfricaPage() {
+  const models = (Route.useLoaderData() ?? []) as PublicModel[];
+  const cpt = models.filter((m) => m.location === "Cape Town").slice(0, 8);
+
+  return (
+    <main className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
+      <p className="brew-eyebrow text-muted-foreground">Cape Town, South Africa</p>
+      <h1 className="brew-display mt-4 text-4xl md:text-7xl">Modelling Agency in South Africa</h1>
+      <p className="mt-8 max-w-3xl text-xl leading-relaxed md:text-2xl md:leading-[1.4]">
+        Brew Model Management represents models in Cape Town for the campaigns, editorials, catalogue
+        shoots and runway shows produced across South Africa. Our board covers women, men and new
+        faces, with digitals, measurements and availability kept current.
+      </p>
+
+      <div className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-3">
+        <div>
+          <h2 className="brew-display text-2xl">Booking models in Cape Town</h2>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            Cape Town is one of the busiest production seasons in the world. Send your dates,
+            location, usage and budget and we return a shortlist with rates, availability and full
+            model packages.
+          </p>
+        </div>
+        <div>
+          <h2 className="brew-display text-2xl">Scouting new faces</h2>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            We scout across Cape Town, Johannesburg and Durban. Applying is free: submit natural
+            digitals, your measurements and contact details, and our team reviews every application.
+          </p>
+        </div>
+        <div>
+          <h2 className="brew-display text-2xl">Two markets, one agency</h2>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            With boards in Accra and Cape Town, we move talent between Ghana, South Africa and
+            international markets, building portfolios that work across regions.
+          </p>
+        </div>
+      </div>
+
+      {cpt.length > 0 && (
+        <section className="mt-20 border-t border-border pt-12">
+          <h2 className="brew-display text-3xl md:text-4xl">Models based in Cape Town</h2>
+          <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">
+            {cpt.map((m) => (
+              <ModelCard key={m.id} model={m} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="mt-20 flex flex-col gap-3 border-t border-border pt-12 sm:flex-row">
+        <Link
+          to="/book"
+          className="inline-flex h-12 items-center justify-center bg-foreground px-8 brew-eyebrow text-background"
+        >
+          Book a model in South Africa
+        </Link>
+        <Link
+          to="/become-a-model"
+          className="inline-flex h-12 items-center justify-center border border-foreground px-8 brew-eyebrow"
+        >
+          Apply to be scouted
+        </Link>
+        <Link
+          to="/modeling-agency-ghana"
+          className="inline-flex h-12 items-center justify-center px-8 brew-eyebrow underline"
+        >
+          Our Ghana board
+        </Link>
+      </div>
+    </main>
+  );
+}
