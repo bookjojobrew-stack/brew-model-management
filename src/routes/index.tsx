@@ -114,7 +114,7 @@ function Home() {
                           alt={`${model.name}, ${model.categories[0] ?? "model"} represented by Brew Model Management in ${model.location}`}
                           loading={i < 4 ? "eager" : "lazy"}
                           decoding="async"
-                          className="h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-[1.04]"
+                          className="h-full w-full object-contain"
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center brew-eyebrow text-muted-foreground">
@@ -158,7 +158,7 @@ function Home() {
                             alt={`${model.name}, new face at Brew Model Management, ${model.location}`}
                             loading="lazy"
                             decoding="async"
-                            className="h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-[1.04]"
+                            className="h-full w-full object-contain"
                           />
                         )}
                       </div>
