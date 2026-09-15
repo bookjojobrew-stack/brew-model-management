@@ -16,6 +16,8 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BecomeAModelRouteImport } from './routes/become-a-model'
 import { Route as BookRouteImport } from './routes/book'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as ModelingAgencyGhanaRouteImport } from './routes/modeling-agency-ghana'
+import { Route as ModelingAgencySouthAfricaRouteImport } from './routes/modeling-agency-south-africa'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -61,6 +63,17 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ModelingAgencyGhanaRoute = ModelingAgencyGhanaRouteImport.update({
+  id: '/modeling-agency-ghana',
+  path: '/modeling-agency-ghana',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModelingAgencySouthAfricaRoute =
+  ModelingAgencySouthAfricaRouteImport.update({
+    id: '/modeling-agency-south-africa',
+    path: '/modeling-agency-south-africa',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -121,6 +134,8 @@ export interface FileRoutesByFullPath {
   '/become-a-model': typeof BecomeAModelRoute
   '/book': typeof BookRoute
   '/contact': typeof ContactRoute
+  '/modeling-agency-ghana': typeof ModelingAgencyGhanaRoute
+  '/modeling-agency-south-africa': typeof ModelingAgencySouthAfricaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
@@ -139,6 +154,8 @@ export interface FileRoutesByTo {
   '/become-a-model': typeof BecomeAModelRoute
   '/book': typeof BookRoute
   '/contact': typeof ContactRoute
+  '/modeling-agency-ghana': typeof ModelingAgencyGhanaRoute
+  '/modeling-agency-south-africa': typeof ModelingAgencySouthAfricaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
@@ -159,6 +176,8 @@ export interface FileRoutesById {
   '/become-a-model': typeof BecomeAModelRoute
   '/book': typeof BookRoute
   '/contact': typeof ContactRoute
+  '/modeling-agency-ghana': typeof ModelingAgencyGhanaRoute
+  '/modeling-agency-south-africa': typeof ModelingAgencySouthAfricaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
@@ -179,6 +198,8 @@ export interface FileRouteTypes {
     | '/become-a-model'
     | '/book'
     | '/contact'
+    | '/modeling-agency-ghana'
+    | '/modeling-agency-south-africa'
     | '/reset-password'
     | '/sitemap.xml'
     | '/admin'
@@ -197,6 +218,8 @@ export interface FileRouteTypes {
     | '/become-a-model'
     | '/book'
     | '/contact'
+    | '/modeling-agency-ghana'
+    | '/modeling-agency-south-africa'
     | '/reset-password'
     | '/sitemap.xml'
     | '/admin'
@@ -216,6 +239,8 @@ export interface FileRouteTypes {
     | '/become-a-model'
     | '/book'
     | '/contact'
+    | '/modeling-agency-ghana'
+    | '/modeling-agency-south-africa'
     | '/reset-password'
     | '/sitemap.xml'
     | '/_authenticated/admin'
@@ -236,6 +261,8 @@ export interface RootRouteChildren {
   BecomeAModelRoute: typeof BecomeAModelRoute
   BookRoute: typeof BookRoute
   ContactRoute: typeof ContactRoute
+  ModelingAgencyGhanaRoute: typeof ModelingAgencyGhanaRoute
+  ModelingAgencySouthAfricaRoute: typeof ModelingAgencySouthAfricaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ModelsSlugRoute: typeof ModelsSlugRoute
@@ -295,6 +322,20 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modeling-agency-ghana': {
+      id: '/modeling-agency-ghana'
+      path: '/modeling-agency-ghana'
+      fullPath: '/modeling-agency-ghana'
+      preLoaderRoute: typeof ModelingAgencyGhanaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modeling-agency-south-africa': {
+      id: '/modeling-agency-south-africa'
+      path: '/modeling-agency-south-africa'
+      fullPath: '/modeling-agency-south-africa'
+      preLoaderRoute: typeof ModelingAgencySouthAfricaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -391,6 +432,8 @@ const rootRouteChildren: RootRouteChildren = {
   BecomeAModelRoute: BecomeAModelRoute,
   BookRoute: BookRoute,
   ContactRoute: ContactRoute,
+  ModelingAgencyGhanaRoute: ModelingAgencyGhanaRoute,
+  ModelingAgencySouthAfricaRoute: ModelingAgencySouthAfricaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ModelsSlugRoute: ModelsSlugRoute,
