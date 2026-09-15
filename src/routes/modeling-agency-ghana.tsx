@@ -1,0 +1,135 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { listPublicModels } from "@/lib/public.functions";
+import { ModelCard } from "@/components/site/ModelCard";
+import type { PublicModel } from "@/lib/brew";
+
+const URL = "https://www.brewmodels.com/modeling-agency-ghana";
+const TITLE = "Modeling Agency in Ghana | Brew Model Management, Accra";
+const DESCRIPTION =
+  "Brew Model Management is a modeling agency in Accra, Ghana, representing women, men and new faces for campaigns, editorial, runway and commercial work. Book a model or apply to be scouted.";
+
+export const Route = createFileRoute("/modeling-agency-ghana")({
+  loader: () => listPublicModels(),
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: URL },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: URL }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "LocalBusiness",
+              name: "Brew Model Management, Accra",
+              description: DESCRIPTION,
+              url: URL,
+              areaServed: { "@type": "Country", name: "Ghana" },
+              address: {
+                "@type": "PostalAddress",
+                addressLocality: "Accra",
+                addressCountry: "GH",
+              },
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                {
+                  "@type": "ListItem",
+                  position: 1,
+                  name: "Home",
+                  item: "https://www.brewmodels.com/",
+                },
+                { "@type": "ListItem", position: 2, name: "Modeling Agency in Ghana", item: URL },
+              ],
+            },
+          ],
+        }),
+      },
+    ],
+  }),
+  component: GhanaPage,
+});
+
+function GhanaPage() {
+  const models = (Route.useLoaderData() ?? []) as PublicModel[];
+  const accra = models.filter((m) => m.location === "Accra").slice(0, 8);
+
+  return (
+    <main className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
+      <p className="brew-eyebrow text-muted-foreground">Accra, Ghana</p>
+      <h1 className="brew-display mt-4 text-4xl md:text-7xl">Modeling Agency in Ghana</h1>
+      <p className="mt-8 max-w-3xl text-xl leading-relaxed md:text-2xl md:leading-[1.4]">
+        Brew Model Management scouts, develops and places Ghanaian models with the brands,
+        photographers and productions shooting in Accra and beyond. Our board covers women, men and
+        new faces across fashion, commercial, runway and campaign work.
+      </p>
+
+      <div className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-3">
+        <div>
+          <h2 className="brew-display text-2xl">Booking models in Accra</h2>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            Tell us the shoot dates, location, usage and budget, and we propose a shortlist with
+            digitals, measurements and rates. We work with local and visiting productions, and can
+            support castings, fittings and travel across Ghana.
+          </p>
+        </div>
+        <div>
+          <h2 className="brew-display text-2xl">Model scouting in Ghana</h2>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            We are always looking for new faces in Accra, Kumasi, Takoradi and across the country.
+            Applying is free: send clean digitals, your measurements and your contact details, and
+            our scouting team reviews every submission.
+          </p>
+        </div>
+        <div>
+          <h2 className="brew-display text-2xl">From Ghana to the world</h2>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            Alongside our Cape Town board, we place Ghanaian talent with international agencies and
+            clients, developing portfolios that travel between African and global markets.
+          </p>
+        </div>
+      </div>
+
+      {accra.length > 0 && (
+        <section className="mt-20 border-t border-border pt-12">
+          <h2 className="brew-display text-3xl md:text-4xl">Models based in Accra</h2>
+          <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">
+            {accra.map((m) => (
+              <ModelCard key={m.id} model={m} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="mt-20 flex flex-col gap-3 border-t border-border pt-12 sm:flex-row">
+        <Link
+          to="/book"
+          className="inline-flex h-12 items-center justify-center bg-foreground px-8 brew-eyebrow text-background"
+        >
+          Book a model in Ghana
+        </Link>
+        <Link
+          to="/become-a-model"
+          className="inline-flex h-12 items-center justify-center border border-foreground px-8 brew-eyebrow"
+        >
+          Apply to be scouted
+        </Link>
+        <Link
+          to="/modeling-agency-south-africa"
+          className="inline-flex h-12 items-center justify-center px-8 brew-eyebrow underline"
+        >
+          Our South Africa board
+        </Link>
+      </div>
+    </main>
+  );
+}
