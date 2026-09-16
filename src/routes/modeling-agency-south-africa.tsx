@@ -33,11 +33,21 @@ export const Route = createFileRoute("/modeling-agency-south-africa")({
               description: DESCRIPTION,
               url: URL,
               areaServed: { "@type": "Country", name: "South Africa" },
+              telephone: "+27 66 2002 161",
+              email: "info@brewmodels.com",
               address: {
                 "@type": "PostalAddress",
                 addressLocality: "Cape Town",
                 addressCountry: "ZA",
               },
+              openingHoursSpecification: [
+                {
+                  "@type": "OpeningHoursSpecification",
+                  dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+                  opens: "09:00",
+                  closes: "18:00",
+                },
+              ],
             },
             {
               "@type": "BreadcrumbList",

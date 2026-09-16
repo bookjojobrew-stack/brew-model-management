@@ -33,11 +33,21 @@ export const Route = createFileRoute("/modeling-agency-ghana")({
               description: DESCRIPTION,
               url: URL,
               areaServed: { "@type": "Country", name: "Ghana" },
+              telephone: "+233 53 5577 736",
+              email: "info@brewmodels.com",
               address: {
                 "@type": "PostalAddress",
                 addressLocality: "Accra",
                 addressCountry: "GH",
               },
+              openingHoursSpecification: [
+                {
+                  "@type": "OpeningHoursSpecification",
+                  dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+                  opens: "09:00",
+                  closes: "18:00",
+                },
+              ],
             },
             {
               "@type": "BreadcrumbList",
