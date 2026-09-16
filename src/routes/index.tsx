@@ -6,16 +6,67 @@ import aboutBrew from "@/assets/about-brew.jpg.asset.json";
 import { Reveal } from "@/components/site/Reveal";
 import type { PublicModel } from "@/lib/brew";
 
+const SITE = "https://www.brewmodels.com";
+const HOME_TITLE = "Modeling Agency in Ghana & South Africa | Brew Model Management";
+const HOME_DESCRIPTION =
+  "Brew Model Management is a modeling agency in Accra, Ghana and Cape Town, South Africa, representing women, men and new faces. View the board or book a model.";
+
+/** Shared agency details, used for LocalBusiness data across the site. */
+export const AGENCY_BRANCHES = [
+  {
+    "@type": "LocalBusiness",
+    "@id": `${SITE}/#accra`,
+    name: "Brew Model Management, Accra",
+    url: `${SITE}/modeling-agency-ghana`,
+    telephone: "+233 53 5577 736",
+    email: "info@brewmodels.com",
+    areaServed: { "@type": "Country", name: "Ghana" },
+    address: { "@type": "PostalAddress", addressLocality: "Accra", addressCountry: "GH" },
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        opens: "09:00",
+        closes: "18:00",
+      },
+    ],
+  },
+  {
+    "@type": "LocalBusiness",
+    "@id": `${SITE}/#cape-town`,
+    name: "Brew Model Management, Cape Town",
+    url: `${SITE}/modeling-agency-south-africa`,
+    telephone: "+233 53 5577 736",
+    email: "info@brewmodels.com",
+    areaServed: { "@type": "Country", name: "South Africa" },
+    address: { "@type": "PostalAddress", addressLocality: "Cape Town", addressCountry: "ZA" },
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        opens: "09:00",
+        closes: "18:00",
+      },
+    ],
+  },
+];
+
+/** Location meta tags reused on the pages that serve both markets. */
+export const LOCATION_META = [
+  { name: "geo.region", content: "GH-AA" },
+  { name: "geo.placename", content: "Accra, Ghana" },
+  { name: "geo.position", content: "5.6037;-0.1870" },
+  { name: "ICBM", content: "5.6037, -0.1870" },
+  { name: "geo.region", content: "ZA-WC" },
+  { name: "geo.placename", content: "Cape Town, South Africa" },
+];
+
 export const Route = createFileRoute("/")({
   loader: () => listPublicModels(),
   head: () => ({
     meta: [
-      { title: "Brew Model Management | Ghana & South Africa" },
-      {
-        name: "description",
-        content:
-          "Models. Talent. Vision. Brew Model Management represents distinctive talent from Accra and Cape Town to the world. View the board or book a model.",
-      },
+      { title: HOME_TITLE },
+      { name: "description", content: HOME_DESCRIPTION },
       {
         name: "google-site-verification",
         content: "yzvcPR2QBU3H5zCKMlW9Uf5CFb9oWD78Nn5o1IUeK-Q",
@@ -24,11 +75,45 @@ export const Route = createFileRoute("/")({
         name: "google-site-verification",
         content: "jHcKXbEKK---bAbz9Bf4R-3Zo8scI9RfFwoKQpYKmuY",
       },
-      { property: "og:title", content: "Brew Model Management | Ghana & South Africa" },
+      { property: "og:title", content: HOME_TITLE },
+      { property: "og:description", content: HOME_DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: `${SITE}/` },
+      { property: "og:locale", content: "en_GH" },
+      { property: "og:locale:alternate", content: "en_ZA" },
+      { name: "twitter:card", content: "summary_large_image" },
+      ...LOCATION_META,
+    ],
+    links: [{ rel: "canonical", href: `${SITE}/` }],
+    scripts: [
       {
-        property: "og:description",
-        content:
-          "Models. Talent. Vision. Representing distinctive talent from Africa to the world.",
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": `${SITE}/#organization`,
+              name: "Brew Model Management",
+              url: `${SITE}/`,
+              email: "info@brewmodels.com",
+              telephone: "+233 53 5577 736",
+              areaServed: [
+                { "@type": "Country", name: "Ghana" },
+                { "@type": "Country", name: "South Africa" },
+              ],
+              department: AGENCY_BRANCHES.map((b) => ({ "@id": b["@id"] })),
+            },
+            ...AGENCY_BRANCHES,
+            {
+              "@type": "WebSite",
+              "@id": `${SITE}/#website`,
+              url: `${SITE}/`,
+              name: "Brew Model Management",
+              publisher: { "@id": `${SITE}/#organization` },
+            },
+          ],
+        }),
       },
     ],
   }),

@@ -4,23 +4,67 @@ import { listPublicModels } from "@/lib/public.functions";
 import { ModelCard } from "@/components/site/ModelCard";
 import { CATEGORIES, LOCATIONS, type PublicModel } from "@/lib/brew";
 import { cn } from "@/lib/utils";
+import { AGENCY_BRANCHES, LOCATION_META } from "./index";
+
+const SITE = "https://www.brewmodels.com";
+const MODELS_URL = `${SITE}/models`;
+const MODELS_TITLE = "Models in Ghana & South Africa | Brew Model Management Board";
+const MODELS_DESCRIPTION =
+  "Browse the Brew Model Management board: women, men, new faces, commercial and editorial talent in Accra, Ghana and Cape Town, South Africa.";
 
 export const Route = createFileRoute("/models/")({
   validateSearch: (search: Record<string, unknown>): { filter?: string } =>
     typeof search["filter"] === "string" ? { filter: search["filter"] } : {},
   loader: () => listPublicModels(),
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
-      { title: "Models, Brew Model Management Board" },
+      { title: MODELS_TITLE },
+      { name: "description", content: MODELS_DESCRIPTION },
+      { property: "og:title", content: MODELS_TITLE },
+      { property: "og:description", content: MODELS_DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: MODELS_URL },
+      { property: "og:locale", content: "en_GH" },
+      { property: "og:locale:alternate", content: "en_ZA" },
+      { name: "twitter:card", content: "summary_large_image" },
+      ...LOCATION_META,
+    ],
+    links: [{ rel: "canonical", href: MODELS_URL }],
+    scripts: [
       {
-        name: "description",
-        content:
-          "Browse the Brew Model Management board: women, men, new faces, commercial and editorial talent in Accra and Cape Town.",
-      },
-      { property: "og:title", content: "Models, Brew Model Management Board" },
-      {
-        property: "og:description",
-        content: "Browse the full board of talent represented by Brew Model Management.",
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "CollectionPage",
+              "@id": `${MODELS_URL}#page`,
+              url: MODELS_URL,
+              name: MODELS_TITLE,
+              description: MODELS_DESCRIPTION,
+              about: AGENCY_BRANCHES.map((b) => ({ "@id": b["@id"] })),
+              mainEntity: {
+                "@type": "ItemList",
+                itemListElement: ((loaderData ?? []) as PublicModel[])
+                  .slice(0, 50)
+                  .map((m, i) => ({
+                    "@type": "ListItem",
+                    position: i + 1,
+                    url: `${SITE}/models/${m.slug}`,
+                    name: m.name,
+                  })),
+              },
+            },
+            ...AGENCY_BRANCHES,
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+                { "@type": "ListItem", position: 2, name: "Models", item: MODELS_URL },
+              ],
+            },
+          ],
+        }),
       },
     ],
   }),
