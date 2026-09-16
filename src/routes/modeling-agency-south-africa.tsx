@@ -124,6 +124,32 @@ function SouthAfricaPage() {
         </section>
       )}
 
+      <section className="mt-20 grid gap-8 border-t border-border pt-12 md:grid-cols-3">
+        <div>
+          <h2 className="brew-display text-2xl">Cape Town office</h2>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            Cape Town, South Africa
+          </p>
+        </div>
+        <div>
+          <p className="brew-eyebrow text-muted-foreground">Contact</p>
+          <p className="mt-4 text-sm">
+            <a href="tel:+27662002161" className="hover:underline">
+              +27 66 2002 161
+            </a>
+          </p>
+          <p className="text-sm">
+            <a href="mailto:info@brewmodels.com" className="hover:underline">
+              info@brewmodels.com
+            </a>
+          </p>
+        </div>
+        <div>
+          <p className="brew-eyebrow text-muted-foreground">Hours</p>
+          <p className="mt-4 text-sm text-muted-foreground">Monday to Friday, 9am to 6pm</p>
+        </div>
+      </section>
+
       <div className="mt-20 flex flex-col gap-3 border-t border-border pt-12 sm:flex-row">
         <Link
           to="/book"
