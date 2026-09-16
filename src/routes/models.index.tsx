@@ -4,6 +4,7 @@ import { listPublicModels } from "@/lib/public.functions";
 import { ModelCard } from "@/components/site/ModelCard";
 import { CATEGORIES, LOCATIONS, type PublicModel } from "@/lib/brew";
 import { cn } from "@/lib/utils";
+import { AGENCY_BRANCHES, LOCATION_META } from "./index";
 
 const SITE = "https://www.brewmodels.com";
 const MODELS_URL = `${SITE}/models`;
