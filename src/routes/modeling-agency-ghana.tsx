@@ -33,11 +33,21 @@ export const Route = createFileRoute("/modeling-agency-ghana")({
               description: DESCRIPTION,
               url: URL,
               areaServed: { "@type": "Country", name: "Ghana" },
+              telephone: "+233 53 5577 736",
+              email: "info@brewmodels.com",
               address: {
                 "@type": "PostalAddress",
                 addressLocality: "Accra",
                 addressCountry: "GH",
               },
+              openingHoursSpecification: [
+                {
+                  "@type": "OpeningHoursSpecification",
+                  dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+                  opens: "09:00",
+                  closes: "18:00",
+                },
+              ],
             },
             {
               "@type": "BreadcrumbList",
@@ -109,6 +119,30 @@ function GhanaPage() {
           </div>
         </section>
       )}
+
+      <section className="mt-20 grid gap-8 border-t border-border pt-12 md:grid-cols-3">
+        <div>
+          <h2 className="brew-display text-2xl">Accra office</h2>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Accra, Ghana</p>
+        </div>
+        <div>
+          <p className="brew-eyebrow text-muted-foreground">Contact</p>
+          <p className="mt-4 text-sm">
+            <a href="tel:+233535577736" className="hover:underline">
+              +233 53 5577 736
+            </a>
+          </p>
+          <p className="text-sm">
+            <a href="mailto:info@brewmodels.com" className="hover:underline">
+              info@brewmodels.com
+            </a>
+          </p>
+        </div>
+        <div>
+          <p className="brew-eyebrow text-muted-foreground">Hours</p>
+          <p className="mt-4 text-sm text-muted-foreground">Monday to Friday, 9am to 6pm</p>
+        </div>
+      </section>
 
       <div className="mt-20 flex flex-col gap-3 border-t border-border pt-12 sm:flex-row">
         <Link
