@@ -46,7 +46,7 @@ export const Route = createFileRoute("/models/$slug")({
     const title = `${m.name}, ${m.categories[0] ?? "Model"} in ${where} | Brew Model Management`;
     const description = `${m.name}, ${m.categories.join(", ")} model based in ${where}, represented by Brew Model Management. View measurements, portfolio and booking details.`;
     const url = `${SITE}/models/${params.slug}`;
-    const branch = AGENCY_BRANCHES.find((b) => b["@id"] === city?.branch) ?? AGENCY_BRANCHES[0];
+    const branch = AGENCY_BRANCHES.find((b) => b["@id"] === city?.branch) ?? AGENCY_BRANCHES[0]!;
 
     return {
       meta: [
