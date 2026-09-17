@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { listPublicModels } from "@/lib/public.functions";
 import heroVideo from "@/assets/hero.mp4.asset.json";
@@ -121,6 +122,13 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  // Load the hero video only after hydration so a slow or aborted video
+  // request can never block the first paint on mobile connections.
+  const [showVideo, setShowVideo] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setShowVideo(true), 300);
+    return () => clearTimeout(t);
+  }, []);
   const models = (Route.useLoaderData() ?? []) as PublicModel[];
   const newFaces = models.filter((m) => m.new_face).slice(0, 3);
   // Admin picks which profiles appear in the homepage grid (the "Homepage" toggle).
@@ -133,17 +141,25 @@ function Home() {
     <main>
       {/* HERO */}
       <section className="relative min-h-[55svh] w-full overflow-hidden bg-ink text-paper">
-        <video
-          src={heroVideo.url}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster="/models/hero.jpg"
+        <div
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: "url(/models/hero.jpg)" }}
         />
+        {showVideo ? (
+          <video
+            src={heroVideo.url}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="none"
+            poster="/models/hero.jpg"
+            aria-hidden="true"
+            onError={() => setShowVideo(false)}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        ) : null}
         {/* subtle dark overlay for text legibility, stronger toward the bottom */}
         <div className="absolute inset-0 bg-gradient-to-b from-ink/40 via-ink/30 to-ink/70" />
         <div className="relative mx-auto flex min-h-[55svh] max-w-[1600px] flex-col justify-end px-5 pb-16 pt-32 md:px-10 md:pb-20">
