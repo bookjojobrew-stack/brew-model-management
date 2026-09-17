@@ -41,7 +41,13 @@ async function signPaths(
       const { data } = await client.storage
         .from("model-images")
         .createSignedUrl(path, 60 * 60, { transform });
-      return [path, data?.signedUrl ?? null] as const;
+      if (!data?.signedUrl) return [path, null] as const;
+      // Very large originals cannot be resized on delivery, so fall back to the
+      // untouched file instead of showing a broken image.
+      const head = await fetch(data.signedUrl, { method: "HEAD" });
+      if (head.ok) return [path, data.signedUrl] as const;
+      const { data: plain } = await client.storage.from("model-images").createSignedUrl(path, 60 * 60);
+      return [path, plain?.signedUrl ?? null] as const;
     }),
   );
   for (const [path, url] of results) if (url) map[path] = url;
