@@ -18,7 +18,7 @@ export function ModelCard({ model, priority = false }: { model: PublicModel; pri
               alt={`${model.name}, ${primary} model represented by Brew Model Management in ${model.location}`}
               loading={priority ? "eager" : "lazy"}
               decoding="async"
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover object-top"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center brew-eyebrow text-muted-foreground">

@@ -192,15 +192,15 @@ function Home() {
               <Reveal key={model.id} delay={(i % 4) * 80}>
                 {(
                   <Link to="/models/$slug" params={{ slug: model.slug }} className="group block">
-                    <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
-                      {model.cover_image ? (
-                        <img
-                          src={model.cover_image}
-                          alt={`${model.name}, ${model.categories[0] ?? "model"} represented by Brew Model Management in ${model.location}`}
-                          loading={i < 4 ? "eager" : "lazy"}
-                          decoding="async"
-                          className="h-full w-full object-cover"
-                        />
+                    <div className="aspect-[4/5] w-full overflow-hidden bg-muted">
+                       {model.cover_image ? (
+                         <img
+                           src={model.cover_image}
+                           alt={`${model.name}, ${model.categories[0] ?? "model"} represented by Brew Model Management in ${model.location}`}
+                           loading={i < 4 ? "eager" : "lazy"}
+                           decoding="async"
+                           className="h-full w-full object-cover object-top"
+                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center brew-eyebrow text-muted-foreground">
                           No image
@@ -236,14 +236,14 @@ function Home() {
                 <Reveal key={model?.id ?? `nf-empty-${i}`} delay={i * 80}>
                   {model ? (
                     <Link to="/models/$slug" params={{ slug: model.slug }} className="group block">
-                      <div className="aspect-[3/4] overflow-hidden bg-paper/10">
+                      <div className="aspect-[4/5] overflow-hidden bg-paper/10">
                         {model.cover_image && (
                           <img
                             src={model.cover_image}
                             alt={`${model.name}, new face at Brew Model Management, ${model.location}`}
                             loading="lazy"
                             decoding="async"
-                            className="h-full w-full object-cover"
+                            className="h-full w-full object-cover object-top"
                           />
                         )}
                       </div>
