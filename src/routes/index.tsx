@@ -121,6 +121,13 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  // Load the hero video only after hydration so a slow or aborted video
+  // request can never block the first paint on mobile connections.
+  const [showVideo, setShowVideo] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setShowVideo(true), 300);
+    return () => clearTimeout(t);
+  }, []);
   const models = (Route.useLoaderData() ?? []) as PublicModel[];
   const newFaces = models.filter((m) => m.new_face).slice(0, 3);
   // Admin picks which profiles appear in the homepage grid (the "Homepage" toggle).
