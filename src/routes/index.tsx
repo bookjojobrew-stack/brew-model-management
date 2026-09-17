@@ -207,26 +207,26 @@ function Home() {
           </Link>
         </Reveal>
 
-        <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
+        <div className="mt-12 grid grid-cols-2 items-start gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
           {boardModels.map((model, i) => {
             return (
               <Reveal key={model.id} delay={(i % 4) * 80}>
                 {(
                   <Link to="/models/$slug" params={{ slug: model.slug }} className="group block">
-                    <div className="aspect-[4/5] w-full overflow-hidden bg-muted">
+                    <div className="w-full overflow-hidden bg-muted">
                        {model.cover_image ? (
                          <img
                            src={model.cover_image}
                            alt={`${model.name}, ${model.categories[0] ?? "model"} represented by Brew Model Management in ${model.location}`}
                            loading={i < 4 ? "eager" : "lazy"}
                            decoding="async"
-                           className="h-full w-full object-cover object-top"
+                           className="block h-auto w-full"
                          />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center brew-eyebrow text-muted-foreground">
-                          No image
-                        </div>
-                      )}
+                       ) : (
+                         <div className="flex aspect-[4/5] w-full items-center justify-center brew-eyebrow text-muted-foreground">
+                           No image
+                         </div>
+                       )}
                     </div>
                     <h3 className="brew-display mt-3 text-lg tracking-tight">{model.name}</h3>
                     <p className="brew-eyebrow mt-1 text-muted-foreground">
@@ -250,21 +250,21 @@ function Home() {
             <h2 className="brew-display mt-5 text-4xl md:text-7xl">New Faces</h2>
           </Reveal>
 
-          <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6">
+          <div className="mt-12 grid grid-cols-2 items-start gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6">
             {Array.from({ length: 3 }).map((_, i) => {
               const model = newFaces[i];
               return (
                 <Reveal key={model?.id ?? `nf-empty-${i}`} delay={i * 80}>
                   {model ? (
                     <Link to="/models/$slug" params={{ slug: model.slug }} className="group block">
-                      <div className="aspect-[4/5] overflow-hidden bg-paper/10">
+                      <div className="overflow-hidden bg-paper/10">
                         {model.cover_image && (
                           <img
                             src={model.cover_image}
                             alt={`${model.name}, new face at Brew Model Management, ${model.location}`}
                             loading="lazy"
                             decoding="async"
-                            className="h-full w-full object-cover object-top"
+                            className="block h-auto w-full"
                           />
                         )}
                       </div>

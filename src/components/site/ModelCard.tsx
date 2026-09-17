@@ -11,21 +11,19 @@ export function ModelCard({ model, priority = false }: { model: PublicModel; pri
       aria-label={`View ${model.name}'s profile`}
     >
       <div className="relative overflow-hidden bg-muted">
-        <div className="aspect-[3/4] w-full">
-          {model.cover_image ? (
-            <img
-              src={model.cover_image}
-              alt={`${model.name}, ${primary} model represented by Brew Model Management in ${model.location}`}
-              loading={priority ? "eager" : "lazy"}
-              decoding="async"
-              className="h-full w-full object-cover object-top"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center brew-eyebrow text-muted-foreground">
-              No image
-            </div>
-          )}
-        </div>
+        {model.cover_image ? (
+          <img
+            src={model.cover_image}
+            alt={`${model.name}, ${primary} model represented by Brew Model Management in ${model.location}`}
+            loading={priority ? "eager" : "lazy"}
+            decoding="async"
+            className="block h-auto w-full"
+          />
+        ) : (
+          <div className="flex aspect-[3/4] w-full items-center justify-center brew-eyebrow text-muted-foreground">
+            No image
+          </div>
+        )}
         {model.new_face && (
           <span className="absolute left-3 top-3 bg-ink px-2 py-1 brew-eyebrow text-paper">
             New Face
