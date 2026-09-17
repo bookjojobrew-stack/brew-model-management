@@ -36,21 +36,15 @@ async function signPaths(
   const paths = Array.from(new Set(urls.filter((u): u is string => Boolean(u) && !isRemote(u!))));
   if (paths.length === 0) return {};
   const map: Record<string, string> = {};
-  const results = await Promise.all(
-    paths.map(async (path) => {
-      const { data } = await client.storage
-        .from("model-images")
-        .createSignedUrl(path, 60 * 60, { transform });
-      if (!data?.signedUrl) return [path, null] as const;
-      // Very large originals cannot be resized on delivery, so fall back to the
-      // untouched file instead of showing a broken image.
-      const head = await fetch(data.signedUrl, { method: "HEAD" });
-      if (head.ok) return [path, data.signedUrl] as const;
-      const { data: plain } = await client.storage.from("model-images").createSignedUrl(path, 60 * 60);
-      return [path, plain?.signedUrl ?? null] as const;
-    }),
-  );
-  for (const [path, url] of results) if (url) map[path] = url;
+  // Sign the complete grid in one storage request. The previous per-image HEAD
+  // checks kept SSR open through many upstream requests, making a mobile
+  // navigation or preview refresh surface as Node's `abortIncoming` error.
+  const { data } = await client.storage
+    .from("model-images")
+    .createSignedUrls(paths, 60 * 60, { transform });
+  for (const item of data ?? []) {
+    if (item.signedUrl) map[item.path] = item.signedUrl;
+  }
   return map;
 }
 

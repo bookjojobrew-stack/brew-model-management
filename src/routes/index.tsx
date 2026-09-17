@@ -122,12 +122,17 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  // Load the hero video only after hydration so a slow or aborted video
-  // request can never block the first paint on mobile connections.
+  // Mobile and reduced-data visitors keep the fast still hero. Autoplay video
+  // is progressively added only on wider screens after the page is settled.
   const [showVideo, setShowVideo] = useState(false);
   useEffect(() => {
-    const t = setTimeout(() => setShowVideo(true), 300);
-    return () => clearTimeout(t);
+    const wideScreen = window.matchMedia("(min-width: 768px)").matches;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (!wideScreen || reducedMotion || connection?.saveData) return;
+
+    const t = window.setTimeout(() => setShowVideo(true), 1200);
+    return () => window.clearTimeout(t);
   }, []);
   const models = (Route.useLoaderData() ?? []) as PublicModel[];
   const newFaces = models.filter((m) => m.new_face).slice(0, 3);
