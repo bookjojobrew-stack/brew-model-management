@@ -36,16 +36,15 @@ async function signPaths(
   const paths = Array.from(new Set(urls.filter((u): u is string => Boolean(u) && !isRemote(u!))));
   if (paths.length === 0) return {};
   const map: Record<string, string> = {};
+  // Do not probe each signed image with a second server-side HEAD request.
+  // Those probes kept SSR open through avoidable upstream connections and
+  // surfaced cancelled mobile navigations as Node's `abortIncoming` error.
   const results = await Promise.all(
     paths.map(async (path) => {
       const { data } = await client.storage
         .from("model-images")
         .createSignedUrl(path, 60 * 60, { transform });
-      if (!data?.signedUrl) return [path, null] as const;
-      // Very large originals cannot be resized on delivery, so fall back to the
-      // untouched file instead of showing a broken image.
-      const head = await fetch(data.signedUrl, { method: "HEAD" });
-      if (head.ok) return [path, data.signedUrl] as const;
+      if (data?.signedUrl) return [path, data.signedUrl] as const;
       const { data: plain } = await client.storage.from("model-images").createSignedUrl(path, 60 * 60);
       return [path, plain?.signedUrl ?? null] as const;
     }),
@@ -67,7 +66,9 @@ export const listPublicModels = createServerFn({ method: "GET" }).handler(async 
   const signed = await signPaths(client, rows.map((m) => m.cover_image), { width: 560, quality: 62 });
   return rows.map((m) => ({
     ...m,
-    cover_image: m.cover_image ? (signed[m.cover_image] ?? m.cover_image) : m.cover_image,
+    cover_image: m.cover_image
+      ? (isRemote(m.cover_image) ? m.cover_image : (signed[m.cover_image] ?? null))
+      : m.cover_image,
   }));
 });
 
@@ -92,9 +93,13 @@ export const getPublicModel = createServerFn({ method: "GET" })
     return {
       model: {
         ...model,
-        cover_image: model.cover_image ? (signed[model.cover_image] ?? model.cover_image) : model.cover_image,
+        cover_image: model.cover_image
+          ? (isRemote(model.cover_image) ? model.cover_image : (signed[model.cover_image] ?? null))
+          : model.cover_image,
       },
-      images: rows.map((i) => ({ ...i, url: signed[i.url] ?? i.url })),
+      images: rows
+        .map((i) => ({ ...i, url: isRemote(i.url) ? i.url : (signed[i.url] ?? "") }))
+        .filter((i) => Boolean(i.url)),
     };
   });
 
