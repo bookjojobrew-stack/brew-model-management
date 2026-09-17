@@ -66,7 +66,9 @@ export const listPublicModels = createServerFn({ method: "GET" }).handler(async 
   const signed = await signPaths(client, rows.map((m) => m.cover_image), { width: 560, quality: 62 });
   return rows.map((m) => ({
     ...m,
-    cover_image: m.cover_image ? (signed[m.cover_image] ?? m.cover_image) : m.cover_image,
+    cover_image: m.cover_image
+      ? (isRemote(m.cover_image) ? m.cover_image : (signed[m.cover_image] ?? null))
+      : m.cover_image,
   }));
 });
 
@@ -91,9 +93,13 @@ export const getPublicModel = createServerFn({ method: "GET" })
     return {
       model: {
         ...model,
-        cover_image: model.cover_image ? (signed[model.cover_image] ?? model.cover_image) : model.cover_image,
+        cover_image: model.cover_image
+          ? (isRemote(model.cover_image) ? model.cover_image : (signed[model.cover_image] ?? null))
+          : model.cover_image,
       },
-      images: rows.map((i) => ({ ...i, url: signed[i.url] ?? i.url })),
+      images: rows
+        .map((i) => ({ ...i, url: isRemote(i.url) ? i.url : (signed[i.url] ?? "") }))
+        .filter((i) => Boolean(i.url)),
     };
   });
 
