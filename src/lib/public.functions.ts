@@ -44,7 +44,9 @@ async function signPaths(
       const { data } = await client.storage
         .from("model-images")
         .createSignedUrl(path, 60 * 60, { transform });
-      return [path, data?.signedUrl ?? null] as const;
+      if (data?.signedUrl) return [path, data.signedUrl] as const;
+      const { data: plain } = await client.storage.from("model-images").createSignedUrl(path, 60 * 60);
+      return [path, plain?.signedUrl ?? null] as const;
     }),
   );
   for (const [path, url] of results) if (url) map[path] = url;
