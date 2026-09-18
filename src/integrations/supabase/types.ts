@@ -829,10 +829,6 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: never; Returns: boolean }
-      model_image_path_is_public: {
-        Args: { object_name: string }
-        Returns: boolean
-      }
     }
     Enums: {
       app_role: "admin" | "staff"
