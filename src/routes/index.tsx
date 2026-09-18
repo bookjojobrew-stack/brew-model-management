@@ -213,17 +213,17 @@ function Home() {
               <Reveal key={model.id} delay={(i % 4) * 80}>
                 {(
                   <Link to="/models/$slug" params={{ slug: model.slug }} className="group block">
-                    <div className="w-full overflow-hidden bg-muted">
+                    <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
                        {model.cover_image ? (
                          <img
                            src={model.cover_image}
                            alt={`${model.name}, ${model.categories[0] ?? "model"} represented by Brew Model Management in ${model.location}`}
                            loading={i < 4 ? "eager" : "lazy"}
                            decoding="async"
-                           className="block h-auto w-full"
+                           className="block h-full w-full object-contain"
                          />
                        ) : (
-                         <div className="flex aspect-[4/5] w-full items-center justify-center brew-eyebrow text-muted-foreground">
+                         <div className="flex h-full w-full items-center justify-center brew-eyebrow text-muted-foreground">
                            No image
                          </div>
                        )}
