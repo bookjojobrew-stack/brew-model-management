@@ -36,6 +36,14 @@ async function signPaths(
   const paths = Array.from(new Set(urls.filter((u): u is string => Boolean(u) && !isRemote(u!))));
   if (paths.length === 0) return {};
   const map: Record<string, string> = {};
+  // Stored photos are normalised to a 3:4 portrait, so ask the image service for a
+  // proportional 3:4 box. Width alone makes the renderer crop instead of scale.
+  const sized = {
+    width: transform.width,
+    height: Math.round((transform.width * 4) / 3),
+    resize: "contain" as const,
+    quality: transform.quality,
+  };
   // Do not probe each signed image with a second server-side HEAD request.
   // Those probes kept SSR open through avoidable upstream connections and
   // surfaced cancelled mobile navigations as Node's `abortIncoming` error.
@@ -43,7 +51,8 @@ async function signPaths(
     paths.map(async (path) => {
       const { data } = await client.storage
         .from("model-images")
-        .createSignedUrl(path, 60 * 60, { transform });
+        .createSignedUrl(path, 60 * 60, { transform: sized });
+
       if (data?.signedUrl) return [path, data.signedUrl] as const;
       const { data: plain } = await client.storage.from("model-images").createSignedUrl(path, 60 * 60);
       return [path, plain?.signedUrl ?? null] as const;
