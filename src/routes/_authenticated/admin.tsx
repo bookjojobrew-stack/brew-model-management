@@ -91,10 +91,15 @@ function AdminDashboard() {
         .select("*")
         .eq("kind", "shoot")
         .order("start_date", { ascending: true });
+      // Never request decision_token here: approval links are minted and consumed
+      // server-side only, so the token must not travel to any browser session.
       const accountRequests = await supabase
         .from("account_requests")
-        .select("*")
+        .select(
+          "id, user_id, full_name, email, status, decided_at, decided_by, admin_notes, verified_at, created_at, updated_at",
+        )
         .order("created_at", { ascending: false });
+
       return {
         isAdmin: true as const,
         profiles: profiles.data ?? [],
