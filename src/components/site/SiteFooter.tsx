@@ -98,6 +98,9 @@ export function SiteFooter() {
             <Link to="/models" className="brew-eyebrow">
               Models
             </Link>
+            <Link to="/work" className="brew-eyebrow">
+              Our Work
+            </Link>
             <Link to="/book" className="brew-eyebrow">
               Book a Model
             </Link>
