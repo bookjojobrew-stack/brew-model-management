@@ -63,7 +63,10 @@ export const LOCATION_META = [
 ];
 
 export const Route = createFileRoute("/")({
-  loader: () => listPublicModels(),
+  loader: async () => {
+    const [models, work] = await Promise.all([listPublicModels(), listPublicWork()]);
+    return { models, work };
+  },
   head: () => ({
     meta: [
       { title: HOME_TITLE },
