@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { listPublicModels } from "@/lib/public.functions";
+import { listPublicModels, listPublicWork } from "@/lib/public.functions";
+import { WorkCard } from "@/routes/work";
+import type { WorkProject } from "@/lib/work";
 import heroVideo from "@/assets/hero.mp4.asset.json";
 import aboutBrew from "@/assets/about-brew.jpg.asset.json";
 
