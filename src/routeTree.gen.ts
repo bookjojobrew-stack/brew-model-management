@@ -20,6 +20,7 @@ import { Route as ModelingAgencyGhanaRouteImport } from './routes/modeling-agenc
 import { Route as ModelingAgencySouthAfricaRouteImport } from './routes/modeling-agency-south-africa'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as WorkRouteImport } from './routes/work'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as ModelsIndexRouteImport } from './routes/models.index'
@@ -84,6 +85,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkRoute = WorkRouteImport.update({
+  id: '/work',
+  path: '/work',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -138,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/modeling-agency-south-africa': typeof ModelingAgencySouthAfricaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/work': typeof WorkRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/models/$slug': typeof ModelsSlugRoute
@@ -158,6 +165,7 @@ export interface FileRoutesByTo {
   '/modeling-agency-south-africa': typeof ModelingAgencySouthAfricaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/work': typeof WorkRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/models/$slug': typeof ModelsSlugRoute
@@ -180,6 +188,7 @@ export interface FileRoutesById {
   '/modeling-agency-south-africa': typeof ModelingAgencySouthAfricaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/work': typeof WorkRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/models/$slug': typeof ModelsSlugRoute
@@ -202,6 +211,7 @@ export interface FileRouteTypes {
     | '/modeling-agency-south-africa'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/work'
     | '/admin'
     | '/dashboard'
     | '/models/$slug'
@@ -222,6 +232,7 @@ export interface FileRouteTypes {
     | '/modeling-agency-south-africa'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/work'
     | '/admin'
     | '/dashboard'
     | '/models/$slug'
@@ -243,6 +254,7 @@ export interface FileRouteTypes {
     | '/modeling-agency-south-africa'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/work'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
     | '/models/$slug'
@@ -265,6 +277,7 @@ export interface RootRouteChildren {
   ModelingAgencySouthAfricaRoute: typeof ModelingAgencySouthAfricaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  WorkRoute: typeof WorkRoute
   ModelsSlugRoute: typeof ModelsSlugRoute
   ModelsIndexRoute: typeof ModelsIndexRoute
   ApiPublicAccountDecisionRoute: typeof ApiPublicAccountDecisionRoute
@@ -352,6 +365,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/work': {
+      id: '/work'
+      path: '/work'
+      fullPath: '/work'
+      preLoaderRoute: typeof WorkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
       path: '/admin'
@@ -436,6 +456,7 @@ const rootRouteChildren: RootRouteChildren = {
   ModelingAgencySouthAfricaRoute: ModelingAgencySouthAfricaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  WorkRoute: WorkRoute,
   ModelsSlugRoute: ModelsSlugRoute,
   ModelsIndexRoute: ModelsIndexRoute,
   ApiPublicAccountDecisionRoute: ApiPublicAccountDecisionRoute,

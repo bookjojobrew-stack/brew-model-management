@@ -32,6 +32,7 @@ async function signPaths(
   client: ReturnType<typeof publicClient>,
   urls: (string | null | undefined)[],
   transform: { width: number; quality: number } = { width: 900, quality: 68 },
+  bucket = "model-images",
 ): Promise<Record<string, string>> {
   const paths = Array.from(new Set(urls.filter((u): u is string => Boolean(u) && !isRemote(u!))));
   if (paths.length === 0) return {};
@@ -50,11 +51,11 @@ async function signPaths(
   const results = await Promise.all(
     paths.map(async (path) => {
       const { data } = await client.storage
-        .from("model-images")
+        .from(bucket)
         .createSignedUrl(path, 60 * 60, { transform: sized });
 
       if (data?.signedUrl) return [path, data.signedUrl] as const;
-      const { data: plain } = await client.storage.from("model-images").createSignedUrl(path, 60 * 60);
+      const { data: plain } = await client.storage.from(bucket).createSignedUrl(path, 60 * 60);
       return [path, plain?.signedUrl ?? null] as const;
     }),
   );
@@ -118,4 +119,39 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(async (
   const map: Record<string, Record<string, string>> = {};
   for (const row of data ?? []) map[row.key] = (row.value ?? {}) as Record<string, string>;
   return map;
+});
+
+const WORK_COLUMNS =
+  "id, slug, title, client, category, description, cover_image, video_url, project_date, featured, published, sort_order";
+
+/** Published Our Work projects, cover photos resolved to short lived signed links. */
+export const listPublicWork = createServerFn({ method: "GET" }).handler(async () => {
+  const client = publicClient();
+  const { data, error } = await client
+    .from("work_projects")
+    .select(WORK_COLUMNS)
+    .eq("published", true)
+    .order("sort_order", { ascending: true })
+    .order("project_date", { ascending: false, nullsFirst: false });
+  if (error) throw new Error(error.message);
+  const rows = data ?? [];
+  const paths = Array.from(
+    new Set(rows.map((r) => r.cover_image).filter((u): u is string => Boolean(u) && !isRemote(u))),
+  );
+  const signed: Record<string, string> = {};
+  if (paths.length > 0) {
+    const { data: urls } = await client.storage.from("work-images").createSignedUrls(paths, 60 * 60);
+    (urls ?? []).forEach((row, i) => {
+      const path = paths[i]!;
+      if (row.signedUrl) signed[path] = row.signedUrl;
+    });
+  }
+  return rows.map((r) => ({
+    ...r,
+    cover_image: r.cover_image
+      ? isRemote(r.cover_image)
+        ? r.cover_image
+        : (signed[r.cover_image] ?? null)
+      : null,
+  }));
 });

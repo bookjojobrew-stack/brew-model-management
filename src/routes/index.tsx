@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { listPublicModels } from "@/lib/public.functions";
+import { listPublicModels, listPublicWork } from "@/lib/public.functions";
+import { WorkCard } from "@/routes/work";
+import type { WorkProject } from "@/lib/work";
 import heroVideo from "@/assets/hero.mp4.asset.json";
 import aboutBrew from "@/assets/about-brew.jpg.asset.json";
 
@@ -63,7 +65,10 @@ export const LOCATION_META = [
 ];
 
 export const Route = createFileRoute("/")({
-  loader: () => listPublicModels(),
+  loader: async () => {
+    const [models, work] = await Promise.all([listPublicModels(), listPublicWork()]);
+    return { models, work };
+  },
   head: () => ({
     meta: [
       { title: HOME_TITLE },
@@ -134,7 +139,14 @@ function Home() {
     const t = window.setTimeout(() => setShowVideo(true), 1200);
     return () => window.clearTimeout(t);
   }, []);
-  const models = (Route.useLoaderData() ?? []) as PublicModel[];
+  const loaded = Route.useLoaderData();
+  const models = (loaded?.models ?? []) as PublicModel[];
+  const allWork = (loaded?.work ?? []) as WorkProject[];
+  // Highlighted projects first, then the rest of the board, capped at four.
+  const highlightedWork = [
+    ...allWork.filter((w) => w.featured),
+    ...allWork.filter((w) => !w.featured),
+  ].slice(0, 4);
   const newFaces = models.filter((m) => m.new_face).slice(0, 3);
   // Admin picks which profiles appear in the homepage grid (the "Homepage" toggle).
   // With none chosen, the first models on the board are shown instead.
@@ -240,6 +252,40 @@ function Home() {
           })}
         </div>
       </section>
+
+      {/* OUR WORK PREVIEW, managed from the admin dashboard */}
+      {highlightedWork.length > 0 && (
+        <section className="border-t border-border">
+          <div className="mx-auto max-w-[1600px] px-5 py-20 md:px-10 md:py-32">
+            <Reveal className="flex items-end justify-between gap-6">
+              <div>
+                <p className="brew-eyebrow text-muted-foreground">Selected Projects</p>
+                <h2 className="brew-display mt-5 text-3xl md:text-6xl">Our Work</h2>
+              </div>
+              <Link to="/work" className="brew-eyebrow whitespace-nowrap hover:underline">
+                View All Work →
+              </Link>
+            </Reveal>
+
+            <div className="mt-12 grid gap-x-6 gap-y-12 md:grid-cols-2">
+              {highlightedWork.map((project, i) => (
+                <Reveal key={project.id} delay={(i % 2) * 80}>
+                  <WorkCard project={project} />
+                </Reveal>
+              ))}
+            </div>
+
+            <Reveal className="mt-12">
+              <Link
+                to="/work"
+                className="inline-flex h-12 items-center justify-center border border-foreground px-8 brew-eyebrow transition-colors hover:bg-foreground hover:text-background"
+              >
+                View All Work
+              </Link>
+            </Reveal>
+          </div>
+        </section>
+      )}
 
 
       {/* NEW FACES */}

@@ -8,6 +8,7 @@ import brewLogo from "@/assets/brew-logo.png.asset.json";
 const NAV = [
   { to: "/", label: "Home" },
   { to: "/models", label: "Models" },
+  { to: "/work", label: "Our Work" },
   { to: "/become-a-model", label: "Become a Model" },
   { to: "/book", label: "Book a Model" },
   { to: "/about", label: "About" },
