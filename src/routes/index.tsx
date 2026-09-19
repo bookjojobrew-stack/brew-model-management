@@ -253,6 +253,40 @@ function Home() {
         </div>
       </section>
 
+      {/* OUR WORK PREVIEW, managed from the admin dashboard */}
+      {highlightedWork.length > 0 && (
+        <section className="border-t border-border">
+          <div className="mx-auto max-w-[1600px] px-5 py-20 md:px-10 md:py-32">
+            <Reveal className="flex items-end justify-between gap-6">
+              <div>
+                <p className="brew-eyebrow text-muted-foreground">Selected Projects</p>
+                <h2 className="brew-display mt-5 text-3xl md:text-6xl">Our Work</h2>
+              </div>
+              <Link to="/work" className="brew-eyebrow whitespace-nowrap hover:underline">
+                View All Work →
+              </Link>
+            </Reveal>
+
+            <div className="mt-12 grid gap-x-6 gap-y-12 md:grid-cols-2">
+              {highlightedWork.map((project, i) => (
+                <Reveal key={project.id} delay={(i % 2) * 80}>
+                  <WorkCard project={project} />
+                </Reveal>
+              ))}
+            </div>
+
+            <Reveal className="mt-12">
+              <Link
+                to="/work"
+                className="inline-flex h-12 items-center justify-center border border-foreground px-8 brew-eyebrow transition-colors hover:bg-foreground hover:text-background"
+              >
+                View All Work
+              </Link>
+            </Reveal>
+          </div>
+        </section>
+      )}
+
 
       {/* NEW FACES */}
       <section className="bg-ink text-paper">
