@@ -32,6 +32,7 @@ async function signPaths(
   client: ReturnType<typeof publicClient>,
   urls: (string | null | undefined)[],
   transform: { width: number; quality: number } = { width: 900, quality: 68 },
+  bucket = "model-images",
 ): Promise<Record<string, string>> {
   const paths = Array.from(new Set(urls.filter((u): u is string => Boolean(u) && !isRemote(u!))));
   if (paths.length === 0) return {};
@@ -50,11 +51,11 @@ async function signPaths(
   const results = await Promise.all(
     paths.map(async (path) => {
       const { data } = await client.storage
-        .from("model-images")
+        .from(bucket)
         .createSignedUrl(path, 60 * 60, { transform: sized });
 
       if (data?.signedUrl) return [path, data.signedUrl] as const;
-      const { data: plain } = await client.storage.from("model-images").createSignedUrl(path, 60 * 60);
+      const { data: plain } = await client.storage.from(bucket).createSignedUrl(path, 60 * 60);
       return [path, plain?.signedUrl ?? null] as const;
     }),
   );
