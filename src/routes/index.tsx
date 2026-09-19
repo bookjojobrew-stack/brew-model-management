@@ -139,7 +139,14 @@ function Home() {
     const t = window.setTimeout(() => setShowVideo(true), 1200);
     return () => window.clearTimeout(t);
   }, []);
-  const models = (Route.useLoaderData() ?? []) as PublicModel[];
+  const loaded = Route.useLoaderData();
+  const models = (loaded?.models ?? []) as PublicModel[];
+  const allWork = (loaded?.work ?? []) as WorkProject[];
+  // Highlighted projects first, then the rest of the board, capped at four.
+  const highlightedWork = [
+    ...allWork.filter((w) => w.featured),
+    ...allWork.filter((w) => !w.featured),
+  ].slice(0, 4);
   const newFaces = models.filter((m) => m.new_face).slice(0, 3);
   // Admin picks which profiles appear in the homepage grid (the "Homepage" toggle).
   // With none chosen, the first models on the board are shown instead.
