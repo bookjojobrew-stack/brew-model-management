@@ -28,6 +28,10 @@ export function SiteFooter() {
             <p className="text-sm opacity-60">{contact["phone_gh"]}</p>
             <p className="mt-3 text-sm">{contact["capetown"] ?? "Cape Town, South Africa"}</p>
             <p className="text-sm opacity-60">{contact["phone_za"]}</p>
+            <p className="mt-3 text-sm">
+              {contact["johannesburg"] ?? "Johannesburg, South Africa"}
+            </p>
+            <p className="text-sm opacity-60">{contact["phone_za"]}</p>
           </div>
 
           <div>

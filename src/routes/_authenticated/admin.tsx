@@ -1244,6 +1244,7 @@ function AdminDashboard() {
           <select name="location" aria-label="Location" className={fieldClass} defaultValue="Accra">
             <option>Accra</option>
             <option>Cape Town</option>
+            <option>Johannesburg</option>
             <option>Other</option>
           </select>
           <select name="category" aria-label="Category" className={fieldClass} defaultValue="women">
@@ -1336,6 +1337,7 @@ function AdminDashboard() {
               <select name="location" aria-label="Location" defaultValue={selectedCmsModel.location} className={fieldClass}>
                 <option>Accra</option>
                 <option>Cape Town</option>
+                <option>Johannesburg</option>
                 <option>Other</option>
               </select>
               <input name="categories" placeholder="Categories (comma separated)" aria-label="Categories" defaultValue={selectedCmsModel.categories.join(", ")} className={fieldClass} />

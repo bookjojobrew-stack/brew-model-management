@@ -8,7 +8,7 @@ export const CATEGORIES = [
   "Editorial",
 ] as const;
 
-export const LOCATIONS = ["Accra", "Cape Town", "Other"] as const;
+export const LOCATIONS = ["Accra", "Cape Town", "Johannesburg", "Other"] as const;
 
 export const PROJECT_TYPES = [
   "Campaign",

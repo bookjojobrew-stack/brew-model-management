@@ -379,14 +379,15 @@ function Home() {
 
       {/* LOCATIONS */}
       <section className="border-y border-border">
-        <div className="mx-auto grid max-w-[1600px] md:grid-cols-2">
+        <div className="mx-auto grid max-w-[1600px] md:grid-cols-3">
           {[
             { city: "Accra", country: "Ghana" },
             { city: "Cape Town", country: "South Africa" },
+            { city: "Johannesburg", country: "South Africa" },
           ].map((loc, i) => (
             <div
               key={loc.city}
-              className={`px-5 py-16 md:px-10 md:py-28 ${i === 0 ? "md:border-r md:border-border" : ""}`}
+              className={`px-5 py-16 md:px-10 md:py-28 ${i < 2 ? "md:border-r md:border-border" : ""}`}
             >
               <Reveal>
                 <p className="brew-eyebrow text-muted-foreground">Office 0{i + 1}</p>
