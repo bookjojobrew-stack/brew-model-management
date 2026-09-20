@@ -15,7 +15,7 @@ const MODELS_DESCRIPTION =
 export const Route = createFileRoute("/models/")({
   validateSearch: (search: Record<string, unknown>): { filter?: string } =>
     typeof search["filter"] === "string" ? { filter: search["filter"] } : {},
-  loader: () => listPublicModels(),
+  loader: () => retryOnNetworkError(() => listPublicModels()),
   head: ({ loaderData }) => ({
     meta: [
       { title: MODELS_TITLE },

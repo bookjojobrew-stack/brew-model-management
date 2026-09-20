@@ -10,7 +10,7 @@ const DESCRIPTION =
   "Campaigns, fashion shoots, editorials, films and brand collaborations featuring models represented by Brew Model Management in Ghana and South Africa.";
 
 export const Route = createFileRoute("/work")({
-  loader: () => listPublicWork(),
+  loader: () => retryOnNetworkError(() => listPublicWork()),
   head: () => ({
     meta: [
       { title: TITLE },
