@@ -6,7 +6,7 @@ const TTL_MS = 5_000;
 
 // A client that reloads or navigates away closes the socket mid-response.
 // Node reports that as "aborted", which is not an application failure.
-function isClientDisconnect(error: unknown): boolean {
+export function isClientDisconnect(error: unknown): boolean {
   return (
     error instanceof Error &&
     (error.message === "aborted" ||
@@ -66,6 +66,9 @@ function isErrorLike(value: unknown): value is Error {
 // recorded for consumeLastCapturedError and expanded before serialization.
 const originalConsoleError = console.error.bind(console);
 console.error = (...args: unknown[]) => {
+  // A visitor refreshing or navigating away closes the socket; that is normal
+  // traffic, not an application failure, so keep it out of the error pipeline.
+  if (args.some(isClientDisconnect)) return;
   const expanded = args.map((arg) => {
     if (!isErrorLike(arg)) return arg;
     record(arg);
