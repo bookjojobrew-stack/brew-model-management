@@ -112,8 +112,8 @@ function ModelsPage() {
     <main className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
       <h1 className="brew-display text-4xl md:text-7xl">Models</h1>
       <p className="mt-4 max-w-md text-sm text-muted-foreground">
-        {results.length} {results.length === 1 ? "model" : "models"} represented across Accra and
-        Cape Town.
+        {results.length} {results.length === 1 ? "model" : "models"} represented across Accra, Cape
+        Town and Johannesburg.
       </p>
 
       <div className="mt-10 flex flex-col gap-6">

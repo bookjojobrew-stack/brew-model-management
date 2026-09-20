@@ -77,6 +77,7 @@ export const Route = createFileRoute("/modeling-agency-south-africa")({
 function SouthAfricaPage() {
   const models = (Route.useLoaderData() ?? []) as PublicModel[];
   const cpt = models.filter((m) => m.location === "Cape Town").slice(0, 8);
+  const jhb = models.filter((m) => m.location === "Johannesburg").slice(0, 8);
 
   return (
     <main className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
@@ -118,6 +119,21 @@ function SouthAfricaPage() {
           <h2 className="brew-display text-3xl md:text-4xl">Models based in Cape Town</h2>
           <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">
             {cpt.map((m) => (
+              <ModelCard key={m.id} model={m} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {jhb.length > 0 && (
+        <section className="mt-20 border-t border-border pt-12">
+          <h2 className="brew-display text-3xl md:text-4xl">Models based in Johannesburg</h2>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            Our Johannesburg board represents women, men and new faces for campaigns, editorial,
+            runway and commercial work across Gauteng.
+          </p>
+          <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">
+            {jhb.map((m) => (
               <ModelCard key={m.id} model={m} />
             ))}
           </div>
