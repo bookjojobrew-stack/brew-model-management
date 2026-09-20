@@ -1,3 +1,4 @@
+import { retryOnNetworkError } from "@/lib/loader-retry";
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { listPublicModels, listPublicWork } from "@/lib/public.functions";
@@ -66,7 +67,10 @@ export const LOCATION_META = [
 
 export const Route = createFileRoute("/")({
   loader: async () => {
-    const [models, work] = await Promise.all([listPublicModels(), listPublicWork()]);
+    const [models, work] = await Promise.all([
+      retryOnNetworkError(() => listPublicModels()),
+      retryOnNetworkError(() => listPublicWork()),
+    ]);
     return { models, work };
   },
   head: () => ({

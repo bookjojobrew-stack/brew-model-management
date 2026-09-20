@@ -1,3 +1,4 @@
+import { retryOnNetworkError } from "@/lib/loader-retry";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getPublicModel } from "@/lib/public.functions";
 import { publicAvailability } from "@/lib/brew";
@@ -30,7 +31,9 @@ const CITIES: Record<
 
 export const Route = createFileRoute("/models/$slug")({
   loader: async ({ params }) => {
-    const result = await getPublicModel({ data: { slug: params.slug } });
+    const result = await retryOnNetworkError(() =>
+      getPublicModel({ data: { slug: params.slug } }),
+    );
     if (!result) throw notFound();
     return result;
   },

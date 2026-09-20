@@ -1,3 +1,4 @@
+import { retryOnNetworkError } from "@/lib/loader-retry";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { listPublicWork } from "@/lib/public.functions";
@@ -10,7 +11,7 @@ const DESCRIPTION =
   "Campaigns, fashion shoots, editorials, films and brand collaborations featuring models represented by Brew Model Management in Ghana and South Africa.";
 
 export const Route = createFileRoute("/work")({
-  loader: () => listPublicWork(),
+  loader: () => retryOnNetworkError(() => listPublicWork()),
   head: () => ({
     meta: [
       { title: TITLE },

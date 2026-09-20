@@ -1,3 +1,4 @@
+import { retryOnNetworkError } from "@/lib/loader-retry";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { listPublicModels } from "@/lib/public.functions";
@@ -15,7 +16,7 @@ const MODELS_DESCRIPTION =
 export const Route = createFileRoute("/models/")({
   validateSearch: (search: Record<string, unknown>): { filter?: string } =>
     typeof search["filter"] === "string" ? { filter: search["filter"] } : {},
-  loader: () => listPublicModels(),
+  loader: () => retryOnNetworkError(() => listPublicModels()),
   head: ({ loaderData }) => ({
     meta: [
       { title: MODELS_TITLE },

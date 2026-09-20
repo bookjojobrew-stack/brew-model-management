@@ -4,7 +4,19 @@
 let lastCapturedError: { error: unknown; at: number } | undefined;
 const TTL_MS = 5_000;
 
+// A client that reloads or navigates away closes the socket mid-response.
+// Node reports that as "aborted", which is not an application failure.
+function isClientDisconnect(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    (error.message === "aborted" ||
+      error.name === "AbortError" ||
+      (error as { code?: string }).code === "ECONNRESET")
+  );
+}
+
 function record(error: unknown) {
+  if (isClientDisconnect(error)) return;
   lastCapturedError = { error, at: Date.now() };
 }
 
