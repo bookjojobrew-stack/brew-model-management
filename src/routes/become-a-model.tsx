@@ -271,7 +271,7 @@ function ApplyPage() {
         </div>
 
         <p className="text-xs text-muted-foreground md:col-span-2">
-          JPG, JPEG or HEIC · max 20MB per image · minimum 1200 × 1800px, higher preferred. Uploads are
+          JPG, JPEG or HEIC · max 50MB per image · minimum 1200 × 1800px, higher preferred. Uploads are
           compressed for fast loading while your originals are kept for review.
         </p>
 

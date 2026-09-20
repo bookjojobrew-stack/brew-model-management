@@ -82,6 +82,7 @@ export function ModelGalleryManager({ modelId, modelName }: { modelId: string; m
       return;
     }
     setBusy(true);
+    let saved = 0;
     let order = images.length > 0 ? Math.max(...images.map((i) => i.sort_order)) + 1 : 0;
     for (const file of valid) {
       const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
@@ -101,11 +102,13 @@ export function ModelGalleryManager({ modelId, modelName }: { modelId: string; m
         sort_order: order,
       });
       if (error) toast.error(error.message);
+      else saved += 1;
       order += 1;
     }
     setBusy(false);
     e.target.value = "";
-    toast.success("Uploaded.");
+    if (saved > 0) toast.success(saved === 1 ? "Uploaded." : `${saved} files uploaded.`);
+    else toast.error("Nothing was uploaded, please try again.");
     refresh();
   };
 

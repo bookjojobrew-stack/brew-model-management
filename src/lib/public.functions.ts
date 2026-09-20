@@ -136,7 +136,7 @@ export const listPublicWork = createServerFn({ method: "GET" }).handler(async ()
   if (error) throw new Error(error.message);
   const rows = data ?? [];
   const paths = Array.from(
-    new Set(rows.map((r) => r.cover_image).filter((u): u is string => Boolean(u) && !isRemote(u))),
+    new Set(rows.map((r) => r.cover_image).filter((u): u is string => Boolean(u) && !isRemote(u!))),
   );
   const signed: Record<string, string> = {};
   if (paths.length > 0) {
