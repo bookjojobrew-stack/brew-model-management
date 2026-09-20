@@ -82,6 +82,7 @@ export function ModelGalleryManager({ modelId, modelName }: { modelId: string; m
       return;
     }
     setBusy(true);
+    let saved = 0;
     let order = images.length > 0 ? Math.max(...images.map((i) => i.sort_order)) + 1 : 0;
     for (const file of valid) {
       const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
