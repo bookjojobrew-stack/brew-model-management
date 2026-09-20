@@ -3,7 +3,7 @@ import { createSubmissionUploadUrls } from "@/lib/uploads.functions";
 
 
 export const ACCEPTED_IMAGE_TYPES = ".jpg,.jpeg,.heic,.heif";
-export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // 20MB
+export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024; // 50MB, matches submissions bucket limit
 export const MIN_WIDTH = 1200;
 export const MIN_HEIGHT = 1800;
 
@@ -15,7 +15,7 @@ export function isHeic(file: File) {
 
 export function validateFile(file: File): string | null {
   if (!EXT_RE.test(file.name)) return "Please upload a JPG, JPEG or HEIC image.";
-  if (file.size > MAX_UPLOAD_BYTES) return "Image must be 20MB or smaller.";
+  if (file.size > MAX_UPLOAD_BYTES) return "Image must be 50MB or smaller.";
   return null;
 }
 
