@@ -1,3 +1,4 @@
+import { retryOnNetworkError } from "@/lib/loader-retry";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getPublicModel } from "@/lib/public.functions";
 import { publicAvailability } from "@/lib/brew";
