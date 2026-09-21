@@ -49,7 +49,7 @@ function WorkPage() {
           <h1 className="brew-display mt-5 text-5xl md:text-8xl">Our Work</h1>
           <p className="mt-6 max-w-xl text-sm text-muted-foreground md:text-base">
             Campaigns, fashion shoots, editorials, films and brand collaborations featuring Brew
-            models across Accra, Cape Town and beyond.
+            models across Accra, Cape Town, Johannesburg and beyond.
           </p>
 
           {used.length > 0 && (

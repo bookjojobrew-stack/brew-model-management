@@ -103,7 +103,7 @@ function GhanaPage() {
         <div>
           <h2 className="brew-display text-2xl">From Ghana to the world</h2>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            Alongside our Cape Town board, we place Ghanaian talent with international agencies and
+            Alongside our Cape Town and Johannesburg boards, we place Ghanaian talent with international agencies and
             clients, developing portfolios that travel between African and global markets.
           </p>
         </div>

@@ -29,7 +29,7 @@ function ModelWelcome({ full_name }: ModelWelcomeProps) {
       <Text style={styles.footer}>
         A member of the Brew team will link your profile to the board shortly.
         <br />
-        Brew Model Management, Accra · Cape Town
+        Brew Model Management, Accra · Cape Town · Johannesburg
       </Text>
     </BrandLayout>
   )

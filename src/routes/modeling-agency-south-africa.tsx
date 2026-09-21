@@ -4,9 +4,9 @@ import { ModelCard } from "@/components/site/ModelCard";
 import type { PublicModel } from "@/lib/brew";
 
 const URL = "https://www.brewmodels.com/modeling-agency-south-africa";
-const TITLE = "Modelling Agency in South Africa | Brew Model Management, Cape Town";
+const TITLE = "Modelling Agency in South Africa | Brew, Cape Town & Johannesburg";
 const DESCRIPTION =
-  "Brew Model Management is a modelling agency in Cape Town, South Africa, representing women, men and new faces for campaigns, editorial, runway and commercial productions. Book a model or apply.";
+  "Brew Model Management is a modelling agency in Cape Town and Johannesburg, South Africa, representing women, men and new faces for campaigns, editorial, runway and commercial productions. Book a model or apply.";
 
 export const Route = createFileRoute("/modeling-agency-south-africa")({
   loader: () => listPublicModels(),
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/modeling-agency-south-africa")({
           "@graph": [
             {
               "@type": "LocalBusiness",
-              name: "Brew Model Management, Cape Town",
+              name: "Brew Model Management, Cape Town and Johannesburg",
               description: DESCRIPTION,
               url: URL,
               areaServed: { "@type": "Country", name: "South Africa" },
@@ -81,12 +81,12 @@ function SouthAfricaPage() {
 
   return (
     <main className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
-      <p className="brew-eyebrow text-muted-foreground">Cape Town, South Africa</p>
+      <p className="brew-eyebrow text-muted-foreground">Cape Town and Johannesburg, South Africa</p>
       <h1 className="brew-display mt-4 text-4xl md:text-7xl">Modelling Agency in South Africa</h1>
       <p className="mt-8 max-w-3xl text-xl leading-relaxed md:text-2xl md:leading-[1.4]">
-        Brew Model Management represents models in Cape Town for the campaigns, editorials, catalogue
-        shoots and runway shows produced across South Africa. Our board covers women, men and new
-        faces, with digitals, measurements and availability kept current.
+        Brew Model Management represents models in Cape Town and Johannesburg for the campaigns,
+        editorials, catalogue shoots and runway shows produced across South Africa. Our board covers
+        women, men and new faces, with digitals, measurements and availability kept current.
       </p>
 
       <div className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-3">
@@ -106,9 +106,9 @@ function SouthAfricaPage() {
           </p>
         </div>
         <div>
-          <h2 className="brew-display text-2xl">Two markets, one agency</h2>
+          <h2 className="brew-display text-2xl">Three cities, one agency</h2>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            With boards in Accra and Cape Town, we move talent between Ghana, South Africa and
+            With boards in Accra, Cape Town and Johannesburg, we move talent between Ghana, South Africa and
             international markets, building portfolios that work across regions.
           </p>
         </div>
@@ -142,9 +142,9 @@ function SouthAfricaPage() {
 
       <section className="mt-20 grid gap-8 border-t border-border pt-12 md:grid-cols-3">
         <div>
-          <h2 className="brew-display text-2xl">Cape Town office</h2>
+          <h2 className="brew-display text-2xl">Cape Town and Johannesburg offices</h2>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            Cape Town, South Africa
+            Cape Town and Johannesburg, South Africa
           </p>
         </div>
         <div>

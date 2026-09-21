@@ -24,7 +24,7 @@ function AccountRejected(props: AccountRejectedProps) {
         Become a Model form in future.
       </Text>
       <Hr style={styles.hr} />
-      <Text style={styles.footer}>Brew Model Management · Accra · Cape Town</Text>
+      <Text style={styles.footer}>Brew Model Management · Accra · Cape Town · Johannesburg</Text>
     </BrandLayout>
   )
 }

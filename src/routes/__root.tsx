@@ -134,6 +134,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           address: [
             { "@type": "PostalAddress", addressLocality: "Accra", addressCountry: "GH" },
             { "@type": "PostalAddress", addressLocality: "Cape Town", addressCountry: "ZA" },
+            { "@type": "PostalAddress", addressLocality: "Johannesburg", addressCountry: "ZA" },
           ],
         }),
       },

@@ -27,6 +27,14 @@ const CITIES: Record<
     branch: `${SITE}/#cape-town`,
     locale: "en_ZA",
   },
+  Johannesburg: {
+    region: "ZA-GP",
+    place: "Johannesburg, South Africa",
+    position: "-26.2041;28.0473",
+    country: "ZA",
+    branch: `${SITE}/#johannesburg`,
+    locale: "en_ZA",
+  },
 };
 
 export const Route = createFileRoute("/models/$slug")({

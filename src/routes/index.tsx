@@ -13,7 +13,7 @@ import type { PublicModel } from "@/lib/brew";
 const SITE = "https://www.brewmodels.com";
 const HOME_TITLE = "Modeling Agency in Ghana & South Africa | Brew Model Management";
 const HOME_DESCRIPTION =
-  "Brew Model Management is a modeling agency in Accra, Ghana and Cape Town, South Africa, representing women, men and new faces. View the board or book a model.";
+  "Brew Model Management is a modeling agency in Accra, Ghana, and Cape Town and Johannesburg, South Africa, representing women, men and new faces. View the board or book a model.";
 
 /** Shared agency details, used for LocalBusiness data across the site. */
 export const AGENCY_BRANCHES = [
@@ -53,6 +53,24 @@ export const AGENCY_BRANCHES = [
       },
     ],
   },
+  {
+    "@type": "LocalBusiness",
+    "@id": `${SITE}/#johannesburg`,
+    name: "Brew Model Management, Johannesburg",
+    url: `${SITE}/modeling-agency-south-africa`,
+    telephone: "+27 66 2002 161",
+    email: "info@brewmodels.com",
+    areaServed: { "@type": "Country", name: "South Africa" },
+    address: { "@type": "PostalAddress", addressLocality: "Johannesburg", addressCountry: "ZA" },
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        opens: "09:00",
+        closes: "18:00",
+      },
+    ],
+  },
 ];
 
 /** Location meta tags reused on the pages that serve both markets. */
@@ -63,6 +81,8 @@ export const LOCATION_META = [
   { name: "ICBM", content: "5.6037, -0.1870" },
   { name: "geo.region", content: "ZA-WC" },
   { name: "geo.placename", content: "Cape Town, South Africa" },
+  { name: "geo.region", content: "ZA-GP" },
+  { name: "geo.placename", content: "Johannesburg, South Africa" },
 ];
 
 export const Route = createFileRoute("/")({
@@ -185,7 +205,7 @@ function Home() {
         <div className="absolute inset-0 bg-gradient-to-b from-ink/40 via-ink/30 to-ink/70" />
         <div className="relative mx-auto flex min-h-[55svh] max-w-[1600px] flex-col justify-end px-5 pb-16 pt-32 md:px-10 md:pb-20">
           <div className="brew-fade-up">
-            <p className="brew-eyebrow opacity-70">Accra, Cape Town</p>
+            <p className="brew-eyebrow opacity-70">Accra, Cape Town, Johannesburg</p>
             <h1 className="brew-display mt-5 text-[3rem] leading-[0.9] sm:text-[4.5rem] md:text-[7rem] lg:text-[9rem]">
               Models.
               <br />
