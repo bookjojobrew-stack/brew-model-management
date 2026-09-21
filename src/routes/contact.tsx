@@ -12,12 +12,12 @@ export const Route = createFileRoute("/contact")({
       {
         name: "description",
         content:
-          "Contact Brew Model Management in Accra and Cape Town for bookings, applications, partnerships and media enquiries.",
+          "Contact Brew Model Management in Accra, Cape Town and Johannesburg for bookings, applications, partnerships and media enquiries.",
       },
       { property: "og:title", content: "Contact | Brew Model Management" },
       {
         property: "og:description",
-        content: "Get in touch with the Brew Model Management team in Accra and Cape Town.",
+        content: "Get in touch with the Brew Model Management team in Accra, Cape Town and Johannesburg.",
       },
     ],
   }),
@@ -104,6 +104,10 @@ function ContactPage() {
           <div>
             <p className="brew-eyebrow text-muted-foreground">Cape Town</p>
             <p className="mt-2 text-sm">Cape Town, South Africa</p>
+          </div>
+          <div>
+            <p className="brew-eyebrow text-muted-foreground">Johannesburg</p>
+            <p className="mt-2 text-sm">Johannesburg, South Africa</p>
           </div>
         </div>
       </div>

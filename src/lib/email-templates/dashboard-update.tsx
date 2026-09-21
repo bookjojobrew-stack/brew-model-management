@@ -23,7 +23,7 @@ function DashboardUpdate({ full_name, headline, detail }: DashboardUpdateProps) 
       </Button>
       <Hr style={styles.hr} />
       <Text style={styles.footer}>
-        Brew Model Management, Accra · Cape Town
+        Brew Model Management, Accra · Cape Town · Johannesburg
       </Text>
     </BrandLayout>
   )

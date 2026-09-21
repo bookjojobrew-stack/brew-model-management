@@ -19,7 +19,7 @@ export const Route = createFileRoute("/become-a-model")({
       {
         name: "description",
         content:
-          "Apply to be scouted by Brew Model Management. Submit your details and digitals for consideration in Accra, Cape Town and internationally.",
+          "Apply to be scouted by Brew Model Management. Submit your details and digitals for consideration in Accra, Cape Town, Johannesburg and internationally.",
       },
       { property: "og:title", content: "Become a Model, Apply to Brew" },
       {

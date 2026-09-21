@@ -7,7 +7,7 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "Brew Model Management is a contemporary agency developing distinctive talent from Accra and Cape Town for international markets.",
+          "Brew Model Management is a contemporary agency developing distinctive talent from Accra, Cape Town and Johannesburg for international markets.",
       },
       { property: "og:title", content: "About | Brew Model Management" },
       {
@@ -41,7 +41,7 @@ function AboutPage() {
           },
           {
             title: "Placement",
-            body: "Campaigns, editorial, commercial, runway and film, with clients in Accra, Cape Town and abroad.",
+            body: "Campaigns, editorial, commercial, runway and film, with clients in Accra, Cape Town, Johannesburg and abroad.",
           },
         ].map((item) => (
           <div key={item.title}>

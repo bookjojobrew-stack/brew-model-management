@@ -11,7 +11,7 @@ const SITE = "https://www.brewmodels.com";
 const MODELS_URL = `${SITE}/models`;
 const MODELS_TITLE = "Models in Ghana & South Africa | Brew Model Management Board";
 const MODELS_DESCRIPTION =
-  "Browse the Brew Model Management board: women, men, new faces, commercial and editorial talent in Accra, Ghana and Cape Town, South Africa.";
+  "Browse the Brew Model Management board: women, men, new faces, commercial and editorial talent in Accra, Ghana, and Cape Town and Johannesburg, South Africa.";
 
 export const Route = createFileRoute("/models/")({
   validateSearch: (search: Record<string, unknown>): { filter?: string } =>
