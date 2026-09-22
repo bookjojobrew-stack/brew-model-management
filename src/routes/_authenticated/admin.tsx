@@ -1479,6 +1479,10 @@ function AdminDashboard() {
         )}
       </Section>
 
+      <Section title="Our Work projects">
+        <WorkProjectsManager />
+      </Section>
+
       <Section title="Model calendars">
 
         {models.length === 0 ? (
