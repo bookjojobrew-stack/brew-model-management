@@ -10,6 +10,7 @@ import { notifyModelDashboardUpdate } from "@/lib/notifications.functions";
 import { MessageThread } from "@/components/site/MessageThread";
 import { ShootCalendar } from "@/components/site/ShootCalendar";
 import { ModelGalleryManager } from "@/components/site/ModelGalleryManager";
+import { WorkProjectsManager } from "@/components/site/WorkProjectsManager";
 
 import { DashboardShell, StatCard, fieldClass, btnClass, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
 
@@ -1476,6 +1477,10 @@ function AdminDashboard() {
             )}
           </div>
         )}
+      </Section>
+
+      <Section title="Our Work projects">
+        <WorkProjectsManager />
       </Section>
 
       <Section title="Model calendars">
