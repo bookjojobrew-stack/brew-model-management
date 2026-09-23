@@ -333,3 +333,66 @@ export function WorkProjectsManager() {
     </div>
   );
 }
+
+/**
+ * Turns rough shoot notes into a polished editorial description.
+ * Reads the surrounding form so it works in both the add and edit forms.
+ */
+function AiDescription() {
+  const [busy, setBusy] = useState(false);
+  const [notes, setNotes] = useState("");
+
+  const run = async (event: React.MouseEvent<HTMLButtonElement>) => {
+    const form = event.currentTarget.closest("form");
+    if (!form) return;
+    const get = (name: string) =>
+      (form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null)?.value ?? "";
+    const title = get("title").trim();
+    if (!title) {
+      toast.error("Add a project title first.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await generateWorkDescription({
+        data: {
+          title,
+          client: get("client") || null,
+          category: get("category") || null,
+          notes: notes || null,
+        },
+      });
+      if (!result.ok) {
+        toast.error(result.message);
+        return;
+      }
+      const field = form.elements.namedItem("description") as HTMLTextAreaElement | null;
+      if (field) field.value = result.description;
+      toast.success("Description written. Edit it before saving if you like.");
+    } catch {
+      toast.error("The description could not be generated. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="md:col-span-2">
+      <input
+        value={notes}
+        onChange={(e) => setNotes(e.target.value)}
+        placeholder="Optional notes for the writer: mood, location, models, what happened"
+        aria-label="Notes for the description writer"
+        className={fieldClass}
+      />
+      <button
+        type="button"
+        onClick={run}
+        disabled={busy}
+        className="mt-2 text-xs uppercase tracking-[0.15em] underline underline-offset-4 disabled:opacity-40"
+      >
+        {busy ? "Writing..." : "Write description with AI"}
+      </button>
+    </div>
+  );
+}
