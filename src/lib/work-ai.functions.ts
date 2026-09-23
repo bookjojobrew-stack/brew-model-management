@@ -26,7 +26,8 @@ export const generateWorkDescription = createServerFn({ method: "POST" })
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) return { ok: false as const, message: "AI is not configured yet." };
 
-    const runIdFetch = createRunIdFetch();
+    const { createLovableAiGatewayRunIdFetch } = await import("@/lib/ai-gateway.server");
+    const runIdFetch = createLovableAiGatewayRunIdFetch();
     const lovable = createOpenAI({
       baseURL: "https://ai.gateway.lovable.dev/v1",
       apiKey: key,
@@ -75,9 +76,3 @@ export const generateWorkDescription = createServerFn({ method: "POST" })
       return { ok: false as const, message };
     }
   });
-
-function createRunIdFetch() {
-  // Imported lazily so the server-only helper never reaches the client bundle.
-  const { createLovableAiGatewayRunIdFetch } = require("@/lib/ai-gateway.server") as typeof import("@/lib/ai-gateway.server");
-  return createLovableAiGatewayRunIdFetch();
-}
