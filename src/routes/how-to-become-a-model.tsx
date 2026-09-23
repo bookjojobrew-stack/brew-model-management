@@ -211,13 +211,59 @@ function GuidePage() {
         </div>
       </section>
 
+      {newFaces.length > 0 && (
+        <section className="mt-20 border-t border-border pt-12">
+          <h2 className="brew-display text-3xl md:text-4xl">New faces to study</h2>
+          <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">
+            These models joined Brew as new faces. Open a profile to see the measurements, digitals
+            and portfolio an agency works from.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+            {newFaces.map((m) => (
+              <Link key={m.id} to="/models/$slug" params={{ slug: m.slug }} className="brew-eyebrow underline">
+                {m.name}, {m.location}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="mt-20 border-t border-border pt-12">
         <h2 className="brew-display text-2xl">Find us in your city</h2>
-        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
-          <Link to="/modeling-agency-ghana" className="brew-eyebrow underline">Accra, Ghana</Link>
-          <Link to="/modelling-agency-cape-town" className="brew-eyebrow underline">Cape Town</Link>
-          <Link to="/modelling-agency-johannesburg" className="brew-eyebrow underline">Johannesburg</Link>
+        <div className="mt-8 grid gap-10 md:grid-cols-3">
+          {cityPicks.map((c) => {
+            const picks = byCity(c.city);
+            return (
+              <div key={c.city}>
+                <h3 className="text-lg font-medium">
+                  <Link to={c.to} className="underline">{c.label}</Link>
+                </h3>
+                {picks.length > 0 ? (
+                  <ul className="mt-3 space-y-1">
+                    {picks.map((m) => (
+                      <li key={m.id}>
+                        <Link to="/models/$slug" params={{ slug: m.slug }} className="text-sm text-muted-foreground underline">
+                          {m.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    Board in progress. See all{" "}
+                    <Link to="/models" className="underline">Brew models</Link>.
+                  </p>
+                )}
+              </div>
+            );
+          })}
         </div>
+        <p className="mt-8 text-sm text-muted-foreground">
+          Browse the full{" "}
+          <Link to="/models" className="underline">model directory</Link>, see recent{" "}
+          <Link to="/work" className="underline">campaigns and editorials</Link>, or{" "}
+          <Link to="/book" className="underline">book a model</Link>.
+        </p>
       </section>
 
       <div className="mt-16">
