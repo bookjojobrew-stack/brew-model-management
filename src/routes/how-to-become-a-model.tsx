@@ -98,6 +98,7 @@ const FAQS = [
 ];
 
 export const Route = createFileRoute("/how-to-become-a-model")({
+  loader: () => retryOnNetworkError(() => listPublicModels()),
   head: () => ({
     meta: [
       { title: TITLE },
