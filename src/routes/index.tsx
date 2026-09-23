@@ -1,5 +1,4 @@
 import { retryOnNetworkError } from "@/lib/loader-retry";
-import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { listPublicModels, listPublicWork } from "@/lib/public.functions";
 import { WorkCard } from "@/routes/work";
@@ -151,18 +150,6 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  // Mobile and reduced-data visitors keep the fast still hero. Autoplay video
-  // is progressively added only on wider screens after the page is settled.
-  const [showVideo, setShowVideo] = useState(false);
-  useEffect(() => {
-    const wideScreen = window.matchMedia("(min-width: 768px)").matches;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (!wideScreen || reducedMotion || connection?.saveData) return;
-
-    const t = window.setTimeout(() => setShowVideo(true), 1200);
-    return () => window.clearTimeout(t);
-  }, []);
   const loaded = Route.useLoaderData();
   const models = (loaded?.models ?? []) as PublicModel[];
   const allWork = (loaded?.work ?? []) as WorkProject[];
@@ -187,20 +174,17 @@ function Home() {
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: "url(/models/hero.jpg)" }}
         />
-        {showVideo ? (
-          <video
-            src={heroVideo.url}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="none"
-            poster="/models/hero.jpg"
-            aria-hidden="true"
-            onError={() => setShowVideo(false)}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        ) : null}
+        <video
+          src={heroVideo.url}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/models/hero.jpg"
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover motion-reduce:hidden"
+        />
         {/* subtle dark overlay for text legibility, stronger toward the bottom */}
         <div className="absolute inset-0 bg-gradient-to-b from-ink/40 via-ink/30 to-ink/70" />
         <div className="relative mx-auto flex min-h-[55svh] max-w-[1600px] flex-col justify-end px-5 pb-16 pt-32 md:px-10 md:pb-20">
