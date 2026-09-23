@@ -13,7 +13,7 @@ export const LOCATIONS = ["Accra", "Cape Town", "Johannesburg", "Other"] as cons
 export const PROJECT_TYPES = [
   "Campaign",
   "Editorial",
-  "Commercial",
+  "Commercials",
   "Runway",
   "Social Media",
   "Film",

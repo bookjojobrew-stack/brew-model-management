@@ -112,16 +112,7 @@ export function WorkCard({ project }: { project: WorkProject }) {
   return (
     <article>
       <div className="aspect-[4/3] w-full overflow-hidden bg-muted">
-        {embed ? (
-          <iframe
-            src={embed}
-            title={project.title}
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture"
-            allowFullScreen
-            className="h-full w-full border-0"
-          />
-        ) : project.cover_image ? (
+        {project.cover_image ? (
           <img
             src={project.cover_image}
             alt={`${project.title}${project.client ? `, ${project.client}` : ""}, ${project.category} by Brew Model Management`}
@@ -145,6 +136,18 @@ export function WorkCard({ project }: { project: WorkProject }) {
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
           {project.description}
         </p>
+      ) : null}
+      {embed ? (
+        <div className="mt-5 aspect-video w-full overflow-hidden bg-muted">
+          <iframe
+            src={embed}
+            title={`${project.title} video`}
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture"
+            allowFullScreen
+            className="h-full w-full border-0"
+          />
+        </div>
       ) : null}
       {project.images && project.images.length > 0 ? (
         <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
