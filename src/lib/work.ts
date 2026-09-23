@@ -43,16 +43,6 @@ export function embedUrl(raw: string | null | undefined): string | null {
   return null;
 }
 
-/** Uses YouTube's standard project artwork when an admin has not uploaded a cover. */
-export function videoThumbnailUrl(raw: string | null | undefined): string | null {
-  if (!raw) return null;
-  const match =
-    /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i.exec(
-      raw.trim(),
-    );
-  return match?.[1] ? `https://i.ytimg.com/vi/${match[1]}/hqdefault.jpg` : null;
-}
-
 export function workDateLabel(value: string | null | undefined) {
   if (!value) return "";
   const d = new Date(value);
