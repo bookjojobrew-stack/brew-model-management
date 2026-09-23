@@ -297,6 +297,7 @@ export function WorkProjectsManager() {
                     aria-label="Short description"
                     className="w-full border border-border bg-background p-3 text-sm outline-none focus:border-foreground md:col-span-2"
                   />
+                  <AiDescription />
                   <label className="block">
                     <span className="brew-eyebrow opacity-60">Replace cover photo</span>
                     <input
@@ -323,6 +324,8 @@ export function WorkProjectsManager() {
                   </div>
                 </form>
               ) : null}
+
+              {editing === p.id ? <WorkGalleryManager projectId={p.id} title={p.title} /> : null}
             </li>
           ))}
         </ul>
