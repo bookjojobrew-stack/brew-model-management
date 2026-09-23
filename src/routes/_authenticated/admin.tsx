@@ -11,6 +11,7 @@ import { MessageThread } from "@/components/site/MessageThread";
 import { ShootCalendar } from "@/components/site/ShootCalendar";
 import { ModelGalleryManager } from "@/components/site/ModelGalleryManager";
 import { WorkProjectsManager } from "@/components/site/WorkProjectsManager";
+import { SeoOpportunities } from "@/components/site/SeoOpportunities";
 
 import { DashboardShell, StatCard, fieldClass, btnClass, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
 
@@ -1481,6 +1482,10 @@ function AdminDashboard() {
 
       <Section title="Our Work projects">
         <WorkProjectsManager />
+      </Section>
+
+      <Section title="SEO opportunities">
+        <SeoOpportunities />
       </Section>
 
       <Section title="Model calendars">
