@@ -1,4 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { listPublicModels } from "@/lib/public.functions";
+import { retryOnNetworkError } from "@/lib/loader-retry";
+import type { PublicModel } from "@/lib/brew";
 
 const URL = "https://www.brewmodels.com/how-to-become-a-model";
 const TITLE = "How to Become a Model in Ghana and South Africa | Brew";
