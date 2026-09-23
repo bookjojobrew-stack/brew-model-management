@@ -117,6 +117,15 @@ export function SiteFooter() {
             <Link to="/modeling-agency-south-africa" className="brew-eyebrow">
               South Africa
             </Link>
+            <Link to="/modelling-agency-cape-town" className="brew-eyebrow">
+              Cape Town
+            </Link>
+            <Link to="/modelling-agency-johannesburg" className="brew-eyebrow">
+              Johannesburg
+            </Link>
+            <Link to="/how-to-become-a-model" className="brew-eyebrow">
+              How to Become a Model
+            </Link>
             <Link to="/auth" className="brew-eyebrow">
               Agency Login
             </Link>
