@@ -1,4 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { listPublicModels } from "@/lib/public.functions";
+import { retryOnNetworkError } from "@/lib/loader-retry";
+import type { PublicModel } from "@/lib/brew";
 
 const URL = "https://www.brewmodels.com/how-to-become-a-model";
 const TITLE = "How to Become a Model in Ghana and South Africa | Brew";
@@ -95,6 +98,7 @@ const FAQS = [
 ];
 
 export const Route = createFileRoute("/how-to-become-a-model")({
+  loader: () => retryOnNetworkError(() => listPublicModels()),
   head: () => ({
     meta: [
       { title: TITLE },
@@ -135,13 +139,27 @@ export const Route = createFileRoute("/how-to-become-a-model")({
 });
 
 function GuidePage() {
+  const models = (Route.useLoaderData() ?? []) as PublicModel[];
+  const byCity = (city: string) => models.filter((m) => m.location === city).slice(0, 4);
+  const cityPicks = [
+    { city: "Accra", to: "/modeling-agency-ghana" as const, label: "Modelling agency in Ghana" },
+    { city: "Cape Town", to: "/modelling-agency-cape-town" as const, label: "Modelling agency in Cape Town" },
+    { city: "Johannesburg", to: "/modelling-agency-johannesburg" as const, label: "Modelling agency in Johannesburg" },
+  ];
+  const newFaces = models.filter((m) => m.new_face).slice(0, 6);
+
   return (
     <main className="mx-auto max-w-[1100px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
       <p className="brew-eyebrow text-muted-foreground">Guide</p>
       <h1 className="brew-display mt-4 text-4xl md:text-7xl">How to Become a Model</h1>
       <p className="mt-8 max-w-3xl text-xl leading-relaxed md:text-2xl md:leading-[1.4]">
-        Starting out in Accra, Cape Town or Johannesburg? Here is what agencies look for and how to
-        get signed, step by step.
+        Starting out in{" "}
+        <Link to="/modeling-agency-ghana" className="underline">Accra</Link>,{" "}
+        <Link to="/modelling-agency-cape-town" className="underline">Cape Town</Link> or{" "}
+        <Link to="/modelling-agency-johannesburg" className="underline">Johannesburg</Link>? Here is
+        what agencies look for and how to get signed, step by step. You can also browse the{" "}
+        <Link to="/models" className="underline">Brew model directory</Link> to see the kind of
+        portfolios we build.
       </p>
       <p className="mt-6 brew-eyebrow text-muted-foreground">
         Applying to Brew is completely free. Be cautious of anyone who asks for an upfront fee.
@@ -159,8 +177,12 @@ function GuidePage() {
       <section className="mt-20 border-t border-border pt-12">
         <h2 className="brew-display text-3xl md:text-4xl">Getting scouted</h2>
         <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">
-          You do not have to wait to be discovered. Here is how Brew finds new faces in Accra, Cape
-          Town and Johannesburg, and how to make yourself easy to spot.
+          You do not have to wait to be discovered. Here is how Brew finds new faces in{" "}
+          <Link to="/modeling-agency-ghana" className="underline">Accra</Link>,{" "}
+          <Link to="/modelling-agency-cape-town" className="underline">Cape Town</Link> and{" "}
+          <Link to="/modelling-agency-johannesburg" className="underline">Johannesburg</Link>, and
+          how to make yourself easy to spot. Many of the faces on our{" "}
+          <Link to="/models" className="underline">model board</Link> started exactly this way.
         </p>
         <div className="mt-8 grid gap-8 md:grid-cols-3">
           {SCOUTING_METHODS.map((m) => (
@@ -189,13 +211,59 @@ function GuidePage() {
         </div>
       </section>
 
+      {newFaces.length > 0 && (
+        <section className="mt-20 border-t border-border pt-12">
+          <h2 className="brew-display text-3xl md:text-4xl">New faces to study</h2>
+          <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">
+            These models joined Brew as new faces. Open a profile to see the measurements, digitals
+            and portfolio an agency works from.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+            {newFaces.map((m) => (
+              <Link key={m.id} to="/models/$slug" params={{ slug: m.slug }} className="brew-eyebrow underline">
+                {m.name}, {m.location}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="mt-20 border-t border-border pt-12">
         <h2 className="brew-display text-2xl">Find us in your city</h2>
-        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
-          <Link to="/modeling-agency-ghana" className="brew-eyebrow underline">Accra, Ghana</Link>
-          <Link to="/modelling-agency-cape-town" className="brew-eyebrow underline">Cape Town</Link>
-          <Link to="/modelling-agency-johannesburg" className="brew-eyebrow underline">Johannesburg</Link>
+        <div className="mt-8 grid gap-10 md:grid-cols-3">
+          {cityPicks.map((c) => {
+            const picks = byCity(c.city);
+            return (
+              <div key={c.city}>
+                <h3 className="text-lg font-medium">
+                  <Link to={c.to} className="underline">{c.label}</Link>
+                </h3>
+                {picks.length > 0 ? (
+                  <ul className="mt-3 space-y-1">
+                    {picks.map((m) => (
+                      <li key={m.id}>
+                        <Link to="/models/$slug" params={{ slug: m.slug }} className="text-sm text-muted-foreground underline">
+                          {m.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    Board in progress. See all{" "}
+                    <Link to="/models" className="underline">Brew models</Link>.
+                  </p>
+                )}
+              </div>
+            );
+          })}
         </div>
+        <p className="mt-8 text-sm text-muted-foreground">
+          Browse the full{" "}
+          <Link to="/models" className="underline">model directory</Link>, see recent{" "}
+          <Link to="/work" className="underline">campaigns and editorials</Link>, or{" "}
+          <Link to="/book" className="underline">book a model</Link>.
+        </p>
       </section>
 
       <div className="mt-16">
