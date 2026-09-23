@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { WORK_CATEGORIES, type WorkProject } from "@/lib/work";
 import { fieldClass, btnClass, Empty } from "@/components/site/DashboardShell";
+import { WorkGalleryManager } from "@/components/site/WorkGalleryManager";
+import { generateWorkDescription } from "@/lib/work-ai.functions";
 
 const isRemote = (u: string) => /^https?:\/\//i.test(u);
 const MAX_COVER_BYTES = 25 * 1024 * 1024; // matches the work-images bucket limit
@@ -217,6 +219,7 @@ export function WorkProjectsManager() {
           rows={3}
           className="w-full border border-border bg-background p-3 text-sm outline-none focus:border-foreground md:col-span-2"
         />
+        <AiDescription />
         <label className="block md:col-span-2">
           <span className="brew-eyebrow opacity-60">Cover photo</span>
           <input
@@ -294,6 +297,7 @@ export function WorkProjectsManager() {
                     aria-label="Short description"
                     className="w-full border border-border bg-background p-3 text-sm outline-none focus:border-foreground md:col-span-2"
                   />
+                  <AiDescription />
                   <label className="block">
                     <span className="brew-eyebrow opacity-60">Replace cover photo</span>
                     <input
@@ -320,10 +324,75 @@ export function WorkProjectsManager() {
                   </div>
                 </form>
               ) : null}
+
+              {editing === p.id ? <WorkGalleryManager projectId={p.id} title={p.title} /> : null}
             </li>
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+/**
+ * Turns rough shoot notes into a polished editorial description.
+ * Reads the surrounding form so it works in both the add and edit forms.
+ */
+function AiDescription() {
+  const [busy, setBusy] = useState(false);
+  const [notes, setNotes] = useState("");
+
+  const run = async (event: React.MouseEvent<HTMLButtonElement>) => {
+    const form = event.currentTarget.closest("form");
+    if (!form) return;
+    const get = (name: string) =>
+      (form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null)?.value ?? "";
+    const title = get("title").trim();
+    if (!title) {
+      toast.error("Add a project title first.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await generateWorkDescription({
+        data: {
+          title,
+          client: get("client") || null,
+          category: get("category") || null,
+          notes: notes || null,
+        },
+      });
+      if (!result.ok) {
+        toast.error(result.message);
+        return;
+      }
+      const field = form.elements.namedItem("description") as HTMLTextAreaElement | null;
+      if (field) field.value = result.description;
+      toast.success("Description written. Edit it before saving if you like.");
+    } catch {
+      toast.error("The description could not be generated. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="md:col-span-2">
+      <input
+        value={notes}
+        onChange={(e) => setNotes(e.target.value)}
+        placeholder="Optional notes for the writer: mood, location, models, what happened"
+        aria-label="Notes for the description writer"
+        className={fieldClass}
+      />
+      <button
+        type="button"
+        onClick={run}
+        disabled={busy}
+        className="mt-2 text-xs uppercase tracking-[0.15em] underline underline-offset-4 disabled:opacity-40"
+      >
+        {busy ? "Writing..." : "Write description with AI"}
+      </button>
     </div>
   );
 }

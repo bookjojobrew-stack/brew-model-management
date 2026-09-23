@@ -146,6 +146,22 @@ export function WorkCard({ project }: { project: WorkProject }) {
           {project.description}
         </p>
       ) : null}
+      {project.images && project.images.length > 0 ? (
+        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {project.images.map((img) => (
+            <div key={img.id} className="aspect-[3/4] overflow-hidden bg-muted">
+              <img
+                src={img.url}
+                alt={img.alt ?? `${project.title} by Brew Model Management`}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover object-top"
+              />
+            </div>
+          ))}
+        </div>
+      ) : null}
+
       {project.video_url && !embed ? (
         <a
           href={project.video_url}

@@ -146,6 +146,32 @@ export const listPublicWork = createServerFn({ method: "GET" }).handler(async ()
       if (row.signedUrl) signed[path] = row.signedUrl;
     });
   }
+  // Gallery photos for every project, resolved to signed links in one round trip.
+  const ids = rows.map((r) => r.id);
+  const { data: galleryRows } = ids.length
+    ? await client
+        .from("work_project_images")
+        .select("id, project_id, url, alt, sort_order")
+        .in("project_id", ids)
+        .order("sort_order", { ascending: true })
+    : { data: [] as never[] };
+  const galleryPaths = Array.from(
+    new Set(
+      (galleryRows ?? [])
+        .map((g) => g.url)
+        .filter((u): u is string => Boolean(u) && !isRemote(u)),
+    ),
+  );
+  if (galleryPaths.length > 0) {
+    const { data: urls } = await client.storage
+      .from("work-images")
+      .createSignedUrls(galleryPaths, 60 * 60);
+    (urls ?? []).forEach((row, i) => {
+      const path = galleryPaths[i]!;
+      if (row.signedUrl) signed[path] = row.signedUrl;
+    });
+  }
+
   return rows.map((r) => ({
     ...r,
     cover_image: r.cover_image
@@ -153,5 +179,13 @@ export const listPublicWork = createServerFn({ method: "GET" }).handler(async ()
         ? r.cover_image
         : (signed[r.cover_image] ?? null)
       : null,
+    images: (galleryRows ?? [])
+      .filter((g) => g.project_id === r.id)
+      .map((g) => ({
+        id: g.id,
+        alt: g.alt,
+        url: isRemote(g.url) ? g.url : (signed[g.url] ?? ""),
+      }))
+      .filter((g) => Boolean(g.url)),
   }));
 });

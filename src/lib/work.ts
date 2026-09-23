@@ -6,7 +6,10 @@ export const WORK_CATEGORIES = [
   "Brand Collaboration",
 ] as const;
 
+export type WorkGalleryImage = { id: string; url: string; alt: string | null };
+
 export type WorkProject = {
+  images?: WorkGalleryImage[];
   id: string;
   slug: string;
   title: string;
