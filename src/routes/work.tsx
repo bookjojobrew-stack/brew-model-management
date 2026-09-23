@@ -3,7 +3,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { listPublicWork } from "@/lib/public.functions";
 import { Reveal } from "@/components/site/Reveal";
-import { WORK_CATEGORIES, embedUrl, workDateLabel, type WorkProject } from "@/lib/work";
+import {
+  WORK_CATEGORIES,
+  embedUrl,
+  videoThumbnailUrl,
+  workDateLabel,
+  type WorkProject,
+} from "@/lib/work";
 
 const SITE = "https://www.brewmodels.com";
 const TITLE = "Our Work, Campaigns and Editorials | Brew Model Management";
@@ -107,14 +113,15 @@ function WorkPage() {
 
 export function WorkCard({ project }: { project: WorkProject }) {
   const embed = embedUrl(project.video_url);
+  const cover = project.cover_image ?? videoThumbnailUrl(project.video_url);
   const date = workDateLabel(project.project_date);
 
   return (
     <article>
       <div className="aspect-[4/3] w-full overflow-hidden bg-muted">
-        {project.cover_image ? (
+        {cover ? (
           <img
-            src={project.cover_image}
+            src={cover}
             alt={`${project.title}${project.client ? `, ${project.client}` : ""}, ${project.category} by Brew Model Management`}
             loading="lazy"
             decoding="async"
