@@ -139,13 +139,27 @@ export const Route = createFileRoute("/how-to-become-a-model")({
 });
 
 function GuidePage() {
+  const models = (Route.useLoaderData() ?? []) as PublicModel[];
+  const byCity = (city: string) => models.filter((m) => m.location === city).slice(0, 4);
+  const cityPicks = [
+    { city: "Accra", to: "/modeling-agency-ghana" as const, label: "Modelling agency in Ghana" },
+    { city: "Cape Town", to: "/modelling-agency-cape-town" as const, label: "Modelling agency in Cape Town" },
+    { city: "Johannesburg", to: "/modelling-agency-johannesburg" as const, label: "Modelling agency in Johannesburg" },
+  ];
+  const newFaces = models.filter((m) => m.new_face).slice(0, 6);
+
   return (
     <main className="mx-auto max-w-[1100px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
       <p className="brew-eyebrow text-muted-foreground">Guide</p>
       <h1 className="brew-display mt-4 text-4xl md:text-7xl">How to Become a Model</h1>
       <p className="mt-8 max-w-3xl text-xl leading-relaxed md:text-2xl md:leading-[1.4]">
-        Starting out in Accra, Cape Town or Johannesburg? Here is what agencies look for and how to
-        get signed, step by step.
+        Starting out in{" "}
+        <Link to="/modeling-agency-ghana" className="underline">Accra</Link>,{" "}
+        <Link to="/modelling-agency-cape-town" className="underline">Cape Town</Link> or{" "}
+        <Link to="/modelling-agency-johannesburg" className="underline">Johannesburg</Link>? Here is
+        what agencies look for and how to get signed, step by step. You can also browse the{" "}
+        <Link to="/models" className="underline">Brew model directory</Link> to see the kind of
+        portfolios we build.
       </p>
       <p className="mt-6 brew-eyebrow text-muted-foreground">
         Applying to Brew is completely free. Be cautious of anyone who asks for an upfront fee.
