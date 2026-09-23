@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { WORK_CATEGORIES, type WorkProject } from "@/lib/work";
 import { fieldClass, btnClass, Empty } from "@/components/site/DashboardShell";
+import { WorkGalleryManager } from "@/components/site/WorkGalleryManager";
+import { generateWorkDescription } from "@/lib/work-ai.functions";
 
 const isRemote = (u: string) => /^https?:\/\//i.test(u);
 const MAX_COVER_BYTES = 25 * 1024 * 1024; // matches the work-images bucket limit

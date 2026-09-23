@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { btnClass, fieldClass } from "@/components/site/DashboardShell";
+import { fieldClass } from "@/components/site/DashboardShell";
 
 const isRemote = (u: string) => /^https?:\/\//i.test(u);
 const MAX_BYTES = 25 * 1024 * 1024; // matches the work-images bucket limit
@@ -250,7 +250,6 @@ export function WorkGalleryManager({ projectId, title }: { projectId: string; ti
       <p className="mt-3 text-xs text-muted-foreground">
         JPG, PNG or WEBP, up to 25MB each. Photos show on the Our Work page in this order.
       </p>
-      <button type="button" className={`${btnClass} sr-only`} tabIndex={-1} aria-hidden="true" />
     </div>
   );
 }
