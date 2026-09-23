@@ -219,6 +219,7 @@ export function WorkProjectsManager() {
           rows={3}
           className="w-full border border-border bg-background p-3 text-sm outline-none focus:border-foreground md:col-span-2"
         />
+        <AiDescription />
         <label className="block md:col-span-2">
           <span className="brew-eyebrow opacity-60">Cover photo</span>
           <input
