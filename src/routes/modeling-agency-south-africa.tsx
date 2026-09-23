@@ -180,6 +180,18 @@ function SouthAfricaPage() {
           Apply to be scouted
         </Link>
         <Link
+          to="/modelling-agency-cape-town"
+          className="inline-flex h-12 items-center justify-center px-8 brew-eyebrow underline"
+        >
+          Cape Town agency
+        </Link>
+        <Link
+          to="/modelling-agency-johannesburg"
+          className="inline-flex h-12 items-center justify-center px-8 brew-eyebrow underline"
+        >
+          Johannesburg agency
+        </Link>
+        <Link
           to="/modeling-agency-ghana"
           className="inline-flex h-12 items-center justify-center px-8 brew-eyebrow underline"
         >
