@@ -20,18 +20,18 @@ export function SeoOpportunities() {
   const [items, setItems] = useState<SeoOpportunity[]>([]);
 
   async function onFile(file: File) {
-    if (file.size > 2_000_000) return toast.error("File is too large (max 2MB).");
+    if (file.size > 2_000_000) { toast.error("File is too large (max 2MB)."); return; }
     const text = await file.text();
     setData(text.slice(0, 40000));
     if (text.length > 40000) toast.message("Only the first 40,000 characters were loaded.");
   }
 
   async function run() {
-    if (data.trim().length < 20) return toast.error("Paste your Search Console data first.");
+    if (data.trim().length < 20) { toast.error("Paste your Search Console data first."); return; }
     setBusy(true);
     try {
       const res = await analyzeSeoOpportunities({ data: { data: data.trim(), focus: focus.trim() || null } });
-      if (!res.ok) return toast.error(res.message);
+      if (!res.ok) { toast.error(res.message); return; }
       setSummary(res.summary);
       setItems(res.opportunities);
     } catch (e) {
