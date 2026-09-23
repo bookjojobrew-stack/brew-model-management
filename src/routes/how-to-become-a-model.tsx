@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 const URL = "https://www.brewmodels.com/how-to-become-a-model";
 const TITLE = "How to Become a Model in Ghana and South Africa | Brew";
 const DESCRIPTION =
-  "A practical guide to becoming a model in Accra, Cape Town and Johannesburg: the photos you need, measurements, how agencies work, avoiding scams and how to apply to Brew Model Management for free.";
+  "A practical guide to becoming a model in Accra, Cape Town and Johannesburg: the photos you need, measurements, how to get scouted on Instagram, how to get signed by an agency, and how to apply to Brew Model Management for free.";
 
 const STEPS = [
   {
@@ -28,22 +28,69 @@ const STEPS = [
   },
 ];
 
-const FAQS = [
+const SCOUTING_METHODS = [
   {
-    q: "Do I need experience to become a model?",
-    a: "No. Many of our models are new faces. We look at your potential, your digitals and your commitment.",
+    h: "Instagram and social media",
+    p: "We watch tags like #BrewModels and #AccraModels, and we read direct messages. Tag us in clear, unedited photos and keep your profile public so a scout can see your work. Most of our new faces are first noticed online.",
   },
   {
-    q: "Is there a minimum height?",
-    a: "Runway usually needs taller models, but commercial and editorial work suits a wide range of heights and looks. Apply and let the agency advise you.",
+    h: "Open calls and referrals",
+    p: "We hold open calls in Accra, Cape Town and Johannesburg, and we trust referrals from working models, photographers and stylists. A recommendation from someone already in the industry goes a long way.",
+  },
+  {
+    h: "Apply directly",
+    p: "You do not need to wait to be found. Our Become a Model form is open every day, and every application is reviewed by our team. Applying is free.",
+  },
+];
+
+const FAQS = [
+  {
+    q: "How to become a model",
+    a: "Start with simple, unedited digitals in daylight, know your measurements, and apply to a legitimate agency that does not charge you to join. Brew reviews applications from Accra, Cape Town and Johannesburg for free.",
+  },
+  {
+    q: "How to become a model with no experience",
+    a: "You can. Many of our models were new faces with no previous jobs. We look at your potential, your digitals and your commitment, not a resume. Clear photos and accurate measurements are enough to begin.",
+  },
+  {
+    q: "How to get signed by a modeling agency",
+    a: "Get signed by sending digitals and measurements to an agency you have researched. A real agency replies, meets you, and takes you on without an upfront fee. Beware of anyone who asks you to pay to be seen.",
+  },
+  {
+    q: "How to get discovered as a model",
+    a: "Get discovered by making yourself easy to find. Post clear, natural photos, tag your city and agencies, keep your social profiles public, and apply directly so a scout can reach you.",
+  },
+  {
+    q: "How to get scouted as a model on Instagram",
+    a: "Post clean headshots and full-length photos in good light, use tags like #BrewModels and your city, and keep your profile public. Avoid heavy filters. A scout looks for a clear, honest sense of how you really look.",
+  },
+  {
+    q: "How to get discovered as a model on social media",
+    a: "Treat your social profiles as a lightweight portfolio. Show your face and full length, vary your outfits and backgrounds, and link the same photos in your application so an agency can match you quickly.",
+  },
+  {
+    q: "What is a modeling scout",
+    a: "A modeling scout finds new faces for an agency. They watch social media, attend events, and read applications. At Brew, our scouting team reviews every Become a Model submission in person.",
+  },
+  {
+    q: "How to find modeling jobs",
+    a: "Once signed, your agency brings jobs to you. Brew matches models to campaigns, editorials, commercials and runway work in Ghana and South Africa, and contacts you with brief, dates and pay.",
+  },
+  {
+    q: "How to audition for a modeling agency",
+    a: "Bring or send your digitals, know your measurements, and dress simply in fitted plain clothing. Be on time, polite, and open to feedback. There is no fee to audition with a legitimate agency.",
+  },
+  {
+    q: "What to wear to a modeling agency audition",
+    a: "Wear fitted, plain clothing that shows your shape: a simple top, jeans or fitted trousers, and clean shoes. Avoid logos, heavy makeup, and big accessories. We want to see the real you.",
   },
   {
     q: "Do I have to pay to join Brew Model Management?",
-    a: "No. Applying and joining are free. Be cautious of anyone who asks for an upfront fee.",
+    a: "No. Applying, auditioning and joining are all free. A genuine agency earns from the work it books for you, never from a fee to be seen. If anyone asks you for an upfront payment, walk away.",
   },
   {
     q: "Can men apply?",
-    a: "Yes. We represent women, men and new faces in Accra, Cape Town and Johannesburg.",
+    a: "Yes. We represent women, men and new faces in Accra, Cape Town and Johannesburg across commercial, editorial, runway and fitness work.",
   },
 ];
 
@@ -96,6 +143,9 @@ function GuidePage() {
         Starting out in Accra, Cape Town or Johannesburg? Here is what agencies look for and how to
         get signed, step by step.
       </p>
+      <p className="mt-6 brew-eyebrow text-muted-foreground">
+        Applying to Brew is completely free. Be cautious of anyone who asks for an upfront fee.
+      </p>
 
       <ol className="mt-16 space-y-10 border-t border-border pt-12">
         {STEPS.map((s) => (
@@ -107,8 +157,29 @@ function GuidePage() {
       </ol>
 
       <section className="mt-20 border-t border-border pt-12">
+        <h2 className="brew-display text-3xl md:text-4xl">Getting scouted</h2>
+        <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">
+          You do not have to wait to be discovered. Here is how Brew finds new faces in Accra, Cape
+          Town and Johannesburg, and how to make yourself easy to spot.
+        </p>
+        <div className="mt-8 grid gap-8 md:grid-cols-3">
+          {SCOUTING_METHODS.map((m) => (
+            <div key={m.h}>
+              <h3 className="text-lg font-medium">{m.h}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{m.p}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-8">
+          <Link to="/become-a-model" className="inline-flex h-12 items-center justify-center bg-foreground px-8 brew-eyebrow text-background">
+            Apply to be scouted for free
+          </Link>
+        </div>
+      </section>
+
+      <section className="mt-20 border-t border-border pt-12">
         <h2 className="brew-display text-3xl md:text-4xl">Common questions</h2>
-        <div className="mt-8 grid gap-8 md:grid-cols-2">
+        <div className="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-2">
           {FAQS.map((f) => (
             <div key={f.q}>
               <h3 className="text-lg font-medium">{f.q}</h3>
