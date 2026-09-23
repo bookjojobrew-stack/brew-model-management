@@ -177,8 +177,12 @@ function GuidePage() {
       <section className="mt-20 border-t border-border pt-12">
         <h2 className="brew-display text-3xl md:text-4xl">Getting scouted</h2>
         <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">
-          You do not have to wait to be discovered. Here is how Brew finds new faces in Accra, Cape
-          Town and Johannesburg, and how to make yourself easy to spot.
+          You do not have to wait to be discovered. Here is how Brew finds new faces in{" "}
+          <Link to="/modeling-agency-ghana" className="underline">Accra</Link>,{" "}
+          <Link to="/modelling-agency-cape-town" className="underline">Cape Town</Link> and{" "}
+          <Link to="/modelling-agency-johannesburg" className="underline">Johannesburg</Link>, and
+          how to make yourself easy to spot. Many of the faces on our{" "}
+          <Link to="/models" className="underline">model board</Link> started exactly this way.
         </p>
         <div className="mt-8 grid gap-8 md:grid-cols-3">
           {SCOUTING_METHODS.map((m) => (
