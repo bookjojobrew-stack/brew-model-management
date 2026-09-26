@@ -14,6 +14,7 @@ import { WorkProjectsManager } from "@/components/site/WorkProjectsManager";
 import { SeoOpportunities } from "@/components/site/SeoOpportunities";
 
 import { DashboardShell, StatCard, fieldClass, btnClass, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
+import { measurementLabels } from "@/lib/brew";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -51,6 +52,8 @@ function AdminDashboard() {
   const [photoUrls, setPhotoUrls] = useState<Record<string, string | null>>({});
   const [bankModel, setBankModel] = useState<string>("");
   const [cmsModel, setCmsModel] = useState<string>("");
+  const [cmsCategories, setCmsCategories] = useState<Record<string, string>>({});
+  const [newModelCategory, setNewModelCategory] = useState<string>("Women");
   const [messageModel, setMessageModel] = useState<string>("");
   const [calendarModel, setCalendarModel] = useState<string>("");
   const [galleryModel, setGalleryModel] = useState<string>("");
@@ -233,6 +236,10 @@ function AdminDashboard() {
       categories: d["category"] ? [d["category"]] : [],
       age: d["age"] || null,
       height: d["height"] || null,
+      bust: d["bust"] || null,
+      waist: d["waist"] || null,
+      hips: d["hips"] || null,
+      dress_size: d["dress_size"] || null,
       instagram: d["instagram"] || null,
       user_id: d["user_id"] ? d["user_id"] : null,
       new_face: d["new_face"] === "on",
@@ -242,6 +249,7 @@ function AdminDashboard() {
     if (error) { toast.error(error.message); return; }
     toast.success("Model profile created.");
     form.reset();
+    setNewModelCategory("Women");
     refresh();
   };
 
@@ -724,6 +732,12 @@ function AdminDashboard() {
   const selectedCalendarModel = models.find((m) => m.id === calendarModel);
   const selectedGalleryModel = models.find((m) => m.id === galleryModel);
   const selectedCmsModel = models.find((m) => m.id === cmsModel);
+  const cmsLabels = measurementLabels(
+    (selectedCmsModel
+      ? (cmsCategories[selectedCmsModel.id] ?? selectedCmsModel.categories.join(", "))
+      : ""
+    ).split(","),
+  );
   const payoutFor = (modelId: string) => {
     const p = payoutOf(modelId);
     if (!p) return "";
@@ -1249,12 +1263,32 @@ function AdminDashboard() {
             <option>Johannesburg</option>
             <option>Other</option>
           </select>
-          <select name="category" aria-label="Category" className={fieldClass} defaultValue="women">
-            <option value="women">Women</option>
-            <option value="men">Men</option>
+          <select
+            name="category"
+            aria-label="Category"
+            className={fieldClass}
+            value={newModelCategory}
+            onChange={(e) => setNewModelCategory(e.target.value)}
+          >
+            <option value="Women">Women</option>
+            <option value="Men">Men</option>
           </select>
           <input name="age" placeholder="Age" aria-label="Age" className={fieldClass} />
           <input name="height" placeholder="Height" aria-label="Height" className={fieldClass} />
+          <input
+            name="bust"
+            placeholder={measurementLabels([newModelCategory]).bust}
+            aria-label={measurementLabels([newModelCategory]).bust}
+            className={fieldClass}
+          />
+          <input name="waist" placeholder="Waist" aria-label="Waist" className={fieldClass} />
+          <input name="hips" placeholder="Hips" aria-label="Hips" className={fieldClass} />
+          <input
+            name="dress_size"
+            placeholder={measurementLabels([newModelCategory]).dress}
+            aria-label={measurementLabels([newModelCategory]).dress}
+            className={fieldClass}
+          />
           <input name="instagram" placeholder="Instagram handle" aria-label="Instagram handle" className={fieldClass} />
           <input name="user_id" placeholder="Login user ID (optional)" aria-label="Login user ID" className={fieldClass} />
           <label className="flex items-center gap-3 px-1 text-xs uppercase tracking-[0.15em]">
@@ -1342,15 +1376,34 @@ function AdminDashboard() {
                 <option>Johannesburg</option>
                 <option>Other</option>
               </select>
-              <input name="categories" placeholder="Categories (comma separated)" aria-label="Categories" defaultValue={selectedCmsModel.categories.join(", ")} className={fieldClass} />
+              <input
+                name="categories"
+                placeholder="Categories (comma separated)"
+                aria-label="Categories"
+                value={cmsCategories[selectedCmsModel.id] ?? selectedCmsModel.categories.join(", ")}
+                onChange={(e) => setCmsCategories((prev) => ({ ...prev, [selectedCmsModel.id]: e.target.value }))}
+                className={fieldClass}
+              />
               <input name="cover_image" placeholder="Cover image URL" aria-label="Cover image URL" defaultValue={selectedCmsModel.cover_image ?? ""} className={`${fieldClass} md:col-span-4`} />
               <input name="age" placeholder="Age" aria-label="Age" defaultValue={selectedCmsModel.age ?? ""} className={fieldClass} />
               <input name="height" placeholder="Height" aria-label="Height" defaultValue={selectedCmsModel.height ?? ""} className={fieldClass} />
-              <input name="bust" placeholder="Bust" aria-label="Bust" defaultValue={selectedCmsModel.bust ?? ""} className={fieldClass} />
+              <input
+                name="bust"
+                placeholder={cmsLabels.bust}
+                aria-label={cmsLabels.bust}
+                defaultValue={selectedCmsModel.bust ?? ""}
+                className={fieldClass}
+              />
               <input name="waist" placeholder="Waist" aria-label="Waist" defaultValue={selectedCmsModel.waist ?? ""} className={fieldClass} />
               <input name="hips" placeholder="Hips" aria-label="Hips" defaultValue={selectedCmsModel.hips ?? ""} className={fieldClass} />
               <input name="shoe" placeholder="Shoe" aria-label="Shoe" defaultValue={selectedCmsModel.shoe ?? ""} className={fieldClass} />
-              <input name="dress_size" placeholder="Dress size" aria-label="Dress size" defaultValue={selectedCmsModel.dress_size ?? ""} className={fieldClass} />
+              <input
+                name="dress_size"
+                placeholder={cmsLabels.dress}
+                aria-label={cmsLabels.dress}
+                defaultValue={selectedCmsModel.dress_size ?? ""}
+                className={fieldClass}
+              />
               <input name="hair" placeholder="Hair" aria-label="Hair" defaultValue={selectedCmsModel.hair ?? ""} className={fieldClass} />
               <input name="eyes" placeholder="Eyes" aria-label="Eyes" defaultValue={selectedCmsModel.eyes ?? ""} className={fieldClass} />
               <input name="instagram" placeholder="Instagram" aria-label="Instagram" defaultValue={selectedCmsModel.instagram ?? ""} className={fieldClass} />

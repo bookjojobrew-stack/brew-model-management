@@ -1,7 +1,7 @@
 import { retryOnNetworkError } from "@/lib/loader-retry";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getPublicModel } from "@/lib/public.functions";
-import { publicAvailability } from "@/lib/brew";
+import { publicAvailability, measurementLabels } from "@/lib/brew";
 import { AGENCY_BRANCHES } from "./index";
 
 const SITE = "https://www.brewmodels.com";
@@ -293,10 +293,10 @@ function ModelProfile() {
           <p className="brew-eyebrow text-muted-foreground">Measurements</p>
           <div className="mt-4">
             <Stat label="Height" value={model.height} />
-            <Stat label="Bust" value={model.bust} />
+            <Stat label={measurementLabels(model.categories).bust} value={model.bust} />
             <Stat label="Waist" value={model.waist} />
             <Stat label="Hips" value={model.hips} />
-            <Stat label="Dress" value={model.dress_size} />
+            <Stat label={measurementLabels(model.categories).dressShort} value={model.dress_size} />
             <Stat label="Shoe" value={model.shoe} />
             <Stat label="Hair" value={model.hair} />
             <Stat label="Eyes" value={model.eyes} />

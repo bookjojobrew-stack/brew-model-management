@@ -122,3 +122,16 @@ export type PublicModel = {
   new_face: boolean;
   sort_order: number;
 };
+
+export function isMenModel(categories: readonly string[] | null | undefined) {
+  return (categories ?? []).some((c) => {
+    const v = c.trim().toLowerCase();
+    return v === "men" || v === "male" || v === "man";
+  });
+}
+
+export function measurementLabels(categories: readonly string[] | null | undefined) {
+  return isMenModel(categories)
+    ? { bust: "Chest", dress: "Suit size", dressShort: "Suit" }
+    : { bust: "Bust", dress: "Dress size", dressShort: "Dress" };
+}
