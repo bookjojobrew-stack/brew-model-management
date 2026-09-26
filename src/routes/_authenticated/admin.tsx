@@ -236,6 +236,10 @@ function AdminDashboard() {
       categories: d["category"] ? [d["category"]] : [],
       age: d["age"] || null,
       height: d["height"] || null,
+      bust: d["bust"] || null,
+      waist: d["waist"] || null,
+      hips: d["hips"] || null,
+      dress_size: d["dress_size"] || null,
       instagram: d["instagram"] || null,
       user_id: d["user_id"] ? d["user_id"] : null,
       new_face: d["new_face"] === "on",
@@ -245,6 +249,7 @@ function AdminDashboard() {
     if (error) { toast.error(error.message); return; }
     toast.success("Model profile created.");
     form.reset();
+    setNewModelCategory("Women");
     refresh();
   };
 
