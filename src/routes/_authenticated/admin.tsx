@@ -14,6 +14,7 @@ import { WorkProjectsManager } from "@/components/site/WorkProjectsManager";
 import { SeoOpportunities } from "@/components/site/SeoOpportunities";
 
 import { DashboardShell, StatCard, fieldClass, btnClass, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
+import { measurementLabels } from "@/lib/brew";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -51,6 +52,8 @@ function AdminDashboard() {
   const [photoUrls, setPhotoUrls] = useState<Record<string, string | null>>({});
   const [bankModel, setBankModel] = useState<string>("");
   const [cmsModel, setCmsModel] = useState<string>("");
+  const [cmsCategories, setCmsCategories] = useState<Record<string, string>>({});
+  const [newModelCategory, setNewModelCategory] = useState<string>("Women");
   const [messageModel, setMessageModel] = useState<string>("");
   const [calendarModel, setCalendarModel] = useState<string>("");
   const [galleryModel, setGalleryModel] = useState<string>("");
