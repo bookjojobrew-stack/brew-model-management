@@ -1370,7 +1370,14 @@ function AdminDashboard() {
                 <option>Johannesburg</option>
                 <option>Other</option>
               </select>
-              <input name="categories" placeholder="Categories (comma separated)" aria-label="Categories" defaultValue={selectedCmsModel.categories.join(", ")} className={fieldClass} />
+              <input
+                name="categories"
+                placeholder="Categories (comma separated)"
+                aria-label="Categories"
+                value={cmsCategories[selectedCmsModel.id] ?? selectedCmsModel.categories.join(", ")}
+                onChange={(e) => setCmsCategories((prev) => ({ ...prev, [selectedCmsModel.id]: e.target.value }))}
+                className={fieldClass}
+              />
               <input name="cover_image" placeholder="Cover image URL" aria-label="Cover image URL" defaultValue={selectedCmsModel.cover_image ?? ""} className={`${fieldClass} md:col-span-4`} />
               <input name="age" placeholder="Age" aria-label="Age" defaultValue={selectedCmsModel.age ?? ""} className={fieldClass} />
               <input name="height" placeholder="Height" aria-label="Height" defaultValue={selectedCmsModel.height ?? ""} className={fieldClass} />
