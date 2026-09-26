@@ -1381,11 +1381,23 @@ function AdminDashboard() {
               <input name="cover_image" placeholder="Cover image URL" aria-label="Cover image URL" defaultValue={selectedCmsModel.cover_image ?? ""} className={`${fieldClass} md:col-span-4`} />
               <input name="age" placeholder="Age" aria-label="Age" defaultValue={selectedCmsModel.age ?? ""} className={fieldClass} />
               <input name="height" placeholder="Height" aria-label="Height" defaultValue={selectedCmsModel.height ?? ""} className={fieldClass} />
-              <input name="bust" placeholder="Bust" aria-label="Bust" defaultValue={selectedCmsModel.bust ?? ""} className={fieldClass} />
+              <input
+                name="bust"
+                placeholder={cmsLabels.bust}
+                aria-label={cmsLabels.bust}
+                defaultValue={selectedCmsModel.bust ?? ""}
+                className={fieldClass}
+              />
               <input name="waist" placeholder="Waist" aria-label="Waist" defaultValue={selectedCmsModel.waist ?? ""} className={fieldClass} />
               <input name="hips" placeholder="Hips" aria-label="Hips" defaultValue={selectedCmsModel.hips ?? ""} className={fieldClass} />
               <input name="shoe" placeholder="Shoe" aria-label="Shoe" defaultValue={selectedCmsModel.shoe ?? ""} className={fieldClass} />
-              <input name="dress_size" placeholder="Dress size" aria-label="Dress size" defaultValue={selectedCmsModel.dress_size ?? ""} className={fieldClass} />
+              <input
+                name="dress_size"
+                placeholder={cmsLabels.dress}
+                aria-label={cmsLabels.dress}
+                defaultValue={selectedCmsModel.dress_size ?? ""}
+                className={fieldClass}
+              />
               <input name="hair" placeholder="Hair" aria-label="Hair" defaultValue={selectedCmsModel.hair ?? ""} className={fieldClass} />
               <input name="eyes" placeholder="Eyes" aria-label="Eyes" defaultValue={selectedCmsModel.eyes ?? ""} className={fieldClass} />
               <input name="instagram" placeholder="Instagram" aria-label="Instagram" defaultValue={selectedCmsModel.instagram ?? ""} className={fieldClass} />
