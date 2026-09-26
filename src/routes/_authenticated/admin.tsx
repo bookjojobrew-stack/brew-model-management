@@ -732,6 +732,12 @@ function AdminDashboard() {
   const selectedCalendarModel = models.find((m) => m.id === calendarModel);
   const selectedGalleryModel = models.find((m) => m.id === galleryModel);
   const selectedCmsModel = models.find((m) => m.id === cmsModel);
+  const cmsLabels = measurementLabels(
+    (selectedCmsModel
+      ? (cmsCategories[selectedCmsModel.id] ?? selectedCmsModel.categories.join(", "))
+      : ""
+    ).split(","),
+  );
   const payoutFor = (modelId: string) => {
     const p = payoutOf(modelId);
     if (!p) return "";
