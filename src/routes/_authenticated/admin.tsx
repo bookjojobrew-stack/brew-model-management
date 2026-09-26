@@ -1252,12 +1252,32 @@ function AdminDashboard() {
             <option>Johannesburg</option>
             <option>Other</option>
           </select>
-          <select name="category" aria-label="Category" className={fieldClass} defaultValue="women">
-            <option value="women">Women</option>
-            <option value="men">Men</option>
+          <select
+            name="category"
+            aria-label="Category"
+            className={fieldClass}
+            value={newModelCategory}
+            onChange={(e) => setNewModelCategory(e.target.value)}
+          >
+            <option value="Women">Women</option>
+            <option value="Men">Men</option>
           </select>
           <input name="age" placeholder="Age" aria-label="Age" className={fieldClass} />
           <input name="height" placeholder="Height" aria-label="Height" className={fieldClass} />
+          <input
+            name="bust"
+            placeholder={measurementLabels([newModelCategory]).bust}
+            aria-label={measurementLabels([newModelCategory]).bust}
+            className={fieldClass}
+          />
+          <input name="waist" placeholder="Waist" aria-label="Waist" className={fieldClass} />
+          <input name="hips" placeholder="Hips" aria-label="Hips" className={fieldClass} />
+          <input
+            name="dress_size"
+            placeholder={measurementLabels([newModelCategory]).dress}
+            aria-label={measurementLabels([newModelCategory]).dress}
+            className={fieldClass}
+          />
           <input name="instagram" placeholder="Instagram handle" aria-label="Instagram handle" className={fieldClass} />
           <input name="user_id" placeholder="Login user ID (optional)" aria-label="Login user ID" className={fieldClass} />
           <label className="flex items-center gap-3 px-1 text-xs uppercase tracking-[0.15em]">
