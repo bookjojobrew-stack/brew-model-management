@@ -805,8 +805,9 @@ function AdminDashboard() {
   return (
     <DashboardShell
       title={view === "hub" ? "Admin Dashboard" : sectionTitle(view)}
-      subtitle={view === "hub" ? "Brew Models agency management" : undefined}
+      {...(view === "hub" ? { subtitle: "Brew Models agency management" } : {})}
     >
+
       <div className="pb-24 md:pb-0">
         <AdminNav view={view} onOpen={openView} counts={counts} />
         <AdminBreadcrumb view={view} onHome={() => openView("hub")} />
