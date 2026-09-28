@@ -98,7 +98,7 @@ function ModelDashboard() {
       <DashboardShell title="Dashboard">
         <p className="text-sm text-muted-foreground">
           No model profile is linked to this account yet. Please contact the agency, or if you are staff open the{" "}
-          <Link to="/admin" className="underline underline-offset-4">admin dashboard</Link>.
+          <Link to="/admin" search={{ view: "hub" }} className="underline underline-offset-4">admin dashboard</Link>.
         </p>
       </DashboardShell>
     );
