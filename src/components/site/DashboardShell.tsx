@@ -77,14 +77,24 @@ export const fieldClass =
 export const btnClass =
   "h-11 border border-foreground bg-foreground px-6 text-xs uppercase tracking-[0.2em] text-background transition-opacity hover:opacity-80 disabled:opacity-50";
 
-export function Section({ title, children }: { title: string; children: React.ReactNode }) {
+export function Section({
+  title,
+  show = true,
+  children,
+}: {
+  title: string;
+  show?: boolean;
+  children: React.ReactNode;
+}) {
+  if (!show) return null;
   return (
-    <section className="mt-14">
+    <section className="mt-14 first:mt-0">
       <h2 className="brew-eyebrow opacity-60">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
   );
 }
+
 
 export function Empty({ children }: { children: React.ReactNode }) {
   return <p className="border border-dashed border-border p-6 text-sm text-muted-foreground">{children}</p>;
