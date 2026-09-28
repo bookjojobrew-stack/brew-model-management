@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Fragment, useState } from "react";
@@ -12,11 +12,23 @@ import { ShootCalendar } from "@/components/site/ShootCalendar";
 import { ModelGalleryManager } from "@/components/site/ModelGalleryManager";
 import { WorkProjectsManager } from "@/components/site/WorkProjectsManager";
 import { SeoOpportunities } from "@/components/site/SeoOpportunities";
+import {
+  AdminBreadcrumb,
+  AdminHubCards,
+  AdminNav,
+  ADMIN_VIEWS,
+  sectionTitle,
+  type AdminView,
+} from "@/components/site/AdminNav";
 
 import { DashboardShell, StatCard, fieldClass, btnClass, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
 import { measurementLabels } from "@/lib/brew";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  validateSearch: (search: Record<string, unknown>): { view: AdminView } => {
+    const raw = typeof search["view"] === "string" ? (search["view"] as AdminView) : "hub";
+    return { view: ADMIN_VIEWS.includes(raw) ? raw : "hub" };
+  },
   head: () => ({
     meta: [
       { title: "Admin Dashboard | Brew Model Management" },
@@ -28,6 +40,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   }),
   component: AdminDashboard,
 });
+
 
 const JOB_STATUSES = ["upcoming", "confirmed", "completed", "cancelled"] as const;
 const PAYMENT_STATUSES = ["pending", "paid", "overdue"] as const;
