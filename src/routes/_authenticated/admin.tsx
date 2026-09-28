@@ -786,20 +786,65 @@ function AdminDashboard() {
   const decidedAccounts = accountRequests.filter((r) => r.status !== "pending");
 
   const paidTotal = data.payments.filter((p) => p.status === "paid").reduce((a, p) => a + Number(p.amount), 0);
+  const pendingPayments = data.payments.filter((p) => p.status !== "paid");
+  const activeModels = models.filter((m) => m.published).length;
+  const today = new Date().toISOString().slice(0, 10);
+  const upcomingJobs = data.jobs.filter((j) => (j.job_date ?? "") >= today);
+  const completedJobs = data.jobs.filter((j) => j.status === "completed");
+
+  const counts: Partial<Record<AdminView, number>> = {
+    models: models.length,
+    applications: pendingApps.length,
+    jobs: openBookings.length + upcomingJobs.length,
+    castings: pendingShoots.length,
+    payments: pendingPayments.length,
+    settings: pendingAccounts.length,
+  };
 
   return (
-    <DashboardShell title="Agency Admin" subtitle="Bookings, models, jobs and payments">
-      <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
-        <div className="bg-background"><StatCard label="Open bookings" value={String(openBookings.length)} hint={`${bookings.length} total`} /></div>
-        <div className="bg-background"><StatCard label="Models" value={String(models.length)} /></div>
-        <div className="bg-background"><StatCard label="Jobs" value={String(data.jobs.length)} /></div>
-        <div className="bg-background"><StatCard label="Applications" value={String(pendingApps.length)} hint={`${applications.length} total`} /></div>
-        <div className="bg-background"><StatCard label="Unread messages" value={String(unreadFromModels.length)} hint="From models" /></div>
-        <div className="bg-background"><StatCard label="Pending accounts" value={String(pendingAccounts.length)} hint="Awaiting approval" /></div>
-        <div className="bg-background"><StatCard label="Paid out" value={paidTotal.toLocaleString("en-US")} hint="Mixed currencies" /></div>
-      </div>
+    <DashboardShell
+      title={view === "hub" ? "Admin Dashboard" : sectionTitle(view)}
+      subtitle={view === "hub" ? "Brew Models agency management" : undefined}
+    >
+      <div className="pb-24 md:pb-0">
+        <AdminNav view={view} onOpen={openView} counts={counts} />
+        <AdminBreadcrumb view={view} onHome={() => openView("hub")} />
 
-      <Section title="Shoot approvals">
+        {view === "hub" && (
+          <div className="space-y-10">
+            <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
+              <button type="button" onClick={() => openView("models")} className="bg-background text-left">
+                <StatCard label="Models" value={String(models.length)} hint={`${activeModels} active`} />
+              </button>
+              <button type="button" onClick={() => openView("applications")} className="bg-background text-left">
+                <StatCard label="Applications" value={String(applications.length)} hint={`${pendingApps.length} pending`} />
+              </button>
+              <button type="button" onClick={() => openView("jobs")} className="bg-background text-left">
+                <StatCard label="Jobs" value={String(data.jobs.length)} hint={`${upcomingJobs.length} upcoming`} />
+              </button>
+              <button type="button" onClick={() => openView("payments")} className="bg-background text-left">
+                <StatCard label="Paid out" value={paidTotal.toLocaleString("en-US")} hint={`${pendingPayments.length} pending`} />
+              </button>
+              <button type="button" onClick={() => openView("jobs")} className="bg-background text-left">
+                <StatCard label="Open bookings" value={String(openBookings.length)} hint={`${bookings.length} total`} />
+              </button>
+              <button type="button" onClick={() => openView("models")} className="bg-background text-left">
+                <StatCard label="Unread messages" value={String(unreadFromModels.length)} hint="From models" />
+              </button>
+              <button type="button" onClick={() => openView("castings")} className="bg-background text-left">
+                <StatCard label="Shoot requests" value={String(pendingShoots.length)} hint="Awaiting confirmation" />
+              </button>
+              <button type="button" onClick={() => openView("settings")} className="bg-background text-left">
+                <StatCard label="Pending accounts" value={String(pendingAccounts.length)} hint="Awaiting approval" />
+              </button>
+            </div>
+
+            <AdminHubCards counts={counts} onOpen={openView} />
+          </div>
+        )}
+
+      <Section title="Shoot approvals" show={view === "castings"}>
+
         {shootRequests.length === 0 ? (
           <Empty>No shoot dates requested yet.</Empty>
         ) : (
