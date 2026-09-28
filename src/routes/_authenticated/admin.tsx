@@ -909,7 +909,7 @@ function AdminDashboard() {
         )}
       </Section>
 
-      <Section title="Model inbox">
+      <Section title="Model inbox" show={view === "models"}>
         {models.length === 0 ? (
           <Empty>Add a model profile to start a conversation.</Empty>
         ) : (
@@ -960,7 +960,7 @@ function AdminDashboard() {
       </Section>
 
 
-      <Section title="Pending accounts">
+      <Section title="Pending accounts" show={view === "settings"}>
         {pendingAccounts.length === 0 ? (
           <Empty>No registrations are waiting for approval.</Empty>
         ) : (
@@ -1007,7 +1007,7 @@ function AdminDashboard() {
         )}
       </Section>
 
-      <Section title="Booking enquiries">
+      <Section title="Booking enquiries" show={view === "jobs"}>
         {bookings.length === 0 ? <Empty>No booking enquiries yet.</Empty> : (
           <Table head={["Ref", "Received", "Client", "Contact", "Shoot", "Status", ""]}>
             {bookings.map((b) => (
@@ -1156,7 +1156,7 @@ function AdminDashboard() {
       </Section>
 
 
-      <Section title="Model applications">
+      <Section title="Model applications" show={view === "applications"}>
         {applications.length === 0 ? <Empty>No applications yet.</Empty> : (
           <div className="grid gap-4">
             {applications.map((a) => (
@@ -1319,7 +1319,7 @@ function AdminDashboard() {
         )}
       </Section>
 
-      <Section title="Create model profile">
+      <Section title="Create model profile" show={view === "models"}>
         <form onSubmit={addModel} className="grid gap-3 border border-border p-6 md:grid-cols-4">
           <input name="name" required placeholder="Full name" aria-label="Full name" className={fieldClass} />
           <select name="location" aria-label="Location" className={fieldClass} defaultValue="Accra">
@@ -1370,7 +1370,7 @@ function AdminDashboard() {
 
 
 
-      <Section title="Model accounts">
+      <Section title="Model accounts" show={view === "settings"}>
         <form onSubmit={linkAccount} className="grid gap-3 border border-border p-6 md:grid-cols-3">
           <select name="user_id" required aria-label="Registered account" className={fieldClass}>
             <option value="">Registered account…</option>
@@ -1419,7 +1419,7 @@ function AdminDashboard() {
         </div>
       </Section>
 
-      <Section title="Model profiles, content editor">
+      <Section title="Model profiles, content editor" show={view === "models"}>
         <div className="border border-border p-6">
           <select
             aria-label="Model to edit"
@@ -1502,7 +1502,7 @@ function AdminDashboard() {
         </div>
       </Section>
 
-      <Section title="Homepage Models grid">
+      <Section title="Homepage Models grid" show={view === "models"}>
         <p className="mb-4 text-sm text-muted-foreground">
           Only the published models you switch to "On homepage" appear in the homepage grid, up to 12, in this order. Lower numbers appear first. If none are chosen, the first 12 published models are used.
         </p>
@@ -1568,7 +1568,7 @@ function AdminDashboard() {
         )}
       </Section>
 
-      <Section title="Model gallery">
+      <Section title="Model gallery" show={view === "portfolio"}>
         {models.length === 0 ? (
           <Empty>Add a model profile to manage their gallery.</Empty>
         ) : (
@@ -1598,15 +1598,15 @@ function AdminDashboard() {
         )}
       </Section>
 
-      <Section title="Our Work projects">
+      <Section title="Our Work projects" show={view === "portfolio"}>
         <WorkProjectsManager />
       </Section>
 
-      <Section title="SEO opportunities">
+      <Section title="SEO opportunities" show={view === "analytics"}>
         <SeoOpportunities />
       </Section>
 
-      <Section title="Model calendars">
+      <Section title="Model calendars" show={view === "models"}>
 
         {models.length === 0 ? (
           <Empty>Add a model profile to view calendars.</Empty>
@@ -1638,7 +1638,7 @@ function AdminDashboard() {
         )}
       </Section>
 
-      <Section title="Bank details">
+      <Section title="Bank details" show={view === "payments"}>
 
         <div className="border border-border p-6">
           <select
@@ -1668,7 +1668,7 @@ function AdminDashboard() {
         </div>
       </Section>
 
-      <Section title="Add job">
+      <Section title="Add job" show={view === "jobs"}>
         <form onSubmit={addJob} className="grid gap-3 border border-border p-6 md:grid-cols-4">
           <select name="model_id" required aria-label="Model" className={fieldClass}>
             <option value="">Model…</option>
@@ -1691,7 +1691,7 @@ function AdminDashboard() {
         </form>
       </Section>
 
-      <Section title="Jobs">
+      <Section title="Jobs" show={view === "jobs"}>
         {data.jobs.length === 0 ? <Empty>No jobs yet.</Empty> : (
           <Table head={["Date", "Time", "Model", "Job", "Client", "Rate", "Status", ""]}>
             {data.jobs.map((j) => (
@@ -1767,7 +1767,7 @@ function AdminDashboard() {
         )}
       </Section>
 
-      <Section title="Record payment">
+      <Section title="Record payment" show={view === "payments"}>
         <form onSubmit={addPayment} className="grid gap-3 border border-border p-6 md:grid-cols-4">
           <select name="model_id" required aria-label="Model" className={fieldClass}>
             <option value="">Model…</option>
@@ -1792,7 +1792,7 @@ function AdminDashboard() {
         </form>
       </Section>
 
-      <Section title="Payments">
+      <Section title="Payments" show={view === "payments"}>
         {data.payments.length === 0 ? <Empty>No payments yet.</Empty> : (
           <Table head={["Model", "Amount", "Paid on", "Destination", "Status", "Approval"]}>
             {data.payments.map((p) => (
@@ -1853,6 +1853,7 @@ function AdminDashboard() {
           </Table>
         )}
       </Section>
+      </div>
     </DashboardShell>
   );
 }
