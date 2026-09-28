@@ -59,7 +59,14 @@ function slugify(v: string) {
 
 function AdminDashboard() {
   const qc = useQueryClient();
+  const navigate = useNavigate();
+  const { view } = Route.useSearch();
+  const openView = (v: AdminView) => {
+    void navigate({ to: "/admin", search: { view: v } });
+    if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+  };
   const [busy, setBusy] = useState(false);
+
   const [openBooking, setOpenBooking] = useState<string | null>(null);
   const [openApp, setOpenApp] = useState<string | null>(null);
   const [photoUrls, setPhotoUrls] = useState<Record<string, string | null>>({});
