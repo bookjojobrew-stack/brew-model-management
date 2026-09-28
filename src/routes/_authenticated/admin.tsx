@@ -25,10 +25,11 @@ import { DashboardShell, StatCard, fieldClass, btnClass, Section, Empty, Table, 
 import { measurementLabels } from "@/lib/brew";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  validateSearch: (search: Record<string, unknown>): { view: AdminView } => {
-    const raw = typeof search["view"] === "string" ? (search["view"] as AdminView) : "hub";
+  validateSearch: (search: { view?: string }): { view: AdminView } => {
+    const raw = (search.view ?? "hub") as AdminView;
     return { view: ADMIN_VIEWS.includes(raw) ? raw : "hub" };
   },
+
   head: () => ({
     meta: [
       { title: "Admin Dashboard | Brew Model Management" },
