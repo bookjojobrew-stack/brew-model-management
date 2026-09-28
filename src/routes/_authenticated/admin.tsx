@@ -1602,7 +1602,21 @@ function AdminDashboard() {
         <WorkProjectsManager />
       </Section>
 
+      <Section title="Agency numbers" show={view === "analytics"}>
+        <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
+          <div className="bg-background"><StatCard label="Models" value={String(models.length)} hint={`${activeModels} published`} /></div>
+          <div className="bg-background"><StatCard label="New applications" value={String(pendingApps.length)} hint={`${applications.length} total`} /></div>
+          <div className="bg-background"><StatCard label="Approved applications" value={String(applications.filter((a) => a.status === "approved").length)} /></div>
+          <div className="bg-background"><StatCard label="Jobs" value={String(data.jobs.length)} hint={`${upcomingJobs.length} upcoming`} /></div>
+          <div className="bg-background"><StatCard label="Completed jobs" value={String(completedJobs.length)} /></div>
+          <div className="bg-background"><StatCard label="Payments recorded" value={String(data.payments.length)} hint={`${pendingPayments.length} pending`} /></div>
+          <div className="bg-background"><StatCard label="Paid out" value={paidTotal.toLocaleString("en-US")} hint="Mixed currencies" /></div>
+          <div className="bg-background"><StatCard label="Booking enquiries" value={String(bookings.length)} hint={`${openBookings.length} open`} /></div>
+        </div>
+      </Section>
+
       <Section title="SEO opportunities" show={view === "analytics"}>
+
         <SeoOpportunities />
       </Section>
 
