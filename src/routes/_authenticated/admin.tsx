@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Fragment, useState } from "react";
@@ -12,11 +12,24 @@ import { ShootCalendar } from "@/components/site/ShootCalendar";
 import { ModelGalleryManager } from "@/components/site/ModelGalleryManager";
 import { WorkProjectsManager } from "@/components/site/WorkProjectsManager";
 import { SeoOpportunities } from "@/components/site/SeoOpportunities";
+import {
+  AdminBreadcrumb,
+  AdminHubCards,
+  AdminNav,
+  ADMIN_VIEWS,
+  sectionTitle,
+  type AdminView,
+} from "@/components/site/AdminNav";
 
 import { DashboardShell, StatCard, fieldClass, btnClass, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
 import { measurementLabels } from "@/lib/brew";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  validateSearch: (search: { view?: string }): { view: AdminView } => {
+    const raw = (search.view ?? "hub") as AdminView;
+    return { view: ADMIN_VIEWS.includes(raw) ? raw : "hub" };
+  },
+
   head: () => ({
     meta: [
       { title: "Admin Dashboard | Brew Model Management" },
@@ -28,6 +41,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   }),
   component: AdminDashboard,
 });
+
 
 const JOB_STATUSES = ["upcoming", "confirmed", "completed", "cancelled"] as const;
 const PAYMENT_STATUSES = ["pending", "paid", "overdue"] as const;
@@ -46,7 +60,14 @@ function slugify(v: string) {
 
 function AdminDashboard() {
   const qc = useQueryClient();
+  const navigate = useNavigate();
+  const { view } = Route.useSearch();
+  const openView = (v: AdminView) => {
+    void navigate({ to: "/admin", search: { view: v } });
+    if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+  };
   const [busy, setBusy] = useState(false);
+
   const [openBooking, setOpenBooking] = useState<string | null>(null);
   const [openApp, setOpenApp] = useState<string | null>(null);
   const [photoUrls, setPhotoUrls] = useState<Record<string, string | null>>({});
@@ -766,20 +787,66 @@ function AdminDashboard() {
   const decidedAccounts = accountRequests.filter((r) => r.status !== "pending");
 
   const paidTotal = data.payments.filter((p) => p.status === "paid").reduce((a, p) => a + Number(p.amount), 0);
+  const pendingPayments = data.payments.filter((p) => p.status !== "paid");
+  const activeModels = models.filter((m) => m.published).length;
+  const today = new Date().toISOString().slice(0, 10);
+  const upcomingJobs = data.jobs.filter((j) => (j.job_date ?? "") >= today);
+  const completedJobs = data.jobs.filter((j) => j.status === "completed");
+
+  const counts: Partial<Record<AdminView, number>> = {
+    models: models.length,
+    applications: pendingApps.length,
+    jobs: openBookings.length + upcomingJobs.length,
+    castings: pendingShoots.length,
+    payments: pendingPayments.length,
+    settings: pendingAccounts.length,
+  };
 
   return (
-    <DashboardShell title="Agency Admin" subtitle="Bookings, models, jobs and payments">
-      <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
-        <div className="bg-background"><StatCard label="Open bookings" value={String(openBookings.length)} hint={`${bookings.length} total`} /></div>
-        <div className="bg-background"><StatCard label="Models" value={String(models.length)} /></div>
-        <div className="bg-background"><StatCard label="Jobs" value={String(data.jobs.length)} /></div>
-        <div className="bg-background"><StatCard label="Applications" value={String(pendingApps.length)} hint={`${applications.length} total`} /></div>
-        <div className="bg-background"><StatCard label="Unread messages" value={String(unreadFromModels.length)} hint="From models" /></div>
-        <div className="bg-background"><StatCard label="Pending accounts" value={String(pendingAccounts.length)} hint="Awaiting approval" /></div>
-        <div className="bg-background"><StatCard label="Paid out" value={paidTotal.toLocaleString("en-US")} hint="Mixed currencies" /></div>
-      </div>
+    <DashboardShell
+      title={view === "hub" ? "Admin Dashboard" : sectionTitle(view)}
+      {...(view === "hub" ? { subtitle: "Brew Models agency management" } : {})}
+    >
 
-      <Section title="Shoot approvals">
+      <div className="pb-24 md:pb-0">
+        <AdminNav view={view} onOpen={openView} counts={counts} />
+        <AdminBreadcrumb view={view} onHome={() => openView("hub")} />
+
+        {view === "hub" && (
+          <div className="space-y-10">
+            <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
+              <button type="button" onClick={() => openView("models")} className="bg-background text-left">
+                <StatCard label="Models" value={String(models.length)} hint={`${activeModels} active`} />
+              </button>
+              <button type="button" onClick={() => openView("applications")} className="bg-background text-left">
+                <StatCard label="Applications" value={String(applications.length)} hint={`${pendingApps.length} pending`} />
+              </button>
+              <button type="button" onClick={() => openView("jobs")} className="bg-background text-left">
+                <StatCard label="Jobs" value={String(data.jobs.length)} hint={`${upcomingJobs.length} upcoming`} />
+              </button>
+              <button type="button" onClick={() => openView("payments")} className="bg-background text-left">
+                <StatCard label="Paid out" value={paidTotal.toLocaleString("en-US")} hint={`${pendingPayments.length} pending`} />
+              </button>
+              <button type="button" onClick={() => openView("jobs")} className="bg-background text-left">
+                <StatCard label="Open bookings" value={String(openBookings.length)} hint={`${bookings.length} total`} />
+              </button>
+              <button type="button" onClick={() => openView("models")} className="bg-background text-left">
+                <StatCard label="Unread messages" value={String(unreadFromModels.length)} hint="From models" />
+              </button>
+              <button type="button" onClick={() => openView("castings")} className="bg-background text-left">
+                <StatCard label="Shoot requests" value={String(pendingShoots.length)} hint="Awaiting confirmation" />
+              </button>
+              <button type="button" onClick={() => openView("settings")} className="bg-background text-left">
+                <StatCard label="Pending accounts" value={String(pendingAccounts.length)} hint="Awaiting approval" />
+              </button>
+            </div>
+
+            <AdminHubCards counts={counts} onOpen={openView} />
+          </div>
+        )}
+
+      <Section title="Shoot approvals" show={view === "castings"}>
+
         {shootRequests.length === 0 ? (
           <Empty>No shoot dates requested yet.</Empty>
         ) : (
@@ -844,7 +911,7 @@ function AdminDashboard() {
         )}
       </Section>
 
-      <Section title="Model inbox">
+      <Section title="Model inbox" show={view === "models"}>
         {models.length === 0 ? (
           <Empty>Add a model profile to start a conversation.</Empty>
         ) : (
@@ -895,7 +962,7 @@ function AdminDashboard() {
       </Section>
 
 
-      <Section title="Pending accounts">
+      <Section title="Pending accounts" show={view === "settings"}>
         {pendingAccounts.length === 0 ? (
           <Empty>No registrations are waiting for approval.</Empty>
         ) : (
@@ -942,7 +1009,7 @@ function AdminDashboard() {
         )}
       </Section>
 
-      <Section title="Booking enquiries">
+      <Section title="Booking enquiries" show={view === "jobs"}>
         {bookings.length === 0 ? <Empty>No booking enquiries yet.</Empty> : (
           <Table head={["Ref", "Received", "Client", "Contact", "Shoot", "Status", ""]}>
             {bookings.map((b) => (
@@ -1091,7 +1158,7 @@ function AdminDashboard() {
       </Section>
 
 
-      <Section title="Model applications">
+      <Section title="Model applications" show={view === "applications"}>
         {applications.length === 0 ? <Empty>No applications yet.</Empty> : (
           <div className="grid gap-4">
             {applications.map((a) => (
@@ -1254,7 +1321,7 @@ function AdminDashboard() {
         )}
       </Section>
 
-      <Section title="Create model profile">
+      <Section title="Create model profile" show={view === "models"}>
         <form onSubmit={addModel} className="grid gap-3 border border-border p-6 md:grid-cols-4">
           <input name="name" required placeholder="Full name" aria-label="Full name" className={fieldClass} />
           <select name="location" aria-label="Location" className={fieldClass} defaultValue="Accra">
@@ -1305,7 +1372,7 @@ function AdminDashboard() {
 
 
 
-      <Section title="Model accounts">
+      <Section title="Model accounts" show={view === "settings"}>
         <form onSubmit={linkAccount} className="grid gap-3 border border-border p-6 md:grid-cols-3">
           <select name="user_id" required aria-label="Registered account" className={fieldClass}>
             <option value="">Registered account…</option>
@@ -1354,7 +1421,7 @@ function AdminDashboard() {
         </div>
       </Section>
 
-      <Section title="Model profiles, content editor">
+      <Section title="Model profiles, content editor" show={view === "models"}>
         <div className="border border-border p-6">
           <select
             aria-label="Model to edit"
@@ -1437,7 +1504,7 @@ function AdminDashboard() {
         </div>
       </Section>
 
-      <Section title="Homepage Models grid">
+      <Section title="Homepage Models grid" show={view === "models"}>
         <p className="mb-4 text-sm text-muted-foreground">
           Only the published models you switch to "On homepage" appear in the homepage grid, up to 12, in this order. Lower numbers appear first. If none are chosen, the first 12 published models are used.
         </p>
@@ -1503,7 +1570,7 @@ function AdminDashboard() {
         )}
       </Section>
 
-      <Section title="Model gallery">
+      <Section title="Model gallery" show={view === "portfolio"}>
         {models.length === 0 ? (
           <Empty>Add a model profile to manage their gallery.</Empty>
         ) : (
@@ -1533,15 +1600,29 @@ function AdminDashboard() {
         )}
       </Section>
 
-      <Section title="Our Work projects">
+      <Section title="Our Work projects" show={view === "portfolio"}>
         <WorkProjectsManager />
       </Section>
 
-      <Section title="SEO opportunities">
+      <Section title="Agency numbers" show={view === "analytics"}>
+        <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
+          <div className="bg-background"><StatCard label="Models" value={String(models.length)} hint={`${activeModels} published`} /></div>
+          <div className="bg-background"><StatCard label="New applications" value={String(pendingApps.length)} hint={`${applications.length} total`} /></div>
+          <div className="bg-background"><StatCard label="Approved applications" value={String(applications.filter((a) => a.status === "approved").length)} /></div>
+          <div className="bg-background"><StatCard label="Jobs" value={String(data.jobs.length)} hint={`${upcomingJobs.length} upcoming`} /></div>
+          <div className="bg-background"><StatCard label="Completed jobs" value={String(completedJobs.length)} /></div>
+          <div className="bg-background"><StatCard label="Payments recorded" value={String(data.payments.length)} hint={`${pendingPayments.length} pending`} /></div>
+          <div className="bg-background"><StatCard label="Paid out" value={paidTotal.toLocaleString("en-US")} hint="Mixed currencies" /></div>
+          <div className="bg-background"><StatCard label="Booking enquiries" value={String(bookings.length)} hint={`${openBookings.length} open`} /></div>
+        </div>
+      </Section>
+
+      <Section title="SEO opportunities" show={view === "analytics"}>
+
         <SeoOpportunities />
       </Section>
 
-      <Section title="Model calendars">
+      <Section title="Model calendars" show={view === "models"}>
 
         {models.length === 0 ? (
           <Empty>Add a model profile to view calendars.</Empty>
@@ -1573,7 +1654,7 @@ function AdminDashboard() {
         )}
       </Section>
 
-      <Section title="Bank details">
+      <Section title="Bank details" show={view === "payments"}>
 
         <div className="border border-border p-6">
           <select
@@ -1603,7 +1684,7 @@ function AdminDashboard() {
         </div>
       </Section>
 
-      <Section title="Add job">
+      <Section title="Add job" show={view === "jobs"}>
         <form onSubmit={addJob} className="grid gap-3 border border-border p-6 md:grid-cols-4">
           <select name="model_id" required aria-label="Model" className={fieldClass}>
             <option value="">Model…</option>
@@ -1626,7 +1707,7 @@ function AdminDashboard() {
         </form>
       </Section>
 
-      <Section title="Jobs">
+      <Section title="Jobs" show={view === "jobs"}>
         {data.jobs.length === 0 ? <Empty>No jobs yet.</Empty> : (
           <Table head={["Date", "Time", "Model", "Job", "Client", "Rate", "Status", ""]}>
             {data.jobs.map((j) => (
@@ -1702,7 +1783,7 @@ function AdminDashboard() {
         )}
       </Section>
 
-      <Section title="Record payment">
+      <Section title="Record payment" show={view === "payments"}>
         <form onSubmit={addPayment} className="grid gap-3 border border-border p-6 md:grid-cols-4">
           <select name="model_id" required aria-label="Model" className={fieldClass}>
             <option value="">Model…</option>
@@ -1727,7 +1808,7 @@ function AdminDashboard() {
         </form>
       </Section>
 
-      <Section title="Payments">
+      <Section title="Payments" show={view === "payments"}>
         {data.payments.length === 0 ? <Empty>No payments yet.</Empty> : (
           <Table head={["Model", "Amount", "Paid on", "Destination", "Status", "Approval"]}>
             {data.payments.map((p) => (
@@ -1788,6 +1869,7 @@ function AdminDashboard() {
           </Table>
         )}
       </Section>
+      </div>
     </DashboardShell>
   );
 }
