@@ -69,6 +69,14 @@ export const Route = createFileRoute("/modeling-agency-ghana")({
               ],
             },
             {
+              "@type": "FAQPage",
+              mainEntity: FAQS.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a },
+              })),
+            },
+            {
               "@type": "BreadcrumbList",
               itemListElement: [
                 {
@@ -95,11 +103,12 @@ function GhanaPage() {
   return (
     <main className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
       <p className="brew-eyebrow text-muted-foreground">Accra, Ghana</p>
-      <h1 className="brew-display mt-4 text-4xl md:text-7xl">Modeling Agency in Ghana</h1>
+      <h1 className="brew-display mt-4 text-4xl md:text-7xl">Model Agencies in Ghana</h1>
       <p className="mt-8 max-w-3xl text-xl leading-relaxed md:text-2xl md:leading-[1.4]">
-        Brew Model Management scouts, develops and places Ghanaian models with the brands,
-        photographers and productions shooting in Accra and beyond. Our board covers women, men and
-        new faces across fashion, commercial, runway and campaign work.
+        Among the model agencies in Ghana, Brew Model Management scouts, develops and places
+        Ghanaian models with the brands, photographers and productions shooting in Accra and beyond.
+        Our board covers women, men and new faces across fashion, commercial, runway and campaign
+        work.
       </p>
 
       <div className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-3">
