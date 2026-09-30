@@ -4,9 +4,28 @@ import { ModelCard } from "@/components/site/ModelCard";
 import type { PublicModel } from "@/lib/brew";
 
 const URL = "https://www.brewmodels.com/modeling-agency-ghana";
-const TITLE = "Modeling Agency in Ghana | Brew Model Management, Accra";
+const TITLE = "Model Agencies in Ghana | Brew Model Management, Accra";
 const DESCRIPTION =
-  "Brew Model Management is a modeling agency in Accra, Ghana, representing women, men and new faces for campaigns, editorial, runway and commercial work. Book a model or apply to be scouted.";
+  "Looking for model agencies in Ghana? Brew Model Management is a modeling agency in Accra representing women, men and new faces for campaigns, editorial, runway and commercial work. Book a model or apply free.";
+
+const FAQS = [
+  {
+    q: "Which model agencies in Ghana are taking new faces?",
+    a: "Brew Model Management scouts new faces across Accra, Kumasi and Takoradi all year. Applying is free: send a clear headshot, a full-length photo, your age and your measurements.",
+  },
+  {
+    q: "How do I join a modeling agency in Ghana?",
+    a: "Apply online through our Become a Model form. A real agency in Ghana never charges you to join or register; it earns commission from the paid work it books for you.",
+  },
+  {
+    q: "How do I book a model in Accra?",
+    a: "Send your shoot dates, location, usage and budget through our Book a Model form. We reply with a shortlist, digitals, measurements and rates.",
+  },
+  {
+    q: "Do Ghanaian model agencies represent men?",
+    a: "Yes. Our Accra board represents women, men and new faces across fashion, commercial, runway and campaign work.",
+  },
+];
 
 export const Route = createFileRoute("/modeling-agency-ghana")({
   loader: () => listPublicModels(),
