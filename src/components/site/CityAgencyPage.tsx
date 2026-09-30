@@ -155,6 +155,33 @@ export function CityAgencyPage({ config: c, models }: { config: CityConfig; mode
         </div>
       </section>
 
+      <section className="mt-20 border-t border-border pt-12">
+        <h2 className="brew-display text-2xl">Our other boards</h2>
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          Shooting in another city? See our{" "}
+          <Link to={c.city === "Cape Town" ? "/modelling-agency-johannesburg" : "/modelling-agency-cape-town"} className="underline">
+            modelling agency in {c.city === "Cape Town" ? "Johannesburg" : "Cape Town"}
+          </Link>
+          , the{" "}
+          <Link to="/modeling-agency-south-africa" className="underline">
+            full South Africa board
+          </Link>{" "}
+          or our{" "}
+          <Link to="/modeling-agency-ghana" className="underline">
+            model agency in Ghana
+          </Link>
+          . You can also browse{" "}
+          <Link to="/models" className="underline">
+            every Brew model
+          </Link>{" "}
+          or see our{" "}
+          <Link to="/work" className="underline">
+            recent work
+          </Link>
+          .
+        </p>
+      </section>
+
       <div className="mt-20 flex flex-col gap-3 border-t border-border pt-12 sm:flex-row sm:flex-wrap">
         <Link to="/book" className="inline-flex h-12 items-center justify-center bg-foreground px-8 brew-eyebrow text-background">
           Book a model in {c.city}
