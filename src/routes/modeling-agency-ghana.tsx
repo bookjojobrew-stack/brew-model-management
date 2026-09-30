@@ -131,8 +131,20 @@ function GhanaPage() {
         <div>
           <h2 className="brew-display text-2xl">From Ghana to the world</h2>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            Alongside our Cape Town and Johannesburg boards, we place Ghanaian talent with international agencies and
-            clients, developing portfolios that travel between African and global markets.
+            Alongside our{" "}
+            <Link to="/modelling-agency-cape-town" className="underline">
+              Cape Town
+            </Link>{" "}
+            and{" "}
+            <Link to="/modelling-agency-johannesburg" className="underline">
+              Johannesburg
+            </Link>{" "}
+            boards, we place Ghanaian talent with international agencies and clients, developing
+            portfolios that travel between African and global markets. New to the industry? Read our{" "}
+            <Link to="/how-to-become-a-model" className="underline">
+              guide to becoming a model
+            </Link>
+            .
           </p>
         </div>
       </div>
@@ -147,6 +159,20 @@ function GhanaPage() {
           </div>
         </section>
       )}
+
+      <section className="mt-20 border-t border-border pt-12">
+        <h2 className="brew-display text-3xl md:text-4xl">
+          Questions about model agencies in Ghana
+        </h2>
+        <div className="mt-8 grid gap-8 md:grid-cols-2">
+          {FAQS.map((f) => (
+            <div key={f.q}>
+              <h3 className="text-lg font-medium">{f.q}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className="mt-20 grid gap-8 border-t border-border pt-12 md:grid-cols-3">
         <div>
