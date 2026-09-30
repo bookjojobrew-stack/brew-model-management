@@ -385,9 +385,30 @@ function Home() {
       <section className="border-y border-border">
         <div className="mx-auto grid max-w-[1600px] md:grid-cols-3">
           {[
-            { city: "Accra", country: "Ghana" },
-            { city: "Cape Town", country: "South Africa" },
-            { city: "Johannesburg", country: "South Africa" },
+            {
+              city: "Accra",
+              country: "Ghana",
+              to: "/modeling-agency-ghana" as const,
+              anchor: "Model agencies in Ghana",
+              blurb:
+                "Brew Model Management is one of the leading model agencies in Ghana, representing women, men and new faces in Accra.",
+            },
+            {
+              city: "Cape Town",
+              country: "South Africa",
+              to: "/modelling-agency-cape-town" as const,
+              anchor: "Modelling agency in Cape Town",
+              blurb:
+                "Our Cape Town board covers campaigns, editorial, commercials and runway across the Western Cape.",
+            },
+            {
+              city: "Johannesburg",
+              country: "South Africa",
+              to: "/modelling-agency-johannesburg" as const,
+              anchor: "Modelling agency in Johannesburg",
+              blurb:
+                "Our Johannesburg board serves brands, agencies and productions working across Gauteng.",
+            },
           ].map((loc, i) => (
             <div
               key={loc.city}
@@ -398,7 +419,12 @@ function Home() {
                 <h2 className="brew-display mt-5 text-4xl md:text-6xl">
                   {loc.city.toUpperCase()}, {loc.country.toUpperCase()}
                 </h2>
-
+                <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
+                  {loc.blurb}
+                </p>
+                <Link to={loc.to} className="mt-6 inline-block brew-eyebrow underline">
+                  {loc.anchor}
+                </Link>
               </Reveal>
             </div>
           ))}

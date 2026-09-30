@@ -4,9 +4,28 @@ import { ModelCard } from "@/components/site/ModelCard";
 import type { PublicModel } from "@/lib/brew";
 
 const URL = "https://www.brewmodels.com/modeling-agency-ghana";
-const TITLE = "Modeling Agency in Ghana | Brew Model Management, Accra";
+const TITLE = "Model Agencies in Ghana | Brew Model Management, Accra";
 const DESCRIPTION =
-  "Brew Model Management is a modeling agency in Accra, Ghana, representing women, men and new faces for campaigns, editorial, runway and commercial work. Book a model or apply to be scouted.";
+  "Looking for model agencies in Ghana? Brew Model Management is a modeling agency in Accra representing women, men and new faces for campaigns, editorial, runway and commercial work. Book a model or apply free.";
+
+const FAQS = [
+  {
+    q: "Which model agencies in Ghana are taking new faces?",
+    a: "Brew Model Management scouts new faces across Accra, Kumasi and Takoradi all year. Applying is free: send a clear headshot, a full-length photo, your age and your measurements.",
+  },
+  {
+    q: "How do I join a modeling agency in Ghana?",
+    a: "Apply online through our Become a Model form. A real agency in Ghana never charges you to join or register; it earns commission from the paid work it books for you.",
+  },
+  {
+    q: "How do I book a model in Accra?",
+    a: "Send your shoot dates, location, usage and budget through our Book a Model form. We reply with a shortlist, digitals, measurements and rates.",
+  },
+  {
+    q: "Do Ghanaian model agencies represent men?",
+    a: "Yes. Our Accra board represents women, men and new faces across fashion, commercial, runway and campaign work.",
+  },
+];
 
 export const Route = createFileRoute("/modeling-agency-ghana")({
   loader: () => listPublicModels(),
@@ -50,6 +69,14 @@ export const Route = createFileRoute("/modeling-agency-ghana")({
               ],
             },
             {
+              "@type": "FAQPage",
+              mainEntity: FAQS.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a },
+              })),
+            },
+            {
               "@type": "BreadcrumbList",
               itemListElement: [
                 {
@@ -76,11 +103,12 @@ function GhanaPage() {
   return (
     <main className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
       <p className="brew-eyebrow text-muted-foreground">Accra, Ghana</p>
-      <h1 className="brew-display mt-4 text-4xl md:text-7xl">Modeling Agency in Ghana</h1>
+      <h1 className="brew-display mt-4 text-4xl md:text-7xl">Model Agencies in Ghana</h1>
       <p className="mt-8 max-w-3xl text-xl leading-relaxed md:text-2xl md:leading-[1.4]">
-        Brew Model Management scouts, develops and places Ghanaian models with the brands,
-        photographers and productions shooting in Accra and beyond. Our board covers women, men and
-        new faces across fashion, commercial, runway and campaign work.
+        Among the model agencies in Ghana, Brew Model Management scouts, develops and places
+        Ghanaian models with the brands, photographers and productions shooting in Accra and beyond.
+        Our board covers women, men and new faces across fashion, commercial, runway and campaign
+        work.
       </p>
 
       <div className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-3">
@@ -103,8 +131,20 @@ function GhanaPage() {
         <div>
           <h2 className="brew-display text-2xl">From Ghana to the world</h2>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            Alongside our Cape Town and Johannesburg boards, we place Ghanaian talent with international agencies and
-            clients, developing portfolios that travel between African and global markets.
+            Alongside our{" "}
+            <Link to="/modelling-agency-cape-town" className="underline">
+              Cape Town
+            </Link>{" "}
+            and{" "}
+            <Link to="/modelling-agency-johannesburg" className="underline">
+              Johannesburg
+            </Link>{" "}
+            boards, we place Ghanaian talent with international agencies and clients, developing
+            portfolios that travel between African and global markets. New to the industry? Read our{" "}
+            <Link to="/how-to-become-a-model" className="underline">
+              guide to becoming a model
+            </Link>
+            .
           </p>
         </div>
       </div>
@@ -119,6 +159,20 @@ function GhanaPage() {
           </div>
         </section>
       )}
+
+      <section className="mt-20 border-t border-border pt-12">
+        <h2 className="brew-display text-3xl md:text-4xl">
+          Questions about model agencies in Ghana
+        </h2>
+        <div className="mt-8 grid gap-8 md:grid-cols-2">
+          {FAQS.map((f) => (
+            <div key={f.q}>
+              <h3 className="text-lg font-medium">{f.q}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className="mt-20 grid gap-8 border-t border-border pt-12 md:grid-cols-3">
         <div>
