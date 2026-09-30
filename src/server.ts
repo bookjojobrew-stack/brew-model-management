@@ -49,6 +49,12 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
+      // A reload or hot update closes the connection mid-render; h3 then
+      // reports a generic 500. That is not a real crash, so don't render
+      // the error page or log it.
+      if (request.signal?.aborted && response.status >= 500) {
+        return new Response(null, { status: 499 });
+      }
       return await normalizeCatastrophicSsrResponse(response);
     } catch (error) {
       if (isClientDisconnect(error)) return new Response(null, { status: 499 });
