@@ -13,6 +13,7 @@ export type CityConfig = {
   lat: number;
   lng: number;
   intro: string;
+  areas: string;
   blocks: { heading: string; body: string }[];
   faqs: { q: string; a: string }[];
 };
@@ -47,7 +48,7 @@ export function cityHead(c: CityConfig) {
               url,
               telephone: "+27 66 2002 161",
               email: "info@brewmodels.com",
-              areaServed: { "@type": "City", name: c.city },
+              areaServed: c.areas.split(", ").map((area) => ({ "@type": "Place", name: area })),
               address: { "@type": "PostalAddress", addressLocality: c.city, addressCountry: "ZA" },
               geo: { "@type": "GeoCoordinates", latitude: c.lat, longitude: c.lng },
               openingHoursSpecification: [
@@ -139,6 +140,7 @@ export function CityAgencyPage({ config: c, models }: { config: CityConfig; mode
         <div>
           <h2 className="brew-display text-2xl">{c.city} office</h2>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{c.city}, South Africa</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Working across {c.areas}.</p>
         </div>
         <div>
           <p className="brew-eyebrow text-muted-foreground">Contact</p>

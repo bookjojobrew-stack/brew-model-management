@@ -6,44 +6,53 @@ import type { PublicModel } from "@/lib/brew";
 const config: CityConfig = {
   city: "Cape Town",
   path: "/modelling-agency-cape-town",
-  title: "Modelling Agency in Cape Town | Brew Model Management",
+  title: "Modelling Agency in Cape Town | Model Agency Cape Town, Brew",
   description:
-    "Brew Model Management is a modelling agency in Cape Town representing women, men and new faces for campaigns, editorial, commercials and runway. Book a model or apply for free.",
+    "Brew is a modelling agency in Cape Town representing women, men and new faces for campaigns, editorials, commercials and runway across the Western Cape. Book Cape Town models or apply for free.",
   region: "ZA-WC",
   lat: -33.9249,
   lng: 18.4241,
+  areas: "Cape Town City Centre, Camps Bay, the V&A Waterfront, Sea Point, Woodstock, Claremont, Stellenbosch and the wider Western Cape",
   intro:
-    "Brew Model Management represents models in Cape Town for the campaigns, editorials, commercials and catalogue shoots produced across the Western Cape. Our board covers women, men and new faces, with digitals, measurements and availability kept current.",
+    "Brew Model Management is a modelling agency in Cape Town representing models for the campaigns, editorials, commercials and catalogue shoots produced across the Western Cape, from the V&A Waterfront and Camps Bay to Woodstock studios and Stellenbosch locations. Our Cape Town board covers women, men and new faces, with digitals, measurements and availability kept current.",
   blocks: [
     {
       heading: "Booking models in Cape Town",
-      body: "Cape Town's production season draws brands from around the world. Send your dates, location, usage and budget and we return a shortlist with rates, availability and full model packages.",
+      body: "Cape Town's production season draws international brands to locations from Camps Bay beach to the city centre. Send your dates, location, usage and budget and we return a shortlist of Cape Town models with rates, availability and full model packages.",
     },
     {
-      heading: "Scouting new faces",
-      body: "We scout across Cape Town and the Western Cape. Applying is free: submit natural digitals, your measurements and contact details, and our team reviews every application.",
+      heading: "Scouting new faces in Cape Town",
+      body: "We scout new faces across Cape Town and the Western Cape, including Sea Point, Claremont, Woodstock and Stellenbosch. Applying is free: submit natural digitals, your measurements and contact details, and our team reviews every application.",
     },
     {
-      heading: "Local and international work",
-      body: "With boards in Accra, Cape Town and Johannesburg, we place Cape Town talent on local productions and international campaigns alike.",
+      heading: "Modelling jobs in Cape Town",
+      body: "Our models work on fashion editorials, e-commerce catalogues, TV commercials and runway shows across the city. With boards in Accra, Cape Town and Johannesburg, we also place Cape Town talent on productions across South Africa and international campaigns.",
     },
   ],
   faqs: [
     {
       q: "How do I join a modelling agency in Cape Town?",
-      a: "Apply online through our Become a Model form with a clear headshot, a full-length photo, your age and measurements. Applying is free and every application is reviewed.",
+      a: "Apply online through our Become a Model form with a clear headshot, a full-length photo, your age and measurements. Applying is free and every application is reviewed by our Cape Town scouting team.",
     },
     {
       q: "Do you charge models to join?",
-      a: "No. Brew Model Management never charges an application or registration fee.",
+      a: "No. Brew Model Management never charges an application or registration fee. Legitimate agencies earn commission from paid bookings, not from signing models.",
     },
     {
       q: "How do I book a model in Cape Town?",
-      a: "Send an enquiry through our Book a Model form with your shoot dates, location, usage and budget. We reply with a shortlist, rates and availability.",
+      a: "Send an enquiry through our Book a Model form with your shoot dates, location, usage and budget. We reply with a shortlist of Cape Town models, rates and availability.",
     },
     {
       q: "Do you represent male models in Cape Town?",
-      a: "Yes. Our Cape Town board represents women, men and new faces.",
+      a: "Yes. Our Cape Town board represents women, men and new faces for fashion, commercial and editorial work.",
+    },
+    {
+      q: "Where in Cape Town do your models work?",
+      a: "Our models work across the city and the Western Cape, including the City Centre, Camps Bay, the V&A Waterfront, Sea Point, Woodstock, Claremont and Stellenbosch, and travel for productions further afield.",
+    },
+    {
+      q: "What modelling jobs are available in Cape Town?",
+      a: "Cape Town offers fashion editorial, catalogue and e-commerce shoots, TV commercials, runway shows and brand campaigns, especially during the summer production season. Signed models receive castings and bookings directly from our team.",
     },
   ],
 };
