@@ -140,6 +140,7 @@ export function CityAgencyPage({ config: c, models }: { config: CityConfig; mode
         <div>
           <h2 className="brew-display text-2xl">{c.city} office</h2>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{c.city}, South Africa</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Working across {c.areas}.</p>
         </div>
         <div>
           <p className="brew-eyebrow text-muted-foreground">Contact</p>
