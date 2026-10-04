@@ -3,17 +3,19 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About | Brew Model Management" },
+      { title: "About Brew Model Management | Fashion & Editorial Agency in Accra, Cape Town & Johannesburg" },
       {
         name: "description",
         content:
-          "Brew Model Management is a contemporary agency developing distinctive talent from Accra, Cape Town and Johannesburg for international markets.",
+          "Meet the agency scouting, developing and booking fashion, editorial and commercial models across Accra, Cape Town and Johannesburg. Free to apply, trusted by brands.",
       },
-      { property: "og:title", content: "About | Brew Model Management" },
+      { property: "og:title", content: "About Brew Model Management | Fashion & Editorial Agency in Accra, Cape Town & Johannesburg" },
       {
         property: "og:description",
-        content: "A contemporary model agency built on scouting, development and placement.",
+        content: "Scouting, development and bookings for fashion, editorial and commercial models in Accra, Cape Town and Johannesburg.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AboutPage,
