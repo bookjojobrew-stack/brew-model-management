@@ -29,6 +29,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/modelling-agency-johannesburg", changefreq: "monthly", priority: "0.8" },
           { path: "/how-to-become-a-model", changefreq: "monthly", priority: "0.7" },
           { path: "/blog", changefreq: "weekly", priority: "0.7" },
+          { path: "/casting-calendar", changefreq: "weekly", priority: "0.7" },
           ...BLOG_POSTS.map((p) => ({
             path: `/blog/${p.slug}`,
             lastmod: p.date,
