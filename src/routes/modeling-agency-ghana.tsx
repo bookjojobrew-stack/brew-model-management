@@ -171,6 +171,22 @@ function GhanaPage() {
         </div>
       </div>
 
+      <section className="mt-20 border-t border-border pt-12">
+        <h2 className="brew-display text-3xl md:text-4xl">Where we work in Ghana</h2>
+        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+          Brew Model Management books models and scouts new faces across Ghana. Our Accra office
+          coordinates productions, castings and modelling jobs in every region below.
+        </p>
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {AREAS.map((a) => (
+            <div key={a.name} className="border border-border p-6">
+              <h3 className="brew-display text-xl">{a.name}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{a.detail}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {accra.length > 0 && (
         <section className="mt-20 border-t border-border pt-12">
           <h2 className="brew-display text-3xl md:text-4xl">Models based in Accra</h2>
