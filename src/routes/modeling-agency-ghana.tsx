@@ -212,6 +212,15 @@ function GhanaPage() {
         </div>
       </section>
 
+      <section className="mt-20 border-t border-border pt-12">
+        <h2 className="brew-display text-3xl md:text-4xl">Contact our Accra office</h2>
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          Booking a model, planning a campaign or asking about representation in Ghana? Send us a
+          message and the Accra team will reply. Submitting an enquiry is free.
+        </p>
+        <GhanaContactForm />
+      </section>
+
       <section className="mt-20 grid gap-8 border-t border-border pt-12 md:grid-cols-3">
         <div>
           <h2 className="brew-display text-2xl">Accra office</h2>
@@ -257,5 +266,68 @@ function GhanaPage() {
         </Link>
       </div>
     </main>
+  );
+}
+
+const field =
+  "h-12 w-full border border-border bg-background px-4 text-sm outline-none focus:border-foreground";
+
+function GhanaContactForm() {
+  const [busy, setBusy] = useState(false);
+
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    setBusy(true);
+    const payload = {
+      name: data["name"] ?? "",
+      email: data["email"] ?? "",
+      category: "Ghana enquiry",
+      message: data["message"] ?? "",
+    };
+    const { error } = await supabase.from("contact_messages").insert(payload);
+    if (error) {
+      setBusy(false);
+      toast.error("Message could not be sent. Please try again.");
+      return;
+    }
+    try {
+      await notifyContactMessage({ data: payload });
+    } catch {
+      // stored in the database even if the notification email fails
+    }
+    setBusy(false);
+    form.reset();
+    toast.success("Thank you, our Accra team will be in touch shortly.");
+  };
+
+  return (
+    <form onSubmit={onSubmit} className="mt-8 flex max-w-xl flex-col gap-4">
+      <input name="name" required placeholder="Full name" aria-label="Full name" className={field} />
+      <input
+        name="email"
+        type="email"
+        required
+        placeholder="Email"
+        aria-label="Email"
+        className={field}
+      />
+      <textarea
+        name="message"
+        required
+        rows={5}
+        placeholder="Tell us about your booking, campaign or question"
+        aria-label="Message"
+        className="w-full border border-border bg-background p-4 text-sm outline-none focus:border-foreground"
+      />
+      <button
+        type="submit"
+        disabled={busy}
+        className="inline-flex h-12 items-center justify-center bg-foreground px-8 brew-eyebrow text-background disabled:opacity-50"
+      >
+        {busy ? "Sending…" : "Send message"}
+      </button>
+    </form>
   );
 }
