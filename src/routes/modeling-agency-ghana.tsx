@@ -172,6 +172,18 @@ function GhanaPage() {
       </div>
 
       <section className="mt-20 border-t border-border pt-12">
+        <h2 className="brew-display text-2xl">Upcoming model castings in Accra</h2>
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          Accra Fashion Week returns 15 to 20 December 2026 with the Face of Accra Fashion Week search. Read our{" "}
+          <Link to="/blog/$slug" params={{ slug: "accra-fashion-week-2026-casting-guide" }} className="underline">
+            Accra Fashion Week casting guide
+          </Link>{" "}
+          or the full{" "}
+          <Link to="/casting-calendar" className="underline">model casting calendar</Link>.
+        </p>
+      </section>
+
+      <section className="mt-20 border-t border-border pt-12">
         <h2 className="brew-display text-3xl md:text-4xl">Where we work in Ghana</h2>
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground">
           Brew Model Management books models and scouts new faces across Ghana. Our Accra office

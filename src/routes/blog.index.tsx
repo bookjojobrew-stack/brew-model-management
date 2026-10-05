@@ -54,6 +54,9 @@ function BlogIndex() {
         Modeling tips, castings advice and industry news from our boards in Accra, Cape Town and
         Johannesburg.
       </p>
+      <Link to="/casting-calendar" className="mt-6 inline-block brew-eyebrow underline underline-offset-8">
+        View the casting calendar
+      </Link>
 
       <div className="mt-10 flex flex-wrap gap-2">
         {(["All", ...BLOG_CATEGORIES] as const).map((c) => (

@@ -158,6 +158,32 @@ export function CityAgencyPage({ config: c, models }: { config: CityConfig; mode
       </section>
 
       <section className="mt-20 border-t border-border pt-12">
+        <h2 className="brew-display text-2xl">Upcoming castings in {c.city}</h2>
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          {c.city === "Cape Town" ? (
+            <>
+              Week of Fashion SS27 (12 to 17 October 2026) and ApaChi Fashion Week (7 November 2026) lead into summer campaign season. Read our{" "}
+              <Link to="/blog/$slug" params={{ slug: "cape-town-summer-campaign-season-models" }} className="underline">
+                Cape Town model castings guide
+              </Link>
+            </>
+          ) : (
+            <>
+              SA Fashion Week AW27 runs 21 to 25 October 2026 at Hyde Park Corner. Read our{" "}
+              <Link to="/blog/$slug" params={{ slug: "safw-aw27-johannesburg-model-casting-guide" }} className="underline">
+                Johannesburg fashion week casting guide
+              </Link>
+            </>
+          )}{" "}
+          or see the full{" "}
+          <Link to="/casting-calendar" className="underline">
+            model casting calendar
+          </Link>
+          .
+        </p>
+      </section>
+
+      <section className="mt-20 border-t border-border pt-12">
         <h2 className="brew-display text-2xl">Our other boards</h2>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Shooting in another city? See our{" "}

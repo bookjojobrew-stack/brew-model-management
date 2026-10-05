@@ -10,7 +10,8 @@ export type SitePath =
   | "/modeling-agency-ghana"
   | "/modeling-agency-south-africa"
   | "/modelling-agency-cape-town"
-  | "/modelling-agency-johannesburg";
+  | "/modelling-agency-johannesburg"
+  | "/casting-calendar";
 
 /** Inline text segment: plain text, a site page link, or a link to another post. */
 export type Seg = string | { text: string; to: SitePath } | { text: string; post: string };
@@ -331,7 +332,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "safw-aw27-johannesburg-model-casting-guide",
     category: "Industry News",
     title: "SAFW AW27 Comes to Hyde Park Corner: What Johannesburg Models Need to Know",
-    seoTitle: "SA Fashion Week AW27 Johannesburg (21-25 Oct 2026): Model Guide | Brew Journal",
+    seoTitle: "SA Fashion Week AW27 Johannesburg Model Castings (21-25 Oct 2026) | Brew",
     metaDescription:
       "South African Fashion Week AW27 runs 21 to 25 October 2026 at The Forum, Hyde Park Corner. How Johannesburg models can prepare for runway castings.",
     excerpt:
@@ -358,7 +359,10 @@ export const BLOG_POSTS: BlogPost[] = [
         h: "Why this season matters for models",
         p: [
           [
-            "Fashion week is one of the busiest moments of the year for runway models in Johannesburg. Designers cast for shows, fittings and presentations, and many brands use the same week to book lookbook and campaign work. Being represented by a ",
+            "Fashion week is one of the busiest moments of the year for runway models in Johannesburg, Sandton and Rosebank. All upcoming dates are in our ",
+            { text: "casting calendar", to: "/casting-calendar" },
+            ". ",
+            " Designers cast for shows, fittings and presentations, and many brands use the same week to book lookbook and campaign work. Being represented by a ",
             { text: "Johannesburg modelling agency", to: "/modelling-agency-johannesburg" },
             " means your card can reach casting teams directly.",
           ],
@@ -392,7 +396,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "accra-fashion-week-2026-casting-guide",
     category: "Industry News",
     title: "Accra Fashion Week 2026: December Dates and the Face of AFW Model Search",
-    seoTitle: "Accra Fashion Week 2026 (15-20 Dec): Model Casting Guide | Brew Journal",
+    seoTitle: "Accra Fashion Week 2026 Model Castings in Ghana (15-20 Dec) | Brew",
     metaDescription:
       "Accra Fashion Week returns 15 to 20 December 2026, with the Face of Accra Fashion Week model search. How Ghana models can prepare and get noticed.",
     excerpt:
@@ -411,7 +415,9 @@ export const BLOG_POSTS: BlogPost[] = [
         h: "The dates",
         p: [
           [
-            "Accra Fashion Week has confirmed its return for 15 to 20 December 2026, with runway shows and designer showcases in the heart of Accra. Designer applications have been announced through the official Accra Fashion Week website (source: Fashion GHANA, March and July 2026).",
+            "For models in Accra, Kumasi and across Ghana, this is the biggest runway casting of the year. Track it in our ",
+            { text: "casting calendar", to: "/casting-calendar" },
+            ". Accra Fashion Week has confirmed its return for 15 to 20 December 2026, with runway shows and designer showcases in the heart of Accra. Designer applications have been announced through the official Accra Fashion Week website (source: Fashion GHANA, March and July 2026).",
           ],
         ],
       },
@@ -450,22 +456,34 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "cape-town-summer-campaign-season-models",
     category: "Castings Advice",
-    title: "Cape Town Summer Shoot Season: How Models Can Book Campaign Work",
-    seoTitle: "Cape Town Summer Shoot Season for Models | Brew Journal",
+    title: "Cape Town Castings 2026: Week of Fashion, ApaChi Fashion Week and Summer Campaigns",
+    seoTitle: "Cape Town Model Castings 2026: Week of Fashion, ApaChi & Summer Shoots | Brew",
     metaDescription:
-      "Summer is Cape Town's busiest season for fashion and commercial shoots. How models can prepare for castings and book campaign work this season.",
+      "Cape Town modelling castings this season: Week of Fashion SS27 (12-17 Oct, Longkloof), ApaChi Fashion Week (7 Nov) and summer campaign shoots. How models can prepare.",
     excerpt:
-      "From late spring, international and local brands come to Cape Town to shoot. Here is how to be ready for castings this season.",
+      "Week of Fashion SS27 runs 12 to 17 October at Longkloof, ApaChi Fashion Week follows on 7 November, then summer campaign season. Here is how Cape Town models can prepare.",
     date: "2026-10-05",
     readMinutes: 4,
     cta: "apply",
     related: ["commercial-vs-high-fashion-modeling", "what-casting-directors-look-for"],
     takeaways: [
-      "Cape Town's summer light makes it a major location for campaign shoots.",
+      "Week of Fashion SS27 runs 12 to 17 October 2026 at the Longkloof Precinct.",
+      "ApaChi Fashion Week takes place on 7 November 2026 at Youngblood Art Gallery, Bree Street.",
+      "Summer campaign season follows, with castings often at short notice.",
       "Commercial castings value energy, natural expression and reliability.",
       "Keep digitals current and your availability up to date with your agency.",
     ],
     sections: [
+      {
+        h: "Confirmed Cape Town dates this season",
+        p: [
+          [
+            "Week of Fashion South Africa, which includes SA Menswear Week, the Womenswear Collections and the Global Fashion Graduate programme, shows its Spring/Summer 27 collections at the Longkloof Precinct in Cape Town from 12 to 17 October 2026, with more than 60 designers (source: Week of Fashion / SA Menswear Week). ApaChi Fashion Week 2026, \"The Vault\", follows on Saturday 7 November 2026 at Youngblood Art Gallery, 70-72 Bree Street (source: ApaChi Fashion Week ticket listing). See every date in our ",
+            { text: "model casting calendar", to: "/casting-calendar" },
+            ".",
+          ],
+        ],
+      },
       {
         h: "Why Cape Town gets busy",
         p: [
