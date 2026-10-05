@@ -1,12 +1,25 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { listPublicModels } from "@/lib/public.functions";
 import { ModelCard } from "@/components/site/ModelCard";
+import { notifyContactMessage } from "@/lib/notifications.functions";
 import type { PublicModel } from "@/lib/brew";
 
 const URL = "https://www.brewmodels.com/modeling-agency-ghana";
 const TITLE = "Model Agencies in Ghana | Brew Model Management, Accra";
 const DESCRIPTION =
-  "Looking for model agencies in Ghana? Brew Model Management is a modeling agency in Accra representing women, men and new faces for campaigns, editorial, runway and commercial work. Book a model or apply free.";
+  "Looking for model agencies in Ghana? Brew Model Management is a modeling agency in Accra representing women, men and new faces for campaigns, editorial, runway and commercial work across Accra, Kumasi, Takoradi, Tema and Cape Coast. Book a model or apply free.";
+
+const AREAS = [
+  { name: "Accra", detail: "Osu, East Legon, Airport Residential, Cantonments, Labadi" },
+  { name: "Tema", detail: "Community districts, harbour and industrial campaigns" },
+  { name: "Kumasi", detail: "Ashanti Region scouting and commercial bookings" },
+  { name: "Takoradi", detail: "Western Region editorial and events work" },
+  { name: "Cape Coast", detail: "Heritage, tourism and lifestyle productions" },
+  { name: "Tamale", detail: "Northern Region scouting and brand activations" },
+];
 
 const FAQS = [
   {
@@ -59,6 +72,15 @@ export const Route = createFileRoute("/modeling-agency-ghana")({
                 addressLocality: "Accra",
                 addressCountry: "GH",
               },
+              areaServed: [
+                { "@type": "Country", name: "Ghana" },
+                { "@type": "City", name: "Accra" },
+                { "@type": "City", name: "Tema" },
+                { "@type": "City", name: "Kumasi" },
+                { "@type": "City", name: "Takoradi" },
+                { "@type": "City", name: "Cape Coast" },
+                { "@type": "City", name: "Tamale" },
+              ],
               openingHoursSpecification: [
                 {
                   "@type": "OpeningHoursSpecification",
