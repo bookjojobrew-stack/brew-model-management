@@ -283,8 +283,8 @@ function GhanaContactForm() {
     const payload = {
       name: data["name"] ?? "",
       email: data["email"] ?? "",
-      category: "Ghana enquiry",
-      message: data["message"] ?? "",
+      category: "General enquiry",
+      message: `[Ghana page] ${data["message"] ?? ""}`,
     };
     const { error } = await supabase.from("contact_messages").insert(payload);
     if (error) {
