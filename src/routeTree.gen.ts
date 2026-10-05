@@ -26,6 +26,8 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as WorkRouteImport } from './routes/work'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as ModelsIndexRouteImport } from './routes/models.index'
 import { Route as ModelsSlugRouteImport } from './routes/models.$slug'
 import { Route as ApiPublicAccountDecisionRouteImport } from './routes/api/public/account-decision'
@@ -119,6 +121,16 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ModelsIndexRoute = ModelsIndexRouteImport.update({
   id: '/models/',
   path: '/models/',
@@ -169,7 +181,9 @@ export interface FileRoutesByFullPath {
   '/work': typeof WorkRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/models/$slug': typeof ModelsSlugRoute
+  '/blog/': typeof BlogIndexRoute
   '/models/': typeof ModelsIndexRoute
   '/api/public/account-decision': typeof ApiPublicAccountDecisionRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -193,7 +207,9 @@ export interface FileRoutesByTo {
   '/work': typeof WorkRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/models/$slug': typeof ModelsSlugRoute
+  '/blog': typeof BlogIndexRoute
   '/models': typeof ModelsIndexRoute
   '/api/public/account-decision': typeof ApiPublicAccountDecisionRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -219,7 +235,9 @@ export interface FileRoutesById {
   '/work': typeof WorkRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/models/$slug': typeof ModelsSlugRoute
+  '/blog/': typeof BlogIndexRoute
   '/models/': typeof ModelsIndexRoute
   '/api/public/account-decision': typeof ApiPublicAccountDecisionRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -245,7 +263,9 @@ export interface FileRouteTypes {
     | '/work'
     | '/admin'
     | '/dashboard'
+    | '/blog/$slug'
     | '/models/$slug'
+    | '/blog/'
     | '/models/'
     | '/api/public/account-decision'
     | '/lovable/email/auth/preview'
@@ -269,7 +289,9 @@ export interface FileRouteTypes {
     | '/work'
     | '/admin'
     | '/dashboard'
+    | '/blog/$slug'
     | '/models/$slug'
+    | '/blog'
     | '/models'
     | '/api/public/account-decision'
     | '/lovable/email/auth/preview'
@@ -294,7 +316,9 @@ export interface FileRouteTypes {
     | '/work'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
+    | '/blog/$slug'
     | '/models/$slug'
+    | '/blog/'
     | '/models/'
     | '/api/public/account-decision'
     | '/lovable/email/auth/preview'
@@ -318,7 +342,9 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   WorkRoute: typeof WorkRoute
+  BlogSlugRoute: typeof BlogSlugRoute
   ModelsSlugRoute: typeof ModelsSlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
   ModelsIndexRoute: typeof ModelsIndexRoute
   ApiPublicAccountDecisionRoute: typeof ApiPublicAccountDecisionRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -447,6 +473,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/models/': {
       id: '/models/'
       path: '/models'
@@ -521,7 +561,9 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   WorkRoute: WorkRoute,
+  BlogSlugRoute: BlogSlugRoute,
   ModelsSlugRoute: ModelsSlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
   ModelsIndexRoute: ModelsIndexRoute,
   ApiPublicAccountDecisionRoute: ApiPublicAccountDecisionRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
