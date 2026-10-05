@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
+import { BLOG_POSTS } from "@/lib/blog";
 
 const BASE_URL = "https://www.brewmodels.com";
 
@@ -27,6 +28,13 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/modelling-agency-cape-town", changefreq: "monthly", priority: "0.8" },
           { path: "/modelling-agency-johannesburg", changefreq: "monthly", priority: "0.8" },
           { path: "/how-to-become-a-model", changefreq: "monthly", priority: "0.7" },
+          { path: "/blog", changefreq: "weekly", priority: "0.7" },
+          ...BLOG_POSTS.map((p) => ({
+            path: `/blog/${p.slug}`,
+            lastmod: p.date,
+            changefreq: "monthly" as const,
+            priority: "0.6",
+          })),
         ];
 
         const { createClient } = await import("@supabase/supabase-js");

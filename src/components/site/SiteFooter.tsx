@@ -126,6 +126,9 @@ export function SiteFooter() {
             <Link to="/how-to-become-a-model" className="brew-eyebrow">
               How to Become a Model
             </Link>
+            <Link to="/blog" className="brew-eyebrow">
+              Journal
+            </Link>
             <Link to="/auth" className="brew-eyebrow">
               Agency Login
             </Link>
