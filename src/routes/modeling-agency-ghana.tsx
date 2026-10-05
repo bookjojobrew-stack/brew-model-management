@@ -64,7 +64,6 @@ export const Route = createFileRoute("/modeling-agency-ghana")({
               name: "Brew Model Management, Accra",
               description: DESCRIPTION,
               url: URL,
-              areaServed: { "@type": "Country", name: "Ghana" },
               telephone: "+233 53 5577 736",
               email: "info@brewmodels.com",
               address: {
@@ -138,8 +137,9 @@ function GhanaPage() {
           <h2 className="brew-display text-2xl">Booking models in Accra</h2>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
             Tell us the shoot dates, location, usage and budget, and we propose a shortlist with
-            digitals, measurements and rates. We work with local and visiting productions, and can
-            support castings, fittings and travel across Ghana.
+            digitals, measurements and rates. We work with local and visiting productions across
+            Osu, East Legon, Airport Residential and the wider capital, and can support castings,
+            fittings and travel across Ghana.
           </p>
         </div>
         <div>
