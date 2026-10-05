@@ -327,6 +327,187 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: "safw-aw27-johannesburg-model-casting-guide",
+    category: "Industry News",
+    title: "SAFW AW27 Comes to Hyde Park Corner: What Johannesburg Models Need to Know",
+    seoTitle: "SA Fashion Week AW27 Johannesburg (21-25 Oct 2026): Model Guide | Brew Journal",
+    metaDescription:
+      "South African Fashion Week AW27 runs 21 to 25 October 2026 at The Forum, Hyde Park Corner. How Johannesburg models can prepare for runway castings.",
+    excerpt:
+      "South African Fashion Week returns to Johannesburg from 21 to 25 October 2026. Here is how to be ready when castings and fittings start.",
+    date: "2026-10-05",
+    readMinutes: 4,
+    cta: "apply",
+    related: ["what-casting-directors-look-for", "how-to-take-model-digitals-on-your-phone"],
+    takeaways: [
+      "SAFW AW27 runs 21 to 25 October 2026 at The Forum, Hyde Park Corner.",
+      "The season follows SAFW's announced collaboration with Pierre Cardin.",
+      "Have fresh digitals and a confident runway walk ready now.",
+    ],
+    sections: [
+      {
+        h: "The dates and venue",
+        p: [
+          [
+            "South African Fashion Week has announced its AW27 Collections, taking place at The Forum, Hyde Park Corner, Johannesburg, from Tuesday 21 October to Sunday 25 October 2026. The line-up brings together established designers and a new generation showing for the first time, following SAFW's collaboration with Pierre Cardin (source: South African Fashion Week media release, September 2026).",
+          ],
+        ],
+      },
+      {
+        h: "Why this season matters for models",
+        p: [
+          [
+            "Fashion week is one of the busiest moments of the year for runway models in Johannesburg. Designers cast for shows, fittings and presentations, and many brands use the same week to book lookbook and campaign work. Being represented by a ",
+            { text: "Johannesburg modelling agency", to: "/modelling-agency-johannesburg" },
+            " means your card can reach casting teams directly.",
+          ],
+        ],
+      },
+      {
+        h: "How to prepare",
+        p: [
+          [
+            "Update your digitals so they show exactly how you look this month. Our guide on ",
+            { text: "taking model digitals on your phone", post: "how-to-take-model-digitals-on-your-phone" },
+            " covers the four shots every casting asks for. Practise your walk in the shoes you would wear on the runway, and read ",
+            { text: "what casting directors look for", post: "what-casting-directors-look-for" },
+            " before you go to any casting.",
+          ],
+        ],
+      },
+      {
+        h: "Not signed yet?",
+        p: [
+          [
+            "Applying to Brew is free. ",
+            { text: "Submit your application", to: "/become-a-model" },
+            " and our Johannesburg team will review it.",
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    slug: "accra-fashion-week-2026-casting-guide",
+    category: "Industry News",
+    title: "Accra Fashion Week 2026: December Dates and the Face of AFW Model Search",
+    seoTitle: "Accra Fashion Week 2026 (15-20 Dec): Model Casting Guide | Brew Journal",
+    metaDescription:
+      "Accra Fashion Week returns 15 to 20 December 2026, with the Face of Accra Fashion Week model search. How Ghana models can prepare and get noticed.",
+    excerpt:
+      "Accra Fashion Week returns from 15 to 20 December 2026, and the Face of Accra Fashion Week search is underway. Here is what aspiring models in Ghana should know.",
+    date: "2026-10-05",
+    readMinutes: 4,
+    cta: "apply",
+    related: ["first-test-shoot-preparation-guide", "african-models-global-fashion"],
+    takeaways: [
+      "Accra Fashion Week 2026 runs 15 to 20 December in Accra.",
+      "Face of Accra Fashion Week looks for discipline, personality and catwalk ability.",
+      "Start building clean digitals and test shots now.",
+    ],
+    sections: [
+      {
+        h: "The dates",
+        p: [
+          [
+            "Accra Fashion Week has confirmed its return for 15 to 20 December 2026, with runway shows and designer showcases in the heart of Accra. Designer applications have been announced through the official Accra Fashion Week website (source: Fashion GHANA, March and July 2026).",
+          ],
+        ],
+      },
+      {
+        h: "The Face of Accra Fashion Week",
+        p: [
+          [
+            "Alongside the shows, the Face of Accra Fashion Week competition is searching for Ghana's next runway talent. Organisers say it is about more than looks: contestants go through grooming, training, photoshoots and runway preparation before the grand finale during the week (source: Fashion GHANA, June 2026).",
+          ],
+        ],
+      },
+      {
+        h: "How to get ready",
+        p: [
+          [
+            "Casting teams want to see your natural look and how you move. Book a test shoot using our ",
+            { text: "first test shoot guide", post: "first-test-shoot-preparation-guide" },
+            ", and learn more about how agencies work locally on our ",
+            { text: "Ghana modeling agency page", to: "/modeling-agency-ghana" },
+            ".",
+          ],
+        ],
+      },
+      {
+        h: "Apply to Brew in Accra",
+        p: [
+          [
+            "Applying is free. ",
+            { text: "Send us your photos", to: "/become-a-model" },
+            " and our Accra team will be in touch if you are a fit.",
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    slug: "cape-town-summer-campaign-season-models",
+    category: "Castings Advice",
+    title: "Cape Town Summer Shoot Season: How Models Can Book Campaign Work",
+    seoTitle: "Cape Town Summer Shoot Season for Models | Brew Journal",
+    metaDescription:
+      "Summer is Cape Town's busiest season for fashion and commercial shoots. How models can prepare for castings and book campaign work this season.",
+    excerpt:
+      "From late spring, international and local brands come to Cape Town to shoot. Here is how to be ready for castings this season.",
+    date: "2026-10-05",
+    readMinutes: 4,
+    cta: "apply",
+    related: ["commercial-vs-high-fashion-modeling", "what-casting-directors-look-for"],
+    takeaways: [
+      "Cape Town's summer light makes it a major location for campaign shoots.",
+      "Commercial castings value energy, natural expression and reliability.",
+      "Keep digitals current and your availability up to date with your agency.",
+    ],
+    sections: [
+      {
+        h: "Why Cape Town gets busy",
+        p: [
+          [
+            "Long daylight hours, beaches and mountain backdrops make Cape Town one of the world's favourite locations for fashion, swimwear and lifestyle shoots during the Southern Hemisphere summer. Production companies cast models locally, often at short notice.",
+          ],
+        ],
+      },
+      {
+        h: "What these castings look for",
+        p: [
+          [
+            "Much of the season's work is commercial: catalogues, lifestyle campaigns and advertising. Read ",
+            { text: "commercial vs high fashion modeling", post: "commercial-vs-high-fashion-modeling" },
+            " to understand the difference, and prepare a relaxed, smiling set of digitals alongside your editorial shots.",
+          ],
+        ],
+      },
+      {
+        h: "Be easy to book",
+        p: [
+          [
+            "Clients choose models who respond fast and arrive on time. Keep your availability updated with your agency, and work with a ",
+            { text: "Cape Town modelling agency", to: "/modelling-agency-cape-town" },
+            " that knows the local production scene.",
+          ],
+        ],
+      },
+      {
+        h: "Join Brew in Cape Town",
+        p: [
+          [
+            "Applying is free. ",
+            { text: "Apply now", to: "/become-a-model" },
+            " or, if you are a brand planning a shoot, ",
+            { text: "book a model", to: "/book" },
+            ".",
+          ],
+        ],
+      },
+    ],
+  },
 ];
 
 export const getPost = (slug: string) => BLOG_POSTS.find((p) => p.slug === slug);
