@@ -1,12 +1,25 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { listPublicModels } from "@/lib/public.functions";
 import { ModelCard } from "@/components/site/ModelCard";
+import { notifyContactMessage } from "@/lib/notifications.functions";
 import type { PublicModel } from "@/lib/brew";
 
 const URL = "https://www.brewmodels.com/modeling-agency-ghana";
 const TITLE = "Model Agencies in Ghana | Brew Model Management, Accra";
 const DESCRIPTION =
-  "Looking for model agencies in Ghana? Brew Model Management is a modeling agency in Accra representing women, men and new faces for campaigns, editorial, runway and commercial work. Book a model or apply free.";
+  "Looking for model agencies in Ghana? Brew Model Management is a modeling agency in Accra representing women, men and new faces for campaigns, editorial, runway and commercial work across Accra, Kumasi, Takoradi, Tema and Cape Coast. Book a model or apply free.";
+
+const AREAS = [
+  { name: "Accra", detail: "Osu, East Legon, Airport Residential, Cantonments, Labadi" },
+  { name: "Tema", detail: "Community districts, harbour and industrial campaigns" },
+  { name: "Kumasi", detail: "Ashanti Region scouting and commercial bookings" },
+  { name: "Takoradi", detail: "Western Region editorial and events work" },
+  { name: "Cape Coast", detail: "Heritage, tourism and lifestyle productions" },
+  { name: "Tamale", detail: "Northern Region scouting and brand activations" },
+];
 
 const FAQS = [
   {
@@ -51,7 +64,6 @@ export const Route = createFileRoute("/modeling-agency-ghana")({
               name: "Brew Model Management, Accra",
               description: DESCRIPTION,
               url: URL,
-              areaServed: { "@type": "Country", name: "Ghana" },
               telephone: "+233 53 5577 736",
               email: "info@brewmodels.com",
               address: {
@@ -59,6 +71,15 @@ export const Route = createFileRoute("/modeling-agency-ghana")({
                 addressLocality: "Accra",
                 addressCountry: "GH",
               },
+              areaServed: [
+                { "@type": "Country", name: "Ghana" },
+                { "@type": "City", name: "Accra" },
+                { "@type": "City", name: "Tema" },
+                { "@type": "City", name: "Kumasi" },
+                { "@type": "City", name: "Takoradi" },
+                { "@type": "City", name: "Cape Coast" },
+                { "@type": "City", name: "Tamale" },
+              ],
               openingHoursSpecification: [
                 {
                   "@type": "OpeningHoursSpecification",
@@ -116,8 +137,9 @@ function GhanaPage() {
           <h2 className="brew-display text-2xl">Booking models in Accra</h2>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
             Tell us the shoot dates, location, usage and budget, and we propose a shortlist with
-            digitals, measurements and rates. We work with local and visiting productions, and can
-            support castings, fittings and travel across Ghana.
+            digitals, measurements and rates. We work with local and visiting productions across
+            Osu, East Legon, Airport Residential and the wider capital, and can support castings,
+            fittings and travel across Ghana.
           </p>
         </div>
         <div>
@@ -149,6 +171,22 @@ function GhanaPage() {
         </div>
       </div>
 
+      <section className="mt-20 border-t border-border pt-12">
+        <h2 className="brew-display text-3xl md:text-4xl">Where we work in Ghana</h2>
+        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+          Brew Model Management books models and scouts new faces across Ghana. Our Accra office
+          coordinates productions, castings and modelling jobs in every region below.
+        </p>
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {AREAS.map((a) => (
+            <div key={a.name} className="border border-border p-6">
+              <h3 className="brew-display text-xl">{a.name}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{a.detail}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {accra.length > 0 && (
         <section className="mt-20 border-t border-border pt-12">
           <h2 className="brew-display text-3xl md:text-4xl">Models based in Accra</h2>
@@ -172,6 +210,15 @@ function GhanaPage() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="mt-20 border-t border-border pt-12">
+        <h2 className="brew-display text-3xl md:text-4xl">Contact our Accra office</h2>
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          Booking a model, planning a campaign or asking about representation in Ghana? Send us a
+          message and the Accra team will reply. Submitting an enquiry is free.
+        </p>
+        <GhanaContactForm />
       </section>
 
       <section className="mt-20 grid gap-8 border-t border-border pt-12 md:grid-cols-3">
@@ -219,5 +266,68 @@ function GhanaPage() {
         </Link>
       </div>
     </main>
+  );
+}
+
+const field =
+  "h-12 w-full border border-border bg-background px-4 text-sm outline-none focus:border-foreground";
+
+function GhanaContactForm() {
+  const [busy, setBusy] = useState(false);
+
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    setBusy(true);
+    const payload = {
+      name: data["name"] ?? "",
+      email: data["email"] ?? "",
+      category: "General enquiry",
+      message: `[Ghana page] ${data["message"] ?? ""}`,
+    };
+    const { error } = await supabase.from("contact_messages").insert(payload);
+    if (error) {
+      setBusy(false);
+      toast.error("Message could not be sent. Please try again.");
+      return;
+    }
+    try {
+      await notifyContactMessage({ data: payload });
+    } catch {
+      // stored in the database even if the notification email fails
+    }
+    setBusy(false);
+    form.reset();
+    toast.success("Thank you, our Accra team will be in touch shortly.");
+  };
+
+  return (
+    <form onSubmit={onSubmit} className="mt-8 flex max-w-xl flex-col gap-4">
+      <input name="name" required placeholder="Full name" aria-label="Full name" className={field} />
+      <input
+        name="email"
+        type="email"
+        required
+        placeholder="Email"
+        aria-label="Email"
+        className={field}
+      />
+      <textarea
+        name="message"
+        required
+        rows={5}
+        placeholder="Tell us about your booking, campaign or question"
+        aria-label="Message"
+        className="w-full border border-border bg-background p-4 text-sm outline-none focus:border-foreground"
+      />
+      <button
+        type="submit"
+        disabled={busy}
+        className="inline-flex h-12 items-center justify-center bg-foreground px-8 brew-eyebrow text-background disabled:opacity-50"
+      >
+        {busy ? "Sending…" : "Send message"}
+      </button>
+    </form>
   );
 }
