@@ -6,7 +6,7 @@ import type { PublicModel } from "@/lib/brew";
 const URL = "https://www.brewmodels.com/how-to-become-a-model";
 const TITLE = "How to Become a Model in Ghana and South Africa | Brew";
 const DESCRIPTION =
-  "A practical guide to becoming a model in Accra, Cape Town and Johannesburg: the photos you need, measurements, how to get scouted on Instagram, how to get signed by an agency, and how to apply to Brew Model Management for free.";
+  "A practical guide to becoming a model in Accra, Cape Town and Johannesburg: the photos you need, measurements, how to get scouted on Instagram, how to get signed by an agency, and how to apply to Brew Model Management.";
 
 const STEPS = [
   {
@@ -23,7 +23,7 @@ const STEPS = [
   },
   {
     h: "4. Apply online",
-    p: "Submit your digitals, age, measurements and contact details. At Brew this takes a few minutes and is completely free.",
+    p: "Submit your digitals, age, measurements and contact details. At Brew this takes a few minutes, with no fees for models applying outside Ghana.",
   },
   {
     h: "5. Build your portfolio",
@@ -42,14 +42,14 @@ const SCOUTING_METHODS = [
   },
   {
     h: "Apply directly",
-    p: "You do not need to wait to be found. Our Become a Model form is open every day, and every application is reviewed by our team. Applying is free.",
+    p: "You do not need to wait to be found. Our Become a Model form is open every day, and every application is reviewed by our team.",
   },
 ];
 
 const FAQS = [
   {
     q: "How to become a model",
-    a: "Start with simple, unedited digitals in daylight, know your measurements, and apply to a legitimate agency that does not charge you to join. Brew reviews applications from Accra, Cape Town and Johannesburg for free.",
+    a: "Start with simple, unedited digitals in daylight, know your measurements, and apply to a legitimate agency that does not charge you to join. Brew reviews applications from Accra, Cape Town and Johannesburg; fees only apply to models applying or working in Ghana.",
   },
   {
     q: "How to become a model with no experience",
@@ -89,7 +89,7 @@ const FAQS = [
   },
   {
     q: "Do I have to pay to join Brew Model Management?",
-    a: "No. Applying, auditioning and joining are all free. A genuine agency earns from the work it books for you, never from a fee to be seen. If anyone asks you for an upfront payment, walk away.",
+    a: "Brew Model Management does not charge any fees to models applying from outside Ghana, including South Africa and international applicants. Fees only apply to models applying in Ghana or working in Ghana.",
   },
   {
     q: "Can men apply?",
@@ -162,7 +162,7 @@ function GuidePage() {
         portfolios we build.
       </p>
       <p className="mt-6 brew-eyebrow text-muted-foreground">
-        Applying to Brew is completely free. Be cautious of anyone who asks for an upfront fee.
+        Brew takes no fees from models applying outside Ghana. Fees only apply to models applying or working in Ghana.
       </p>
 
       <ol className="mt-16 space-y-10 border-t border-border pt-12">
@@ -194,7 +194,7 @@ function GuidePage() {
         </div>
         <div className="mt-8">
           <Link to="/become-a-model" className="inline-flex h-12 items-center justify-center bg-foreground px-8 brew-eyebrow text-background">
-            Apply to be scouted for free
+            Apply to be scouted
           </Link>
         </div>
       </section>
@@ -268,7 +268,7 @@ function GuidePage() {
 
       <div className="mt-16">
         <Link to="/become-a-model" className="inline-flex h-12 items-center justify-center bg-foreground px-8 brew-eyebrow text-background">
-          Apply for free
+          Apply now
         </Link>
       </div>
     </main>

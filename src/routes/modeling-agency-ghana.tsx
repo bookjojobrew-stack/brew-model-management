@@ -10,7 +10,7 @@ import type { PublicModel } from "@/lib/brew";
 const URL = "https://www.brewmodels.com/modeling-agency-ghana";
 const TITLE = "Model Agencies in Ghana | Brew Model Management, Accra";
 const DESCRIPTION =
-  "Looking for model agencies in Ghana? Brew Model Management is a modeling agency in Accra representing women, men and new faces for campaigns, editorial, runway and commercial work across Accra, Kumasi, Takoradi, Tema and Cape Coast. Book a model or apply free.";
+  "Looking for model agencies in Ghana? Brew Model Management is a modeling agency in Accra representing women, men and new faces for campaigns, editorial, runway and commercial work across Accra, Kumasi, Takoradi, Tema and Cape Coast. Book a model or apply online.";
 
 const AREAS = [
   { name: "Accra", detail: "Osu, East Legon, Airport Residential, Cantonments, Labadi" },
@@ -24,11 +24,11 @@ const AREAS = [
 const FAQS = [
   {
     q: "Which model agencies in Ghana are taking new faces?",
-    a: "Brew Model Management scouts new faces across Accra, Kumasi and Takoradi all year. Applying is free: send a clear headshot, a full-length photo, your age and your measurements.",
+    a: "Brew Model Management scouts new faces across Accra, Kumasi and Takoradi all year. Send a clear headshot, a full-length photo, your age and your measurements.",
   },
   {
     q: "How do I join a modeling agency in Ghana?",
-    a: "Apply online through our Become a Model form. A real agency in Ghana never charges you to join or register; it earns commission from the paid work it books for you.",
+    a: "Apply online through our Become a Model form. Fees apply to models applying in Ghana or working in Ghana; models applying from outside Ghana pay no fees.",
   },
   {
     q: "How do I book a model in Accra?",
@@ -146,7 +146,7 @@ function GhanaPage() {
           <h2 className="brew-display text-2xl">Model scouting in Ghana</h2>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
             We are always looking for new faces in Accra, Kumasi, Takoradi and across the country.
-            Applying is free: send clean digitals, your measurements and your contact details, and
+            Send clean digitals, your measurements and your contact details, and
             our scouting team reviews every submission.
           </p>
         </div>
