@@ -24,7 +24,7 @@ const AREAS = [
 const FAQS = [
   {
     q: "Which model agencies in Ghana are taking new faces?",
-    a: "Brew Model Management scouts new faces across Accra, Kumasi and Takoradi all year. Applying is free: send a clear headshot, a full-length photo, your age and your measurements.",
+    a: "Brew Model Management scouts new faces across Accra, Kumasi and Takoradi all year. Send a clear headshot, a full-length photo, your age and your measurements.",
   },
   {
     q: "How do I join a modeling agency in Ghana?",
@@ -146,7 +146,7 @@ function GhanaPage() {
           <h2 className="brew-display text-2xl">Model scouting in Ghana</h2>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
             We are always looking for new faces in Accra, Kumasi, Takoradi and across the country.
-            Applying is free: send clean digitals, your measurements and your contact details, and
+            Send clean digitals, your measurements and your contact details, and
             our scouting team reviews every submission.
           </p>
         </div>
