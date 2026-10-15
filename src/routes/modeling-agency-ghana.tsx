@@ -10,7 +10,7 @@ import type { PublicModel } from "@/lib/brew";
 const URL = "https://www.brewmodels.com/modeling-agency-ghana";
 const TITLE = "Model Agencies in Ghana | Brew Model Management, Accra";
 const DESCRIPTION =
-  "Looking for model agencies in Ghana? Brew Model Management is a modeling agency in Accra representing women, men and new faces for campaigns, editorial, runway and commercial work across Accra, Kumasi, Takoradi, Tema and Cape Coast. Book a model or apply free.";
+  "Looking for model agencies in Ghana? Brew Model Management is a modeling agency in Accra representing women, men and new faces for campaigns, editorial, runway and commercial work across Accra, Kumasi, Takoradi, Tema and Cape Coast. Book a model or apply online.";
 
 const AREAS = [
   { name: "Accra", detail: "Osu, East Legon, Airport Residential, Cantonments, Labadi" },
