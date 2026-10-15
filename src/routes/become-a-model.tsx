@@ -167,8 +167,9 @@ function ApplyPage() {
         <div>
           <input name="phone" placeholder="Phone" aria-label="Phone" className={field} />
           <p className="mt-2 text-xs text-muted-foreground">
-            Applying is free. We never charge applicants, send premium SMS, or bill your mobile
-            account, your number is only used to contact you about your application.
+            Brew Models does not charge any fees to models applying from outside Ghana. Fees only
+            apply to models applying in Ghana or working in Ghana. We never send premium SMS or bill
+            your mobile account; your number is only used to contact you about your application.
           </p>
         </div>
         <input

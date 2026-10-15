@@ -89,7 +89,7 @@ const FAQS = [
   },
   {
     q: "Do I have to pay to join Brew Model Management?",
-    a: "No. Applying, auditioning and joining are all free. A genuine agency earns from the work it books for you, never from a fee to be seen. If anyone asks you for an upfront payment, walk away.",
+    a: "Brew Model Management does not charge any fees to models applying from outside Ghana, including South Africa and international applicants. Fees only apply to models applying in Ghana or working in Ghana.",
   },
   {
     q: "Can men apply?",
@@ -162,7 +162,7 @@ function GuidePage() {
         portfolios we build.
       </p>
       <p className="mt-6 brew-eyebrow text-muted-foreground">
-        Applying to Brew is completely free. Be cautious of anyone who asks for an upfront fee.
+        Brew takes no fees from models applying outside Ghana. Fees only apply to models applying or working in Ghana.
       </p>
 
       <ol className="mt-16 space-y-10 border-t border-border pt-12">

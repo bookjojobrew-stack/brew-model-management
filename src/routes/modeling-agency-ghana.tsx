@@ -28,7 +28,7 @@ const FAQS = [
   },
   {
     q: "How do I join a modeling agency in Ghana?",
-    a: "Apply online through our Become a Model form. A real agency in Ghana never charges you to join or register; it earns commission from the paid work it books for you.",
+    a: "Apply online through our Become a Model form. Fees apply to models applying in Ghana or working in Ghana; models applying from outside Ghana pay no fees.",
   },
   {
     q: "How do I book a model in Accra?",
