@@ -28,7 +28,11 @@ const FAQS = [
   },
   {
     q: "How do I join a modeling agency in Ghana?",
-    a: "Apply online through our Become a Model form. Fees apply to models applying in Ghana or working in Ghana; models applying from outside Ghana pay no fees.",
+    a: "Apply online through our Become a Model form. Models applying or working in Ghana pay a fee of GHS 600; models applying from outside Ghana pay no fees.",
+  },
+  {
+    q: "What are the fees for models joining in Ghana?",
+    a: "For models applying or working in Ghana, the fee is GHS 600. Models applying from outside Ghana, including South Africa and international applicants, pay no fees.",
   },
   {
     q: "How do I book a model in Accra?",
@@ -147,7 +151,8 @@ function GhanaPage() {
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
             We are always looking for new faces in Accra, Kumasi, Takoradi and across the country.
             Send clean digitals, your measurements and your contact details, and
-            our scouting team reviews every submission.
+            our scouting team reviews every submission. Models applying or working in Ghana pay a
+            fee of GHS 600. Models applying from outside Ghana pay no fees.
           </p>
         </div>
         <div>
