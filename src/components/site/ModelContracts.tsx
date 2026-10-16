@@ -38,21 +38,21 @@ export function ModelContracts({ modelId, viewerRole }: { modelId: string; viewe
   const [body, setBody] = useState("");
   const [saving, setSaving] = useState(false);
 
-  async function create() {
-    if (!title.trim() || !body.trim()) return toast.error("Add a title and the contract text.");
+  async function create(): Promise<void> {
+    if (!title.trim() || !body.trim()) { toast.error("Add a title and the contract text."); return; }
     setSaving(true);
     const { error } = await supabase.from("model_contracts").insert({ model_id: modelId, title: title.trim(), body: body.trim() });
     setSaving(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setBody("");
     toast.success("Contract sent to the model's portal.");
     refresh();
   }
 
-  async function remove(id: string) {
+  async function remove(id: string): Promise<void> {
     if (!confirm("Delete this contract?")) return;
     const { error } = await supabase.from("model_contracts").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     refresh();
   }
 
@@ -82,11 +82,11 @@ function ContractCard({ c, viewerRole, onChange, onDelete }: { c: Contract; view
   const [busy, setBusy] = useState(false);
   const signed = c.status === "signed";
 
-  async function sign() {
+  async function sign(): Promise<void> {
     setBusy(true);
     const { error } = await supabase.rpc("sign_model_contract", { _contract_id: c.id, _name: name });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Contract signed. Thank you!");
     onChange();
   }
