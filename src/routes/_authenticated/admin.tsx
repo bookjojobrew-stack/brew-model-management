@@ -965,6 +965,63 @@ function AdminDashboard() {
         )}
       </Section>
 
+      <Section title="Casting calendar" show={view === "castings"}>
+        <form onSubmit={addCasting} className="grid gap-3 border border-border p-5 md:grid-cols-3">
+          <input name="title" required placeholder="Casting title, e.g. Swimwear campaign casting" aria-label="Casting title" className={fieldClass} />
+          <input name="client" placeholder="Client (optional)" aria-label="Client" className={fieldClass} />
+          <select name="country" aria-label="Country" defaultValue="Ghana" className={fieldClass}>
+            <option value="Ghana">Ghana</option>
+            <option value="South Africa">South Africa</option>
+          </select>
+          <input name="location" placeholder="Venue / city, e.g. Osu, Accra" aria-label="Location" className={fieldClass} />
+          <input name="casting_date" type="date" required aria-label="Casting date" className={fieldClass} />
+          <input name="end_date" type="date" aria-label="End date (optional)" className={fieldClass} />
+          <input name="criteria" placeholder="Criteria, e.g. Women 18-25, height 175cm+" aria-label="Casting criteria" className={`${fieldClass} md:col-span-2`} />
+          <label className="flex min-h-[44px] items-center gap-3 text-sm">
+            <input type="checkbox" name="published" defaultChecked /> Publish to Ghana page and model portals
+          </label>
+          <textarea name="description" rows={3} placeholder="Details for models (optional)" aria-label="Description" className="w-full border border-border bg-background p-3 text-sm outline-none focus:border-foreground md:col-span-3" />
+          <button type="submit" disabled={busy} className={`${btnClass} md:col-span-3`}>
+            {busy ? "Saving…" : "Add casting"}
+          </button>
+        </form>
+
+        {data.castings.length === 0 ? (
+          <Empty>No castings listed yet.</Empty>
+        ) : (
+          <Table head={["Date", "Casting", "Location", "Status", ""]}>
+            {data.castings.map((c) => (
+              <tr key={c.id} className="border-t border-border">
+                <Td>{c.casting_date}{c.end_date && c.end_date !== c.casting_date ? ` → ${c.end_date}` : ""}</Td>
+                <Td>{c.title}{c.client ? `, ${c.client}` : ""}</Td>
+                <Td>{[c.location, c.country].filter(Boolean).join(", ") || "-"}</Td>
+                <Td className="text-xs uppercase tracking-[0.15em]">{c.published ? "Published" : "Draft"}</Td>
+                <Td>
+                  <div className="flex flex-wrap gap-4">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => toggleCasting(c.id, !c.published)}
+                      className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                    >
+                      {c.published ? "Unpublish" : "Publish"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => deleteCasting(c.id)}
+                      className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] underline underline-offset-4 opacity-70"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </Td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Section>
+
       <Section title="Model inbox" show={view === "models"}>
         {models.length === 0 ? (
           <Empty>Add a model profile to start a conversation.</Empty>
