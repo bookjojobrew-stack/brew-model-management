@@ -4,19 +4,19 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { sendWelcomeEmail } from "@/lib/notifications.functions";
-import { markAccountVerified, submitAccountRequest } from "@/lib/accounts.functions";
+import { markAccountVerified } from "@/lib/accounts.functions";
 
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Agency Login | Brew Model Management" },
+      { title: "Model Login | Brew Model Management" },
       {
         name: "description",
-        content: "Secure sign-in for Brew Model Management models, staff and administrators.",
+        content: "Secure sign-in for signed models of Brew Model Management.",
       },
-      { property: "og:title", content: "Agency Login | Brew Model Management" },
-      { property: "og:description", content: "Access the Brew management dashboard." },
+      { property: "og:title", content: "Model Login | Brew Model Management" },
+      { property: "og:description", content: "Access the Brew model dashboard." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -26,8 +26,7 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
-  const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
-  const register = useServerFn(submitAccountRequest);
+  const [mode, setMode] = useState<"signin" | "forgot">("signin");
   const markVerified = useServerFn(markAccountVerified);
 
   const routeByRole = async () => {
@@ -78,29 +77,6 @@ function AuthPage() {
       return;
     }
 
-    if (mode === "signup") {
-      try {
-        const result = await register({
-          data: {
-            full_name: d["full_name"] ?? "",
-            email: d["email"]!,
-            password: d["password"]!,
-          },
-        });
-        setBusy(false);
-        if (!result.ok) {
-          toast.error(result.message);
-          return;
-        }
-        toast.success(result.message);
-        setMode("signin");
-      } catch {
-        setBusy(false);
-        toast.error("Registration failed. Please try again.");
-      }
-      return;
-    }
-
     const { error } = await supabase.auth.signInWithPassword({
       email: d["email"]!,
       password: d["password"]!,
@@ -127,42 +103,26 @@ function AuthPage() {
     <main className="flex min-h-screen items-center justify-center bg-background px-5">
       <form onSubmit={onSubmit} className="w-full max-w-sm">
         <h1 className="brew-display text-3xl">
-          {mode === "signin"
-            ? "Agency Login"
-            : mode === "signup"
-              ? "Create Account"
-              : "Forgot Password"}
+          {mode === "signin" ? "Model Login" : "Forgot Password"}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {mode === "signin"
-            ? "Models, staff and administrators."
-            : mode === "signup"
-              ? "For models joining the Brew roster. Registrations are reviewed by the agency, once approved, we email you a verification link to activate your account."
-              : "Enter the email on your account and we will send you a link to set a new password."}
+            ? "For signed models on the Brew roster."
+            : "Enter the email on your account and we will send you a link to set a new password."}
         </p>
         <p className="mt-4 border border-border bg-muted/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-          This portal is reserved exclusively for signed models, staff and
-          administrators of Brew Model Management. It is not open to the public.
-          Authorised access only, unauthorised attempts to sign in are logged.
+          This portal is reserved exclusively for signed models of Brew Model
+          Management. Accounts are created by the agency, there is no public
+          registration. Unauthorised attempts to sign in are logged.
         </p>
 
-
-        {mode === "signup" && (
-          <input
-            name="full_name"
-            required
-            placeholder="Full name"
-            aria-label="Full name"
-            className={`mt-8 ${field}`}
-          />
-        )}
         <input
           name="email"
           type="email"
           required
           placeholder="Email"
           aria-label="Email"
-          className={mode === "signup" ? `mt-3 ${field}` : `mt-8 ${field}`}
+          className={`mt-8 ${field}`}
         />
         {mode !== "forgot" && (
           <input
@@ -180,13 +140,7 @@ function AuthPage() {
           disabled={busy}
           className="mt-6 inline-flex h-12 w-full items-center justify-center bg-foreground brew-eyebrow text-background disabled:opacity-50"
         >
-          {busy
-            ? "Please wait…"
-            : mode === "signin"
-              ? "Sign in"
-              : mode === "signup"
-                ? "Create account"
-                : "Send reset link"}
+          {busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Send reset link"}
         </button>
 
         {mode === "signin" && (
@@ -199,13 +153,15 @@ function AuthPage() {
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-          className="mt-4 w-full text-center text-xs uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4"
-        >
-          {mode === "signin" ? "New model? Create an account" : "Back to sign in"}
-        </button>
+        {mode === "forgot" && (
+          <button
+            type="button"
+            onClick={() => setMode("signin")}
+            className="mt-4 w-full text-center text-xs uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4"
+          >
+            Back to sign in
+          </button>
+        )}
       </form>
     </main>
   );
