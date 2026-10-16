@@ -183,6 +183,63 @@ const dashboardUpdateSchema = z.object({
   detail: z.string().max(1000).optional(),
 })
 
+const applicationDecisionSchema = z.object({
+  application_id: z.string().uuid(),
+  decision: z.enum(['approved', 'rejected']),
+  model_id: z.string().uuid().optional(),
+  detail: z.string().max(1000).optional(),
+})
+
+/** Admin-only: email the applicant their decision and post it to their portal inbox. */
+export const notifyApplicationDecision = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => applicationDecisionSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    const { data: roles } = await context.supabase.from('user_roles').select('role')
+    const isStaff = (roles ?? []).some((r) => r.role === 'admin' || r.role === 'staff')
+    if (!isStaff) return { sent: false as const }
+
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { data: app } = await supabaseAdmin
+      .from('applications')
+      .select('id, full_name, email')
+      .eq('id', data.application_id)
+      .maybeSingle()
+    if (!app?.email) return { sent: false as const }
+
+    const { sendTemplateEmail } = await import('./email-templates/send-email')
+    try {
+      await sendTemplateEmail(
+        data.decision === 'approved' ? 'application-approved' : 'application-rejected',
+        app.email,
+        {
+          templateData: { full_name: app.full_name ?? '', detail: data.detail ?? '' },
+          idempotencyKey: `application-${data.decision}-${app.id}`,
+        },
+      )
+    } catch (error) {
+      console.error('application decision email failed', error)
+      return { sent: false as const }
+    }
+
+    // Post the same decision to the model's portal inbox when a profile exists.
+    if (data.model_id) {
+      const body =
+        data.decision === 'approved'
+          ? 'Congratulations, your application to join Brew Model Management has been approved. Welcome to the board.'
+          : 'Thank you for your application. After careful review, we are not able to offer you representation at this time. You are welcome to apply again in the future.'
+      await supabaseAdmin.from('messages').insert({
+        model_id: data.model_id,
+        sender_role: 'admin',
+        sender_id: context.userId,
+        sender_name: 'Brew Agency',
+        body: data.detail ? `${body} ${data.detail}` : body,
+      })
+    }
+
+    return { sent: true as const }
+  })
+
 /** Admin-only: email a model when their dashboard is updated with new information. */
 export const notifyModelDashboardUpdate = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
