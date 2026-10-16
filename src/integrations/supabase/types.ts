@@ -262,6 +262,54 @@ export type Database = {
           },
         ]
       }
+      castings: {
+        Row: {
+          casting_date: string
+          client: string | null
+          country: string
+          created_at: string
+          criteria: string | null
+          description: string | null
+          end_date: string | null
+          id: string
+          location: string | null
+          published: boolean
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          casting_date: string
+          client?: string | null
+          country?: string
+          created_at?: string
+          criteria?: string | null
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          location?: string | null
+          published?: boolean
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          casting_date?: string
+          client?: string | null
+          country?: string
+          created_at?: string
+          criteria?: string | null
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          location?: string | null
+          published?: boolean
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       contact_messages: {
         Row: {
           category: string
