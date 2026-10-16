@@ -129,9 +129,6 @@ export function SiteFooter() {
             <Link to="/blog" className="brew-eyebrow">
               Journal
             </Link>
-            <Link to="/auth" className="brew-eyebrow">
-              Agency Login
-            </Link>
           </div>
         </div>
       </div>
