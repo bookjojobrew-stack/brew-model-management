@@ -1,0 +1,1 @@
+CREATE POLICY "models read own bookings" ON public.bookings FOR SELECT TO authenticated USING (model_id IS NOT NULL AND model_id = public.current_model_id());

@@ -81,7 +81,9 @@ function ApplyPage() {
     }
 
 
+    const { data: authData } = await supabase.auth.getUser();
     const { error } = await supabase.from("applications").insert({
+      user_id: authData.user?.id ?? null,
       full_name: d["full_name"] ?? "",
       email: d["email"] ?? "",
       phone: d["phone"] || null,

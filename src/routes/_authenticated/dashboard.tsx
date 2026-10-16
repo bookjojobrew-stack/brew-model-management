@@ -65,10 +65,10 @@ function ModelDashboard() {
         .eq("user_id", userId)
         .maybeSingle();
 
-      if (!me.data) return { me: null, jobs: [], payments: [], messages: [] };
+      if (!me.data) return { me: null, jobs: [], payments: [], messages: [], applications: [], bookings: [] };
       const modelId = me.data.id;
 
-      const [jobs, payments, messages] = await Promise.all([
+      const [jobs, payments, messages, applications, bookings] = await Promise.all([
         supabase.from("jobs").select("*").eq("model_id", modelId).order("job_date", { ascending: true }),
         supabase.from("payments").select("*").eq("model_id", modelId).order("created_at", { ascending: false }),
         supabase
@@ -76,12 +76,24 @@ function ModelDashboard() {
           .select("id, sender_role, sender_name, body, read_at, created_at")
           .eq("model_id", modelId)
           .order("created_at", { ascending: true }),
+        supabase
+          .from("applications")
+          .select("id, full_name, status, created_at, city, country")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("bookings")
+          .select("id, reference, company, project_type, shoot_date, shoot_location, status, created_at")
+          .eq("model_id", modelId)
+          .order("created_at", { ascending: false }),
       ]);
       return {
         me: me.data,
         jobs: jobs.data ?? [],
         payments: payments.data ?? [],
         messages: messages.data ?? [],
+        applications: applications.data ?? [],
+        bookings: bookings.data ?? [],
       };
     },
     refetchInterval: 15000,
@@ -208,6 +220,42 @@ function ModelDashboard() {
 
 
 
+
+      <Section title="My applications">
+        {(data.applications ?? []).length === 0 ? (
+          <Empty>No applications linked to this account.</Empty>
+        ) : (
+          <Table head={["Submitted", "Name", "Location", "Status"]}>
+            {(data.applications ?? []).map((a) => (
+              <tr key={a.id} className="border-t border-border">
+                <Td>{a.created_at.slice(0, 10)}</Td>
+                <Td>{a.full_name}</Td>
+                <Td>{[a.city, a.country].filter(Boolean).join(", ") || "-"}</Td>
+                <Td className="uppercase tracking-[0.15em] text-xs">{a.status}</Td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Section>
+
+      <Section title="Booking enquiries">
+        {(data.bookings ?? []).length === 0 ? (
+          <Empty>No booking enquiries assigned to you yet.</Empty>
+        ) : (
+          <Table head={["Date", "Company", "Project", "Shoot date", "Location", "Status"]}>
+            {(data.bookings ?? []).map((b) => (
+              <tr key={b.id} className="border-t border-border">
+                <Td>{b.created_at.slice(0, 10)}</Td>
+                <Td>{b.company}</Td>
+                <Td>{b.project_type ?? "-"}</Td>
+                <Td>{b.shoot_date ?? "TBC"}</Td>
+                <Td>{b.shoot_location ?? "-"}</Td>
+                <Td className="uppercase tracking-[0.15em] text-xs">{b.status}</Td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Section>
 
       <Section title="Upcoming shoots">
         {upcoming.length === 0 ? (
