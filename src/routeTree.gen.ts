@@ -33,6 +33,7 @@ import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as ModelsIndexRouteImport } from './routes/models.index'
 import { Route as ModelsSlugRouteImport } from './routes/models.$slug'
 import { Route as ApiPublicAccountDecisionRouteImport } from './routes/api/public/account-decision'
+import { Route as AuthenticatedAdminModelsIdRouteImport } from './routes/_authenticated/admin_.models.$id'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -159,6 +160,12 @@ const ApiPublicAccountDecisionRoute =
     path: '/api/public/account-decision',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AuthenticatedAdminModelsIdRoute =
+  AuthenticatedAdminModelsIdRouteImport.update({
+    id: '/admin_/models/$id',
+    path: '/admin/models/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -200,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/models/': typeof ModelsIndexRoute
   '/api/public/account-decision': typeof ApiPublicAccountDecisionRoute
+  '/admin/models/$id': typeof AuthenticatedAdminModelsIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -228,6 +236,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/models': typeof ModelsIndexRoute
   '/api/public/account-decision': typeof ApiPublicAccountDecisionRoute
+  '/admin/models/$id': typeof AuthenticatedAdminModelsIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -258,6 +267,7 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/models/': typeof ModelsIndexRoute
   '/api/public/account-decision': typeof ApiPublicAccountDecisionRoute
+  '/_authenticated/admin_/models/$id': typeof AuthenticatedAdminModelsIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -288,6 +298,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/models/'
     | '/api/public/account-decision'
+    | '/admin/models/$id'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -316,6 +327,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/models'
     | '/api/public/account-decision'
+    | '/admin/models/$id'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -345,6 +357,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/models/'
     | '/api/public/account-decision'
+    | '/_authenticated/admin_/models/$id'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -548,6 +561,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAccountDecisionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin_/models/$id': {
+      id: '/_authenticated/admin_/models/$id'
+      path: '/admin/models/$id'
+      fullPath: '/admin/models/$id'
+      preLoaderRoute: typeof AuthenticatedAdminModelsIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -575,11 +595,13 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedAdminModelsIdRoute: typeof AuthenticatedAdminModelsIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedAdminModelsIdRoute: AuthenticatedAdminModelsIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

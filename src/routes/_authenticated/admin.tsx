@@ -1516,7 +1516,11 @@ function AdminDashboard() {
             <Table head={["Model", "Linked account", "", ""]}>
               {models.map((m) => (
                 <tr key={m.id} className="border-t border-border">
-                  <Td>{m.name}</Td>
+                  <Td>
+                    <Link to="/admin/models/$id" params={{ id: m.id }} className="underline underline-offset-4">
+                      {m.name}
+                    </Link>
+                  </Td>
                   <Td>{accountLabel(m.user_id)}</Td>
                   <Td>
                     {m.user_id ? (
