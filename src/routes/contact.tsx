@@ -29,7 +29,15 @@ export const Route = createFileRoute("/contact")({
 const field =
   "h-12 w-full border border-border bg-background px-4 text-sm outline-none focus:border-foreground";
 
-function Office({ label, line, phone }: { label: string; line: string; phone?: string }) {
+function Office({
+  label,
+  line,
+  phone,
+}: {
+  label: string;
+  line: string;
+  phone?: string | undefined;
+}) {
   return (
     <div>
       <p className="brew-eyebrow text-muted-foreground">{label}</p>
