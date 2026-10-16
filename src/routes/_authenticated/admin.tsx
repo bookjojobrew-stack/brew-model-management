@@ -172,16 +172,67 @@ function AdminDashboard() {
     return p ? (p.email ?? p.full_name ?? id) : id;
   };
 
+  /** Link any unclaimed applications matching this account's email so they show in the model's portal. */
+  const linkApplicationsFor = async (userId: string) => {
+    const email = profiles.find((p) => p.id === userId)?.email;
+    if (!email) return;
+    await supabase.from("applications").update({ user_id: userId }).eq("email", email).is("user_id", null);
+  };
+
   const linkAccount = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
     setBusy(true);
     const { error } = await supabase.from("models").update({ user_id: d["user_id"]! }).eq("id", d["model_id"]!);
+    if (!error) await linkApplicationsFor(d["user_id"]!);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
     toast.success("Account linked.");
     form.reset();
+    refresh();
+  };
+
+  const addCasting = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    if (d["end_date"] && d["end_date"] < (d["casting_date"] ?? "")) {
+      toast.error("The end date cannot be before the casting date.");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.from("castings").insert({
+      title: d["title"]!,
+      client: d["client"] || null,
+      location: d["location"] || null,
+      country: d["country"] || "Ghana",
+      casting_date: d["casting_date"]!,
+      end_date: d["end_date"] || null,
+      criteria: d["criteria"] || null,
+      description: d["description"] || null,
+      published: d["published"] === "on",
+    });
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Casting saved.");
+    form.reset();
+    refresh();
+  };
+
+  const toggleCasting = async (id: string, published: boolean) => {
+    setBusy(true);
+    const { error } = await supabase.from("castings").update({ published }).eq("id", id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    refresh();
+  };
+
+  const deleteCasting = async (id: string) => {
+    setBusy(true);
+    const { error } = await supabase.from("castings").delete().eq("id", id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
     refresh();
   };
 
@@ -268,6 +319,7 @@ function AdminDashboard() {
       new_face: d["new_face"] === "on",
       published: d["published"] === "on",
     });
+    if (!error && d["user_id"]) await linkApplicationsFor(d["user_id"]);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
     toast.success("Model profile created.");
