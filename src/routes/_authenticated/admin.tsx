@@ -101,8 +101,8 @@ function AdminDashboard() {
       const { data: auth } = await supabase.auth.getUser();
       const roles = await supabase.from("user_roles").select("role").eq("user_id", auth.user?.id ?? "");
       const isAdmin = (roles.data ?? []).some((r) => r.role === "admin" || r.role === "staff");
-      if (!isAdmin) return { isAdmin: false as const, models: [], jobs: [], payments: [], bookings: [], applications: [], accountRequests: [], profiles: [], messages: [], payoutDetails: [], shootRequests: [] };
-      const [models, jobs, payments, profiles, bookings, applications, payoutDetails] = await Promise.all([
+      if (!isAdmin) return { isAdmin: false as const, models: [], jobs: [], payments: [], bookings: [], applications: [], accountRequests: [], profiles: [], messages: [], payoutDetails: [], shootRequests: [], castings: [] };
+      const [models, jobs, payments, profiles, bookings, applications, payoutDetails, castings] = await Promise.all([
         supabase.from("models").select("*").order("name"),
         supabase.from("jobs").select("*").order("job_date", { ascending: false }),
         supabase.from("payments").select("*").order("created_at", { ascending: false }),
@@ -110,6 +110,7 @@ function AdminDashboard() {
         supabase.from("bookings").select("*").order("created_at", { ascending: false }),
         supabase.from("applications").select("*").order("created_at", { ascending: false }),
         supabase.from("model_payout_details").select("*"),
+        supabase.from("castings").select("*").order("casting_date", { ascending: true }),
       ]);
       const messages = await supabase.from("messages").select("id, model_id, sender_role, read_at, body, created_at");
       const shootRequests = await supabase
@@ -138,6 +139,7 @@ function AdminDashboard() {
         accountRequests: accountRequests.data ?? [],
         messages: messages.data ?? [],
         shootRequests: shootRequests.data ?? [],
+        castings: castings.data ?? [],
       };
     },
   });
