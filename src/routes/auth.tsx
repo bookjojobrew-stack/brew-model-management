@@ -111,28 +111,18 @@ function AuthPage() {
             : "Enter the email on your account and we will send you a link to set a new password."}
         </p>
         <p className="mt-4 border border-border bg-muted/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-          This portal is reserved exclusively for signed models, staff and
-          administrators of Brew Model Management. It is not open to the public.
-          Authorised access only, unauthorised attempts to sign in are logged.
+          This portal is reserved exclusively for signed models of Brew Model
+          Management. Accounts are created by the agency, there is no public
+          registration. Unauthorised attempts to sign in are logged.
         </p>
 
-
-        {mode === "signup" && (
-          <input
-            name="full_name"
-            required
-            placeholder="Full name"
-            aria-label="Full name"
-            className={`mt-8 ${field}`}
-          />
-        )}
         <input
           name="email"
           type="email"
           required
           placeholder="Email"
           aria-label="Email"
-          className={mode === "signup" ? `mt-3 ${field}` : `mt-8 ${field}`}
+          className={`mt-8 ${field}`}
         />
         {mode !== "forgot" && (
           <input
@@ -150,13 +140,7 @@ function AuthPage() {
           disabled={busy}
           className="mt-6 inline-flex h-12 w-full items-center justify-center bg-foreground brew-eyebrow text-background disabled:opacity-50"
         >
-          {busy
-            ? "Please wait…"
-            : mode === "signin"
-              ? "Sign in"
-              : mode === "signup"
-                ? "Create account"
-                : "Send reset link"}
+          {busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Send reset link"}
         </button>
 
         {mode === "signin" && (
@@ -169,13 +153,15 @@ function AuthPage() {
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-          className="mt-4 w-full text-center text-xs uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4"
-        >
-          {mode === "signin" ? "New model? Create an account" : "Back to sign in"}
-        </button>
+        {mode === "forgot" && (
+          <button
+            type="button"
+            onClick={() => setMode("signin")}
+            className="mt-4 w-full text-center text-xs uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4"
+          >
+            Back to sign in
+          </button>
+        )}
       </form>
     </main>
   );
