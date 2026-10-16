@@ -24,6 +24,7 @@ export const Route = createFileRoute("/contact")({
   }),
   loader: () => getSiteSettings(),
   component: ContactPage,
+});
 
 const field =
   "h-12 w-full border border-border bg-background px-4 text-sm outline-none focus:border-foreground";
