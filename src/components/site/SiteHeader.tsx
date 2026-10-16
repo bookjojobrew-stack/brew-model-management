@@ -63,22 +63,13 @@ export function SiteHeader() {
                 {item.label}
               </Link>
             ))}
-            {!authLoading && (
-              signedIn ? (
-                <Link
-                  to={dashboardTo}
-                  className="brew-eyebrow opacity-70 transition-opacity hover:opacity-100"
-                >
-                  Dashboard
-                </Link>
-              ) : (
-                <Link
-                  to="/auth"
-                  className="brew-eyebrow opacity-70 transition-opacity hover:opacity-100"
-                >
-                  Login
-                </Link>
-              )
+            {!authLoading && signedIn && (
+              <Link
+                to={dashboardTo}
+                className="brew-eyebrow opacity-70 transition-opacity hover:opacity-100"
+              >
+                Dashboard
+              </Link>
             )}
           </nav>
 
@@ -117,13 +108,13 @@ export function SiteHeader() {
                 {item.label}
               </Link>
             ))}
-            {!authLoading && (
+            {!authLoading && signedIn && (
               <Link
-                to={signedIn ? dashboardTo : "/auth"}
+                to={dashboardTo}
                 onClick={() => setOpen(false)}
                 className="brew-display text-4xl"
               >
-                {signedIn ? "Dashboard" : "Login"}
+                Dashboard
               </Link>
             )}
           </nav>
