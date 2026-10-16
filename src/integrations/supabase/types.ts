@@ -14,16 +14,910 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      account_requests: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_token: string
+          email: string
+          full_name: string | null
+          id: string
+          status: string
+          updated_at: string
+          user_id: string | null
+          verified_at: string | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_token?: string
+          email: string
+          full_name?: string | null
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+          verified_at?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_token?: string
+          email?: string
+          full_name?: string | null
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+          verified_at?: string | null
+        }
+        Relationships: []
+      }
+      applications: {
+        Row: {
+          admin_notes: string | null
+          age: string | null
+          availability: string | null
+          bust: string | null
+          city: string | null
+          country: string | null
+          created_at: string
+          date_of_birth: string | null
+          email: string
+          experience: string | null
+          extra_urls: string[]
+          eyes: string | null
+          full_name: string
+          fullbody_original_url: string | null
+          fullbody_url: string | null
+          gender: string | null
+          hair: string | null
+          headshot_original_url: string | null
+          headshot_url: string | null
+          height: string | null
+          hips: string | null
+          id: string
+          instagram: string | null
+          languages: string | null
+          motivation: string | null
+          phone: string | null
+          prior_agency: string | null
+          profile_url: string | null
+          shoe: string | null
+          status: string
+          tiktok: string | null
+          updated_at: string
+          user_id: string | null
+          waist: string | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          age?: string | null
+          availability?: string | null
+          bust?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          email: string
+          experience?: string | null
+          extra_urls?: string[]
+          eyes?: string | null
+          full_name: string
+          fullbody_original_url?: string | null
+          fullbody_url?: string | null
+          gender?: string | null
+          hair?: string | null
+          headshot_original_url?: string | null
+          headshot_url?: string | null
+          height?: string | null
+          hips?: string | null
+          id?: string
+          instagram?: string | null
+          languages?: string | null
+          motivation?: string | null
+          phone?: string | null
+          prior_agency?: string | null
+          profile_url?: string | null
+          shoe?: string | null
+          status?: string
+          tiktok?: string | null
+          updated_at?: string
+          user_id?: string | null
+          waist?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          age?: string | null
+          availability?: string | null
+          bust?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          email?: string
+          experience?: string | null
+          extra_urls?: string[]
+          eyes?: string | null
+          full_name?: string
+          fullbody_original_url?: string | null
+          fullbody_url?: string | null
+          gender?: string | null
+          hair?: string | null
+          headshot_original_url?: string | null
+          headshot_url?: string | null
+          height?: string | null
+          hips?: string | null
+          id?: string
+          instagram?: string | null
+          languages?: string | null
+          motivation?: string | null
+          phone?: string | null
+          prior_agency?: string | null
+          profile_url?: string | null
+          shoe?: string | null
+          status?: string
+          tiktok?: string | null
+          updated_at?: string
+          user_id?: string | null
+          waist?: string | null
+        }
+        Relationships: []
+      }
+      bookings: {
+        Row: {
+          admin_notes: string | null
+          assigned_models: string | null
+          brand: string | null
+          budget_range: string | null
+          company: string
+          consent: boolean
+          contact_person: string
+          country: string | null
+          created_at: string
+          description: string | null
+          duration: string | null
+          email: string
+          id: string
+          model_id: string | null
+          models_required: string | null
+          phone: string | null
+          preferred_model: string | null
+          project_type: string | null
+          reference: string
+          reference_urls: string[]
+          shoot_date: string | null
+          shoot_location: string | null
+          status: string
+          updated_at: string
+          usage_rights: string | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          assigned_models?: string | null
+          brand?: string | null
+          budget_range?: string | null
+          company: string
+          consent?: boolean
+          contact_person: string
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          email: string
+          id?: string
+          model_id?: string | null
+          models_required?: string | null
+          phone?: string | null
+          preferred_model?: string | null
+          project_type?: string | null
+          reference?: string
+          reference_urls?: string[]
+          shoot_date?: string | null
+          shoot_location?: string | null
+          status?: string
+          updated_at?: string
+          usage_rights?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          assigned_models?: string | null
+          brand?: string | null
+          budget_range?: string | null
+          company?: string
+          consent?: boolean
+          contact_person?: string
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          email?: string
+          id?: string
+          model_id?: string | null
+          models_required?: string | null
+          phone?: string | null
+          preferred_model?: string | null
+          project_type?: string | null
+          reference?: string
+          reference_urls?: string[]
+          shoot_date?: string | null
+          shoot_location?: string | null
+          status?: string
+          updated_at?: string
+          usage_rights?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contact_messages: {
+        Row: {
+          category: string
+          created_at: string
+          email: string
+          id: string
+          message: string
+          name: string
+          status: string
+          subject: string | null
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+          status?: string
+          subject?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          status?: string
+          subject?: string | null
+        }
+        Relationships: []
+      }
+      jobs: {
+        Row: {
+          client: string | null
+          created_at: string
+          currency: string
+          end_date: string | null
+          end_time_of_day: string | null
+          id: string
+          job_date: string | null
+          location: string | null
+          model_id: string
+          notes: string | null
+          project_type: string | null
+          rate_amount: number
+          start_time: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          client?: string | null
+          created_at?: string
+          currency?: string
+          end_date?: string | null
+          end_time_of_day?: string | null
+          id?: string
+          job_date?: string | null
+          location?: string | null
+          model_id: string
+          notes?: string | null
+          project_type?: string | null
+          rate_amount?: number
+          start_time?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          client?: string | null
+          created_at?: string
+          currency?: string
+          end_date?: string | null
+          end_time_of_day?: string | null
+          id?: string
+          job_date?: string | null
+          location?: string | null
+          model_id?: string
+          notes?: string | null
+          project_type?: string | null
+          rate_amount?: number
+          start_time?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jobs_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          model_id: string
+          read_at: string | null
+          sender_id: string | null
+          sender_name: string | null
+          sender_role: string
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          model_id: string
+          read_at?: string | null
+          sender_id?: string | null
+          sender_name?: string | null
+          sender_role: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          model_id?: string
+          read_at?: string | null
+          sender_id?: string | null
+          sender_name?: string | null
+          sender_role?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      model_calendar_events: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          end_date: string | null
+          id: string
+          kind: string
+          model_id: string
+          notes: string | null
+          start_date: string
+          start_time: string | null
+          status: string
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          end_date?: string | null
+          id?: string
+          kind?: string
+          model_id: string
+          notes?: string | null
+          start_date: string
+          start_time?: string | null
+          status?: string
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          end_date?: string | null
+          id?: string
+          kind?: string
+          model_id?: string
+          notes?: string | null
+          start_date?: string
+          start_time?: string | null
+          status?: string
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "model_calendar_events_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      model_images: {
+        Row: {
+          alt: string | null
+          created_at: string
+          id: string
+          kind: string
+          model_id: string
+          sort_order: number
+          url: string
+        }
+        Insert: {
+          alt?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          model_id: string
+          sort_order?: number
+          url: string
+        }
+        Update: {
+          alt?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          model_id?: string
+          sort_order?: number
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "model_images_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      model_payout_details: {
+        Row: {
+          bank_account_name: string | null
+          bank_account_number: string | null
+          bank_branch_code: string | null
+          bank_name: string | null
+          created_at: string
+          mobile_money_number: string | null
+          model_id: string
+          payout_notes: string | null
+          updated_at: string
+        }
+        Insert: {
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          bank_branch_code?: string | null
+          bank_name?: string | null
+          created_at?: string
+          mobile_money_number?: string | null
+          model_id: string
+          payout_notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          bank_branch_code?: string | null
+          bank_name?: string | null
+          created_at?: string
+          mobile_money_number?: string | null
+          model_id?: string
+          payout_notes?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "model_payout_details_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: true
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      models: {
+        Row: {
+          age: string | null
+          archived: boolean
+          availability: string
+          bio: string | null
+          bust: string | null
+          categories: string[]
+          cover_image: string | null
+          created_at: string
+          dress_size: string | null
+          eyes: string | null
+          facebook: string | null
+          featured: boolean
+          hair: string | null
+          height: string | null
+          hips: string | null
+          id: string
+          instagram: string | null
+          location: string
+          name: string
+          new_face: boolean
+          published: boolean
+          shoe: string | null
+          show_availability: boolean
+          slug: string
+          sort_order: number
+          tiktok: string | null
+          updated_at: string
+          user_id: string | null
+          video_url: string | null
+          waist: string | null
+          website: string | null
+          x_url: string | null
+          youtube: string | null
+        }
+        Insert: {
+          age?: string | null
+          archived?: boolean
+          availability?: string
+          bio?: string | null
+          bust?: string | null
+          categories?: string[]
+          cover_image?: string | null
+          created_at?: string
+          dress_size?: string | null
+          eyes?: string | null
+          facebook?: string | null
+          featured?: boolean
+          hair?: string | null
+          height?: string | null
+          hips?: string | null
+          id?: string
+          instagram?: string | null
+          location?: string
+          name: string
+          new_face?: boolean
+          published?: boolean
+          shoe?: string | null
+          show_availability?: boolean
+          slug: string
+          sort_order?: number
+          tiktok?: string | null
+          updated_at?: string
+          user_id?: string | null
+          video_url?: string | null
+          waist?: string | null
+          website?: string | null
+          x_url?: string | null
+          youtube?: string | null
+        }
+        Update: {
+          age?: string | null
+          archived?: boolean
+          availability?: string
+          bio?: string | null
+          bust?: string | null
+          categories?: string[]
+          cover_image?: string | null
+          created_at?: string
+          dress_size?: string | null
+          eyes?: string | null
+          facebook?: string | null
+          featured?: boolean
+          hair?: string | null
+          height?: string | null
+          hips?: string | null
+          id?: string
+          instagram?: string | null
+          location?: string
+          name?: string
+          new_face?: boolean
+          published?: boolean
+          shoe?: string | null
+          show_availability?: boolean
+          slug?: string
+          sort_order?: number
+          tiktok?: string | null
+          updated_at?: string
+          user_id?: string | null
+          video_url?: string | null
+          waist?: string | null
+          website?: string | null
+          x_url?: string | null
+          youtube?: string | null
+        }
+        Relationships: []
+      }
+      news: {
+        Row: {
+          body: string | null
+          cover_image: string | null
+          created_at: string
+          excerpt: string | null
+          id: string
+          published: boolean
+          published_at: string | null
+          slug: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body?: string | null
+          cover_image?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          published?: boolean
+          published_at?: string | null
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string | null
+          cover_image?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          published?: boolean
+          published_at?: string | null
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      payments: {
+        Row: {
+          amount: number
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          currency: string
+          id: string
+          job_id: string | null
+          method: string | null
+          model_id: string
+          notes: string | null
+          paid_at: string | null
+          payout_destination: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          job_id?: string | null
+          method?: string | null
+          model_id: string
+          notes?: string | null
+          paid_at?: string | null
+          payout_destination?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          job_id?: string | null
+          method?: string | null
+          model_id?: string
+          notes?: string | null
+          paid_at?: string | null
+          payout_destination?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          welcomed_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+          welcomed_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          welcomed_at?: string | null
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: Json
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value?: Json
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: Json
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      work_project_images: {
+        Row: {
+          alt: string | null
+          created_at: string
+          id: string
+          project_id: string
+          sort_order: number
+          url: string
+        }
+        Insert: {
+          alt?: string | null
+          created_at?: string
+          id?: string
+          project_id: string
+          sort_order?: number
+          url: string
+        }
+        Update: {
+          alt?: string | null
+          created_at?: string
+          id?: string
+          project_id?: string
+          sort_order?: number
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_project_images_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "work_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      work_projects: {
+        Row: {
+          category: string
+          client: string | null
+          cover_image: string | null
+          created_at: string
+          description: string | null
+          featured: boolean
+          id: string
+          project_date: string | null
+          published: boolean
+          slug: string
+          sort_order: number
+          title: string
+          updated_at: string
+          video_url: string | null
+        }
+        Insert: {
+          category?: string
+          client?: string | null
+          cover_image?: string | null
+          created_at?: string
+          description?: string | null
+          featured?: boolean
+          id?: string
+          project_date?: string | null
+          published?: boolean
+          slug: string
+          sort_order?: number
+          title: string
+          updated_at?: string
+          video_url?: string | null
+        }
+        Update: {
+          category?: string
+          client?: string | null
+          cover_image?: string | null
+          created_at?: string
+          description?: string | null
+          featured?: boolean
+          id?: string
+          project_date?: string | null
+          published?: boolean
+          slug?: string
+          sort_order?: number
+          title?: string
+          updated_at?: string
+          video_url?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      current_model_id: { Args: never; Returns: string }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_admin: { Args: never; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "staff"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +1044,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "staff"],
+    },
   },
 } as const
