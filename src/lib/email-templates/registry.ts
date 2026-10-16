@@ -20,6 +20,7 @@ import { template as accountRejected } from './account-rejected'
 import { template as dashboardUpdate } from './dashboard-update'
 import { template as applicationApproved } from './application-approved'
 import { template as applicationRejected } from './application-rejected'
+import { template as applicationReceived } from './application-received'
 
 /**
  * Template registry, maps template names to their React Email components.
@@ -36,4 +37,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'dashboard-update': dashboardUpdate,
   'application-approved': applicationApproved,
   'application-rejected': applicationRejected,
+  'application-received': applicationReceived,
 }
