@@ -20,8 +20,10 @@ const applicationSchema = z.object({
   waist: z.string().max(60).optional(),
   hips: z.string().max(60).optional(),
   shoe: z.string().max(60).optional(),
-  instagram: z.string().max(120).optional(),
+  instagram: z.string().max(300).optional(),
+  tiktok: z.string().max(300).optional(),
   experience: z.string().max(5000).optional(),
+  about: z.string().max(5000).optional(),
   headshot_path: z.string().max(300).optional(),
   fullbody_path: z.string().max(300).optional(),
   headshot_original_path: z.string().max(300).optional(),
@@ -46,7 +48,7 @@ const registrationSchema = z.object({
   email: z.string().email().max(200),
 })
 
-const ADMIN_EMAIL = 'brewmodelmanagement@gmail.com'
+const ADMIN_EMAIL = 'info@brewmodels.com'
 const PHOTO_LINK_TTL = 60 * 60 * 24 * 7 // 7 days
 
 export const notifyBookingEnquiry = createServerFn({ method: 'POST' })

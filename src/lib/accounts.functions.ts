@@ -84,7 +84,7 @@ export const submitAccountRequest = createServerFn({ method: 'POST' })
     const base = originFromRequest()
     const { sendTemplateEmail } = await import('./email-templates/send-email')
     try {
-      await sendTemplateEmail('registration-approval', 'brewmodelmanagement@gmail.com', {
+      await sendTemplateEmail('registration-approval', 'info@brewmodels.com', {
         templateData: {
           full_name: data.full_name,
           email,
