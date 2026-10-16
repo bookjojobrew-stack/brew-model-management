@@ -4,7 +4,7 @@ import { Body, Container, Head, Html, Img, Preview, Section } from '@react-email
 export const SITE_URL = 'https://brewmodels.com'
 export const LOGO_URL =
   'https://brewmodels.com/__l5e/assets-v1/fe4cd533-cedc-4b55-81b8-055e904b4c07/brew-logo.png'
-export const ADMIN_EMAIL = 'brewmodelmanagement@gmail.com'
+export const ADMIN_EMAIL = 'info@brewmodels.com'
 
 export const styles = {
   main: { backgroundColor: '#ffffff', fontFamily: 'Helvetica, Arial, sans-serif' },

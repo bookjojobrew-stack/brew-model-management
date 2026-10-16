@@ -46,7 +46,7 @@ const registrationSchema = z.object({
   email: z.string().email().max(200),
 })
 
-const ADMIN_EMAIL = 'brewmodelmanagement@gmail.com'
+const ADMIN_EMAIL = 'info@brewmodels.com'
 const PHOTO_LINK_TTL = 60 * 60 * 24 * 7 // 7 days
 
 export const notifyBookingEnquiry = createServerFn({ method: 'POST' })

@@ -86,7 +86,7 @@ export const template = {
   displayName: 'Booking enquiry notification',
   subject: (data: Record<string, any>) =>
     `New booking enquiry, ${data['contact_person'] || 'Website'}`,
-  to: 'brewmodelmanagement@gmail.com',
+  to: 'info@brewmodels.com',
   previewData: {
     contact_person: 'Ama Mensah',
     company: 'Studio Nine',
