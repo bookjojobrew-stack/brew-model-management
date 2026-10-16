@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { sendWelcomeEmail } from "@/lib/notifications.functions";
-import { markAccountVerified, submitAccountRequest } from "@/lib/accounts.functions";
+import { markAccountVerified } from "@/lib/accounts.functions";
 
 
 export const Route = createFileRoute("/auth")({
@@ -26,8 +26,7 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
-  const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
-  const register = useServerFn(submitAccountRequest);
+  const [mode, setMode] = useState<"signin" | "forgot">("signin");
   const markVerified = useServerFn(markAccountVerified);
 
   const routeByRole = async () => {
@@ -75,29 +74,6 @@ function AuthPage() {
       setBusy(false);
       toast.success("If that email is registered, a reset link is on its way.");
       setMode("signin");
-      return;
-    }
-
-    if (mode === "signup") {
-      try {
-        const result = await register({
-          data: {
-            full_name: d["full_name"] ?? "",
-            email: d["email"]!,
-            password: d["password"]!,
-          },
-        });
-        setBusy(false);
-        if (!result.ok) {
-          toast.error(result.message);
-          return;
-        }
-        toast.success(result.message);
-        setMode("signin");
-      } catch {
-        setBusy(false);
-        toast.error("Registration failed. Please try again.");
-      }
       return;
     }
 
