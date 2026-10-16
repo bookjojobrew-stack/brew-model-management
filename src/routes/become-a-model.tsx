@@ -38,6 +38,7 @@ function ApplyPage() {
   const [busy, setBusy] = useState(false);
   const [headshot, setHeadshot] = useState<File | null>(null);
   const [fullbody, setFullbody] = useState<File | null>(null);
+  const [location, setLocation] = useState<string>(LOCATIONS[0]);
 
   const pick = (setter: (f: File | null) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] ?? null;
@@ -56,6 +57,12 @@ function ApplyPage() {
     e.preventDefault();
     const form = e.currentTarget;
     const d = Object.fromEntries(new FormData(form)) as unknown as Record<string, string>;
+    const city =
+      d["location"] === "Other" ? (d["other_city"] ?? "").trim() : (d["location"] ?? "");
+    if (!city) {
+      toast.error("Please enter your city.");
+      return;
+    }
 
     if (!headshot || !fullbody) {
       toast.error("Both a headshot and a full-length photo are required.");
@@ -87,7 +94,7 @@ function ApplyPage() {
       full_name: d["full_name"] ?? "",
       email: d["email"] ?? "",
       phone: d["phone"] || null,
-      city: d["location"] ?? "",
+      city,
       country: d["country"] || null,
       gender: d["gender"] || null,
       date_of_birth: d["date_of_birth"] || null,
@@ -125,13 +132,15 @@ function ApplyPage() {
           email: d["email"] ?? "",
           phone: d["phone"] || undefined,
           age: d["age"] || undefined,
-          city: d["location"] || undefined,
+          city: city || undefined,
           height: d["height"] || undefined,
           bust: d["bust"] || undefined,
           waist: d["waist"] || undefined,
           hips: d["hips"] || undefined,
           shoe: d["shoe"] || undefined,
           instagram: d["instagram"] || undefined,
+          tiktok: d["tiktok"] || undefined,
+          about: d["motivation"] || undefined,
           experience: d["experience"] || undefined,
           headshot_path: uploads.head.webPath,
           fullbody_path: uploads.full.webPath,
@@ -197,13 +206,30 @@ function ApplyPage() {
           <option>Non-binary</option>
           <option>Prefer not to say</option>
         </select>
-        <select name="location" required aria-label="Location" className={field}>
+        <select
+          name="location"
+          required
+          aria-label="Location"
+          className={field}
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+        >
           {LOCATIONS.map((l) => (
             <option key={l} value={l}>
               {l}
             </option>
           ))}
         </select>
+        {location === "Other" ? (
+          <input
+            name="other_city"
+            required
+            maxLength={120}
+            placeholder="Enter your city"
+            aria-label="Your city"
+            className={field}
+          />
+        ) : null}
         <input name="country" placeholder="Country" aria-label="Country" className={field} />
         <input name="height" placeholder="Height" aria-label="Height" className={field} />
         <input name="bust" placeholder="Bust / chest" aria-label="Bust or chest" className={field} />
@@ -217,14 +243,18 @@ function ApplyPage() {
         <input name="availability" placeholder="Availability, e.g. weekends, full-time" aria-label="Availability" className={field} />
         <input
           name="instagram"
-          placeholder="Instagram handle"
-          aria-label="Instagram handle"
+          type="url"
+          maxLength={300}
+          placeholder="Instagram link, e.g. https://instagram.com/yourname"
+          aria-label="Instagram link"
           className={field}
         />
         <input
           name="tiktok"
-          placeholder="TikTok handle"
-          aria-label="TikTok handle"
+          type="url"
+          maxLength={300}
+          placeholder="TikTok link, e.g. https://tiktok.com/@yourname"
+          aria-label="TikTok link"
           className={field}
         />
         <input
@@ -288,8 +318,9 @@ function ApplyPage() {
         <textarea
           name="motivation"
           rows={5}
-          placeholder="Why do you want to join Brew Model Management? (optional)"
-          aria-label="Why you want to join"
+          maxLength={2000}
+          placeholder="Tell us briefly about yourself (optional)"
+          aria-label="Brief about yourself"
           className="w-full border border-border bg-background p-4 text-sm outline-none focus:border-foreground md:col-span-2"
         />
 

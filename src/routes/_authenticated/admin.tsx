@@ -1393,7 +1393,7 @@ function AdminDashboard() {
                           </div>
                         ) : null}
                         <div className="md:col-span-4"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Experience</dt><dd className="whitespace-pre-wrap">{a.experience || "-"}</dd></div>
-                        <div className="md:col-span-4"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Why Brew</dt><dd className="whitespace-pre-wrap">{a.motivation || "-"}</dd></div>
+                        <div className="md:col-span-4"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">About me</dt><dd className="whitespace-pre-wrap">{a.motivation || "-"}</dd></div>
                         <div className="md:col-span-4"><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Internal notes</dt><dd className="whitespace-pre-wrap">{a.admin_notes || "-"}</dd></div>
                       </dl>
 
@@ -1424,7 +1424,7 @@ function AdminDashboard() {
                         <input name="availability" aria-label="Availability" placeholder="Availability" defaultValue={a.availability ?? ""} className={fieldClass} />
                         <input name="profile_url" aria-label="Portfolio link" placeholder="Portfolio link" defaultValue={a.profile_url ?? ""} className={`${fieldClass} md:col-span-2`} />
                         <textarea name="experience" aria-label="Experience" placeholder="Experience" defaultValue={a.experience ?? ""} className={`${fieldClass} h-24 py-3 md:col-span-3`} />
-                        <textarea name="motivation" aria-label="Why Brew" placeholder="Why Brew" defaultValue={a.motivation ?? ""} className={`${fieldClass} h-24 py-3 md:col-span-3`} />
+                        <textarea name="motivation" aria-label="About me" placeholder="About me" defaultValue={a.motivation ?? ""} className={`${fieldClass} h-24 py-3 md:col-span-3`} />
                         <textarea name="admin_notes" aria-label="Notes" placeholder="Internal notes" defaultValue={a.admin_notes ?? ""} className={`${fieldClass} h-24 py-3 md:col-span-3`} />
                         <button type="submit" disabled={busy} className={btnClass}>Save application</button>
                         <button
