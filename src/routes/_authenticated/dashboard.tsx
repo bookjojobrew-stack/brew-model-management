@@ -68,7 +68,7 @@ function ModelDashboard() {
       if (!me.data) return { me: null, jobs: [], payments: [], messages: [] };
       const modelId = me.data.id;
 
-      const [jobs, payments, messages] = await Promise.all([
+      const [jobs, payments, messages, applications, bookings] = await Promise.all([
         supabase.from("jobs").select("*").eq("model_id", modelId).order("job_date", { ascending: true }),
         supabase.from("payments").select("*").eq("model_id", modelId).order("created_at", { ascending: false }),
         supabase
@@ -76,12 +76,24 @@ function ModelDashboard() {
           .select("id, sender_role, sender_name, body, read_at, created_at")
           .eq("model_id", modelId)
           .order("created_at", { ascending: true }),
+        supabase
+          .from("applications")
+          .select("id, full_name, status, created_at, city, country")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("bookings")
+          .select("id, reference, company, project_type, shoot_date, shoot_location, status, created_at")
+          .eq("model_id", modelId)
+          .order("created_at", { ascending: false }),
       ]);
       return {
         me: me.data,
         jobs: jobs.data ?? [],
         payments: payments.data ?? [],
         messages: messages.data ?? [],
+        applications: applications.data ?? [],
+        bookings: bookings.data ?? [],
       };
     },
     refetchInterval: 15000,
