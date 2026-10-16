@@ -15,6 +15,8 @@ interface ApplicationNotificationProps {
   hips?: string
   shoe?: string
   instagram?: string
+  tiktok?: string
+  about?: string
   experience?: string
   headshot_url?: string
   fullbody_url?: string
@@ -27,6 +29,24 @@ function Row({ title, text }: { title: string; text?: string | undefined }) {
     <>
       <Text style={styles.label}>{title}</Text>
       <Text style={styles.value}>{text || ', '}</Text>
+    </>
+  )
+}
+
+function LinkRow({ title, href }: { title: string; href?: string | undefined }) {
+  const safe = href && /^https?:\/\//i.test(href) ? href : undefined
+  return (
+    <>
+      <Text style={styles.label}>{title}</Text>
+      <Text style={styles.value}>
+        {safe ? (
+          <Link href={safe} style={styles.link}>
+            {safe}
+          </Link>
+        ) : (
+          href || ', '
+        )}
+      </Text>
     </>
   )
 }
@@ -97,7 +117,9 @@ function ApplicationNotification(props: ApplicationNotificationProps) {
       <Row title="Waist" text={props.waist} />
       <Row title="Hips" text={props.hips} />
       <Row title="Shoe" text={props.shoe} />
-      <Row title="Instagram" text={props.instagram} />
+      <LinkRow title="Instagram" href={props.instagram} />
+      <LinkRow title="TikTok" href={props.tiktok} />
+      <Row title="About me" text={props.about} />
       <Row title="Experience" text={props.experience} />
 
       <Button style={styles.button} href={`${SITE_URL}/admin`}>
