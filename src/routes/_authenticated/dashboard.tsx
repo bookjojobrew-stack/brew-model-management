@@ -59,6 +59,9 @@ function ModelDashboard() {
       const userId = auth.user?.id ?? null;
       if (!userId) return { me: null, jobs: [], payments: [], messages: [], castings: [] };
 
+      // Link this login to the model profile with the same confirmed email, if not linked yet.
+      await supabase.rpc("claim_model_profile").then(() => undefined, () => undefined);
+
       // Always resolve the model profile linked to THIS authenticated user.
       const me = await supabase
         .from("models")

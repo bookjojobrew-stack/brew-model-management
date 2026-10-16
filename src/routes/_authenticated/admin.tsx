@@ -641,6 +641,7 @@ function AdminDashboard() {
       .from("models")
       .update({
         name: d["name"]!,
+        email: d["email"]?.trim().toLowerCase() || null,
         slug: d["slug"] ? slugify(d["slug"]) : slugify(d["name"]!),
         location: d["location"] || "Accra",
         categories: (d["categories"] ?? "").split(",").map((c) => c.trim()).filter(Boolean),
@@ -1566,6 +1567,7 @@ function AdminDashboard() {
             <form key={selectedCmsModel.id} onSubmit={(e) => saveModelProfile(e, selectedCmsModel.id)} className="mt-4 grid gap-3 md:grid-cols-4">
               <input name="name" required placeholder="Name" aria-label="Name" defaultValue={selectedCmsModel.name} className={fieldClass} />
               <input name="slug" placeholder="URL slug" aria-label="URL slug" defaultValue={selectedCmsModel.slug} className={fieldClass} />
+              <input name="email" type="email" placeholder="Login email (model signs up with this)" aria-label="Model login email" defaultValue={(selectedCmsModel as { email?: string | null }).email ?? ""} className={`${fieldClass} md:col-span-2`} />
               <select name="location" aria-label="Location" defaultValue={selectedCmsModel.location} className={fieldClass}>
                 <option>Accra</option>
                 <option>Cape Town</option>
