@@ -126,6 +126,14 @@ export const notifyModelApplication = createServerFn({ method: 'POST' })
       })
     } catch (error) {
       console.error('application notification failed', error)
+    }
+    try {
+      await sendTemplateEmail('application-received', data.email, {
+        templateData: { full_name: data.full_name },
+        idempotencyKey: `application-received-${data.email}-${headshot_path ?? Date.now()}`,
+      })
+    } catch (error) {
+      console.error('application confirmation failed', error)
       return { sent: false }
     }
     return { sent: true }
