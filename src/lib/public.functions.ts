@@ -72,7 +72,20 @@ export const listPublicModels = createServerFn({ method: "GET" }).handler(async 
     .order("sort_order", { ascending: true })
     .order("name", { ascending: true });
   if (error) throw new Error(error.message);
-  const rows = data ?? [];
+  const base = data ?? [];
+  // Models without a chosen cover fall back to their first gallery photo.
+  const missing = base.filter((m) => !m.cover_image).map((m) => m.id);
+  const firstImg: Record<string, string> = {};
+  if (missing.length) {
+    const { data: imgs } = await client
+      .from("model_images")
+      .select("model_id, url, kind, sort_order")
+      .in("model_id", missing)
+      .neq("kind", "video")
+      .order("sort_order", { ascending: true });
+    for (const i of imgs ?? []) if (!firstImg[i.model_id]) firstImg[i.model_id] = i.url;
+  }
+  const rows = base.map((m) => ({ ...m, cover_image: m.cover_image ?? firstImg[m.id] ?? null }));
   const signed = await signPaths(client, rows.map((m) => m.cover_image), { width: 560, quality: 62 });
   return rows.map((m) => ({
     ...m,
