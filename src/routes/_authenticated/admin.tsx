@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { signSubmissionPaths, adminDeleteModel } from "@/lib/admin.functions";
 import { adminDecideAccountRequest, adminDeleteAccountRequest } from "@/lib/accounts.functions";
-import { notifyModelDashboardUpdate } from "@/lib/notifications.functions";
+import { notifyModelDashboardUpdate, notifyApplicationDecision } from "@/lib/notifications.functions";
 import { MessageThread } from "@/components/site/MessageThread";
 import { ShootCalendar } from "@/components/site/ShootCalendar";
 import { ModelGalleryManager } from "@/components/site/ModelGalleryManager";
@@ -88,6 +88,7 @@ function AdminDashboard() {
   const removeModel = useServerFn(adminDeleteModel);
   const removeAccountRequest = useServerFn(adminDeleteAccountRequest);
   const notifyModel = useServerFn(notifyModelDashboardUpdate);
+  const notifyDecision = useServerFn(notifyApplicationDecision);
 
   /** Fire-and-forget email so the model knows their dashboard changed. */
   const notifyDashboard = (modelId: string, headline: string, detail?: string) => {
@@ -101,8 +102,8 @@ function AdminDashboard() {
       const { data: auth } = await supabase.auth.getUser();
       const roles = await supabase.from("user_roles").select("role").eq("user_id", auth.user?.id ?? "");
       const isAdmin = (roles.data ?? []).some((r) => r.role === "admin" || r.role === "staff");
-      if (!isAdmin) return { isAdmin: false as const, models: [], jobs: [], payments: [], bookings: [], applications: [], accountRequests: [], profiles: [], messages: [], payoutDetails: [], shootRequests: [] };
-      const [models, jobs, payments, profiles, bookings, applications, payoutDetails] = await Promise.all([
+      if (!isAdmin) return { isAdmin: false as const, models: [], jobs: [], payments: [], bookings: [], applications: [], accountRequests: [], profiles: [], messages: [], payoutDetails: [], shootRequests: [], castings: [] };
+      const [models, jobs, payments, profiles, bookings, applications, payoutDetails, castings] = await Promise.all([
         supabase.from("models").select("*").order("name"),
         supabase.from("jobs").select("*").order("job_date", { ascending: false }),
         supabase.from("payments").select("*").order("created_at", { ascending: false }),
@@ -110,6 +111,7 @@ function AdminDashboard() {
         supabase.from("bookings").select("*").order("created_at", { ascending: false }),
         supabase.from("applications").select("*").order("created_at", { ascending: false }),
         supabase.from("model_payout_details").select("*"),
+        supabase.from("castings").select("*").order("casting_date", { ascending: true }),
       ]);
       const messages = await supabase.from("messages").select("id, model_id, sender_role, read_at, body, created_at");
       const shootRequests = await supabase
@@ -138,6 +140,7 @@ function AdminDashboard() {
         accountRequests: accountRequests.data ?? [],
         messages: messages.data ?? [],
         shootRequests: shootRequests.data ?? [],
+        castings: castings.data ?? [],
       };
     },
   });
@@ -170,16 +173,67 @@ function AdminDashboard() {
     return p ? (p.email ?? p.full_name ?? id) : id;
   };
 
+  /** Link any unclaimed applications matching this account's email so they show in the model's portal. */
+  const linkApplicationsFor = async (userId: string) => {
+    const email = profiles.find((p) => p.id === userId)?.email;
+    if (!email) return;
+    await supabase.from("applications").update({ user_id: userId }).eq("email", email).is("user_id", null);
+  };
+
   const linkAccount = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
     setBusy(true);
     const { error } = await supabase.from("models").update({ user_id: d["user_id"]! }).eq("id", d["model_id"]!);
+    if (!error) await linkApplicationsFor(d["user_id"]!);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
     toast.success("Account linked.");
     form.reset();
+    refresh();
+  };
+
+  const addCasting = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    if (d["end_date"] && d["end_date"] < (d["casting_date"] ?? "")) {
+      toast.error("The end date cannot be before the casting date.");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.from("castings").insert({
+      title: d["title"]!,
+      client: d["client"] || null,
+      location: d["location"] || null,
+      country: d["country"] || "Ghana",
+      casting_date: d["casting_date"]!,
+      end_date: d["end_date"] || null,
+      criteria: d["criteria"] || null,
+      description: d["description"] || null,
+      published: d["published"] === "on",
+    });
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Casting saved.");
+    form.reset();
+    refresh();
+  };
+
+  const toggleCasting = async (id: string, published: boolean) => {
+    setBusy(true);
+    const { error } = await supabase.from("castings").update({ published }).eq("id", id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    refresh();
+  };
+
+  const deleteCasting = async (id: string) => {
+    setBusy(true);
+    const { error } = await supabase.from("castings").delete().eq("id", id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
     refresh();
   };
 
@@ -266,6 +320,7 @@ function AdminDashboard() {
       new_face: d["new_face"] === "on",
       published: d["published"] === "on",
     });
+    if (!error && d["user_id"]) await linkApplicationsFor(d["user_id"]);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
     toast.success("Model profile created.");
@@ -449,6 +504,7 @@ function AdminDashboard() {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     setBusy(true);
+    const previousStatus = applications.find((a) => a.id === id)?.status;
     const { error } = await supabase
       .from("applications")
       .update({
@@ -482,13 +538,20 @@ function AdminDashboard() {
 
     setBusy(false);
     if (error) { toast.error(error.message); return; }
+    const nextStatus = d["status"]!;
+    if ((nextStatus === "approved" || nextStatus === "rejected") && nextStatus !== previousStatus) {
+      const linkedModel = models.find((m) => m.user_id && applications.find((a) => a.id === id)?.user_id === m.user_id);
+      void notifyDecision({
+        data: { application_id: id, decision: nextStatus, model_id: linkedModel?.id, detail: d["admin_notes"] || undefined },
+      }).catch(() => undefined);
+    }
     toast.success("Application updated.");
     refresh();
   };
 
   const approveApplication = async (app: (typeof applications)[number]) => {
     setBusy(true);
-    const { error } = await supabase.from("models").insert({
+    const { data: created, error } = await supabase.from("models").insert({
       name: app.full_name,
       slug: slugify(app.full_name),
       location: app.city || "Accra",
@@ -503,11 +566,16 @@ function AdminDashboard() {
       instagram: app.instagram ?? null,
       tiktok: app.tiktok ?? null,
       published: false,
-    });
-    if (!error) await supabase.from("applications").update({ status: "approved" }).eq("id", app.id);
+    }).select("id").single();
+    if (!error) {
+      await supabase.from("applications").update({ status: "approved" }).eq("id", app.id);
+      void notifyDecision({
+        data: { application_id: app.id, decision: "approved", model_id: created?.id },
+      }).catch(() => undefined);
+    }
     setBusy(false);
     if (error) { toast.error(error.message); return; }
-    toast.success(`${app.full_name} added as an unpublished model profile.`);
+    toast.success(`${app.full_name} approved, emailed and added as an unpublished model profile.`);
     refresh();
   };
 
@@ -906,6 +974,63 @@ function AdminDashboard() {
                   </tr>
                 )}
               </Fragment>
+            ))}
+          </Table>
+        )}
+      </Section>
+
+      <Section title="Casting calendar" show={view === "castings"}>
+        <form onSubmit={addCasting} className="grid gap-3 border border-border p-5 md:grid-cols-3">
+          <input name="title" required placeholder="Casting title, e.g. Swimwear campaign casting" aria-label="Casting title" className={fieldClass} />
+          <input name="client" placeholder="Client (optional)" aria-label="Client" className={fieldClass} />
+          <select name="country" aria-label="Country" defaultValue="Ghana" className={fieldClass}>
+            <option value="Ghana">Ghana</option>
+            <option value="South Africa">South Africa</option>
+          </select>
+          <input name="location" placeholder="Venue / city, e.g. Osu, Accra" aria-label="Location" className={fieldClass} />
+          <input name="casting_date" type="date" required aria-label="Casting date" className={fieldClass} />
+          <input name="end_date" type="date" aria-label="End date (optional)" className={fieldClass} />
+          <input name="criteria" placeholder="Criteria, e.g. Women 18-25, height 175cm+" aria-label="Casting criteria" className={`${fieldClass} md:col-span-2`} />
+          <label className="flex min-h-[44px] items-center gap-3 text-sm">
+            <input type="checkbox" name="published" defaultChecked /> Publish to Ghana page and model portals
+          </label>
+          <textarea name="description" rows={3} placeholder="Details for models (optional)" aria-label="Description" className="w-full border border-border bg-background p-3 text-sm outline-none focus:border-foreground md:col-span-3" />
+          <button type="submit" disabled={busy} className={`${btnClass} md:col-span-3`}>
+            {busy ? "Saving…" : "Add casting"}
+          </button>
+        </form>
+
+        {data.castings.length === 0 ? (
+          <Empty>No castings listed yet.</Empty>
+        ) : (
+          <Table head={["Date", "Casting", "Location", "Status", ""]}>
+            {data.castings.map((c) => (
+              <tr key={c.id} className="border-t border-border">
+                <Td>{c.casting_date}{c.end_date && c.end_date !== c.casting_date ? ` → ${c.end_date}` : ""}</Td>
+                <Td>{c.title}{c.client ? `, ${c.client}` : ""}</Td>
+                <Td>{[c.location, c.country].filter(Boolean).join(", ") || "-"}</Td>
+                <Td className="text-xs uppercase tracking-[0.15em]">{c.published ? "Published" : "Draft"}</Td>
+                <Td>
+                  <div className="flex flex-wrap gap-4">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => toggleCasting(c.id, !c.published)}
+                      className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] underline underline-offset-4"
+                    >
+                      {c.published ? "Unpublish" : "Publish"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => deleteCasting(c.id)}
+                      className="inline-flex min-h-[44px] items-center text-xs uppercase tracking-[0.15em] underline underline-offset-4 opacity-70"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </Td>
+              </tr>
             ))}
           </Table>
         )}

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { listPublicModels } from "@/lib/public.functions";
+import { listPublicModels, listPublicCastings } from "@/lib/public.functions";
 import { ModelCard } from "@/components/site/ModelCard";
 import { notifyContactMessage } from "@/lib/notifications.functions";
 import type { PublicModel } from "@/lib/brew";
@@ -45,7 +45,13 @@ const FAQS = [
 ];
 
 export const Route = createFileRoute("/modeling-agency-ghana")({
-  loader: () => listPublicModels(),
+  loader: async () => {
+    const [models, castings] = await Promise.all([
+      listPublicModels(),
+      listPublicCastings({ data: { country: "Ghana" } }),
+    ]);
+    return { models, castings };
+  },
   head: () => ({
     meta: [
       { title: TITLE },
@@ -122,8 +128,10 @@ export const Route = createFileRoute("/modeling-agency-ghana")({
 });
 
 function GhanaPage() {
-  const models = (Route.useLoaderData() ?? []) as PublicModel[];
-  const accra = models.filter((m) => m.location === "Accra").slice(0, 8);
+  const { models, castings } = Route.useLoaderData();
+  const accra = (models as PublicModel[]).filter((m) => m.location === "Accra").slice(0, 8);
+  const today = new Date().toISOString().slice(0, 10);
+  const upcomingCastings = castings.filter((c) => (c.end_date ?? c.casting_date) >= today);
 
   return (
     <main className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
@@ -178,6 +186,26 @@ function GhanaPage() {
 
       <section className="mt-20 border-t border-border pt-12">
         <h2 className="brew-display text-2xl">Upcoming model castings in Accra</h2>
+        {upcomingCastings.length > 0 ? (
+          <ul className="mt-8 divide-y divide-border border border-border">
+            {upcomingCastings.map((c) => (
+              <li key={c.id} className="grid gap-2 p-5 md:grid-cols-[160px_minmax(0,1fr)] md:gap-6">
+                <p className="brew-eyebrow opacity-60">
+                  {c.casting_date}
+                  {c.end_date && c.end_date !== c.casting_date ? ` → ${c.end_date}` : ""}
+                </p>
+                <div>
+                  <p className="font-medium">{c.title}{c.client ? `, ${c.client}` : ""}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {[c.location, c.country].filter(Boolean).join(", ")}
+                  </p>
+                  {c.criteria ? <p className="mt-2 text-sm text-muted-foreground">Casting criteria: {c.criteria}</p> : null}
+                  {c.description ? <p className="mt-2 text-sm text-muted-foreground">{c.description}</p> : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Accra Fashion Week returns 15 to 20 December 2026 with the Face of Accra Fashion Week search. Read our{" "}
           <Link to="/blog/$slug" params={{ slug: "accra-fashion-week-2026-casting-guide" }} className="underline">
