@@ -1,7 +1,8 @@
 # Roadmap
 
-- [x] Publish site to match new database
-- [ ] Sign in at /admin-login and verify admin access (needs user's admin credentials)
-- [ ] Re-enter real models and photos (blocked: need real model data/photo files from user)
-- [ ] Admin dashboard section: every application with status + respond to models (check existing Applications section)
-- [ ] Model portal: signed-in models view applications, bookings, messages, linked from /auth (check existing /dashboard)
+- [x] Publish site (requested; brewmodels.com serves 200, portal changes included in second publish)
+- [x] Model portal: applications + bookings + messages on /dashboard, linked from /auth; bookings RLS policy added
+- [x] Admin applications section already exists on /admin (status, approve/reject, view, reply via per-model inbox)
+- [ ] Re-enter real models and photos — BLOCKED: need real model details and photo files from the user; agent cannot sign in (external Supabase, no managed session)
+- [ ] User signs in at /admin-login with their admin credentials
+- [ ] Delete demo models (AYA, KWESI, NALEDI, ZURI, TEBOGO, ESI) after real models added
