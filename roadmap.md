@@ -7,5 +7,7 @@
 - [ ] User signs in at /admin-login with their admin credentials
 - [ ] Delete demo models (AYA, KWESI, NALEDI, ZURI, TEBOGO, ESI) after real models added
 - [ ] Confirm applications + bookings appear on model /dashboard once real models re-entered (verify linking: models.user_id, applications.user_id, bookings.model_id)
-- [ ] Casting calendar: public castings table, admin management, Ghana page listing, model portal visibility
-- [ ] Application approve/reject: email the applicant + post a message to their portal inbox
+- [x] Casting calendar: public castings table, admin management, Ghana page listing, model portal visibility
+- [x] Application approve/reject: email the applicant + post a message to their portal inbox
+- [x] Restore agency contact details (real phones/email in site settings, footer and contact page)
+- [x] Remove Agency Login link from the footer (header Login already removed)
