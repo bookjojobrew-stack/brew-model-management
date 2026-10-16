@@ -6,3 +6,5 @@
 - [ ] Re-enter real models and photos — BLOCKED: need real model details and photo files from the user; agent cannot sign in (external Supabase, no managed session)
 - [ ] User signs in at /admin-login with their admin credentials
 - [ ] Delete demo models (AYA, KWESI, NALEDI, ZURI, TEBOGO, ESI) after real models added
+- [ ] Confirm applications + bookings appear on model /dashboard once real models re-entered (verify linking: models.user_id, applications.user_id, bookings.model_id)
+- [ ] Casting calendar: public castings table, admin management, Ghana page listing, model portal visibility
