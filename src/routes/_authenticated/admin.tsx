@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { signSubmissionPaths, adminDeleteModel } from "@/lib/admin.functions";
 import { adminDecideAccountRequest, adminDeleteAccountRequest } from "@/lib/accounts.functions";
-import { notifyModelDashboardUpdate } from "@/lib/notifications.functions";
+import { notifyModelDashboardUpdate, notifyApplicationDecision } from "@/lib/notifications.functions";
 import { MessageThread } from "@/components/site/MessageThread";
 import { ShootCalendar } from "@/components/site/ShootCalendar";
 import { ModelGalleryManager } from "@/components/site/ModelGalleryManager";
@@ -88,6 +88,7 @@ function AdminDashboard() {
   const removeModel = useServerFn(adminDeleteModel);
   const removeAccountRequest = useServerFn(adminDeleteAccountRequest);
   const notifyModel = useServerFn(notifyModelDashboardUpdate);
+  const notifyDecision = useServerFn(notifyApplicationDecision);
 
   /** Fire-and-forget email so the model knows their dashboard changed. */
   const notifyDashboard = (modelId: string, headline: string, detail?: string) => {
@@ -503,6 +504,7 @@ function AdminDashboard() {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     setBusy(true);
+    const previousStatus = applications.find((a) => a.id === id)?.status;
     const { error } = await supabase
       .from("applications")
       .update({
@@ -536,13 +538,20 @@ function AdminDashboard() {
 
     setBusy(false);
     if (error) { toast.error(error.message); return; }
+    const nextStatus = d["status"]!;
+    if ((nextStatus === "approved" || nextStatus === "rejected") && nextStatus !== previousStatus) {
+      const linkedModel = models.find((m) => m.user_id && applications.find((a) => a.id === id)?.user_id === m.user_id);
+      void notifyDecision({
+        data: { application_id: id, decision: nextStatus, model_id: linkedModel?.id, detail: d["admin_notes"] || undefined },
+      }).catch(() => undefined);
+    }
     toast.success("Application updated.");
     refresh();
   };
 
   const approveApplication = async (app: (typeof applications)[number]) => {
     setBusy(true);
-    const { error } = await supabase.from("models").insert({
+    const { data: created, error } = await supabase.from("models").insert({
       name: app.full_name,
       slug: slugify(app.full_name),
       location: app.city || "Accra",
@@ -557,11 +566,16 @@ function AdminDashboard() {
       instagram: app.instagram ?? null,
       tiktok: app.tiktok ?? null,
       published: false,
-    });
-    if (!error) await supabase.from("applications").update({ status: "approved" }).eq("id", app.id);
+    }).select("id").single();
+    if (!error) {
+      await supabase.from("applications").update({ status: "approved" }).eq("id", app.id);
+      void notifyDecision({
+        data: { application_id: app.id, decision: "approved", model_id: created?.id },
+      }).catch(() => undefined);
+    }
     setBusy(false);
     if (error) { toast.error(error.message); return; }
-    toast.success(`${app.full_name} added as an unpublished model profile.`);
+    toast.success(`${app.full_name} approved, emailed and added as an unpublished model profile.`);
     refresh();
   };
 
