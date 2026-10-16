@@ -110,6 +110,9 @@ function AuthPage() {
             ? "For signed models on the Brew roster."
             : "Enter the email on your account and we will send you a link to set a new password."}
         </p>
+        <p className="mt-4 text-center text-xs uppercase tracking-[0.2em]">
+          <Link to="/dashboard" className="underline underline-offset-4">Go to your model portal</Link>
+        </p>
         <p className="mt-4 border border-border bg-muted/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
           This portal is reserved exclusively for signed models of Brew Model
           Management. Accounts are created by the agency, there is no public
