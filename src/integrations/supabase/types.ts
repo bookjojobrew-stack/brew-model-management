@@ -645,6 +645,7 @@ export type Database = {
           cover_image: string | null
           created_at: string
           dress_size: string | null
+          email: string | null
           eyes: string | null
           facebook: string | null
           featured: boolean
@@ -680,6 +681,7 @@ export type Database = {
           cover_image?: string | null
           created_at?: string
           dress_size?: string | null
+          email?: string | null
           eyes?: string | null
           facebook?: string | null
           featured?: boolean
@@ -715,6 +717,7 @@ export type Database = {
           cover_image?: string | null
           created_at?: string
           dress_size?: string | null
+          email?: string | null
           eyes?: string | null
           facebook?: string | null
           featured?: boolean
@@ -1001,6 +1004,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_model_profile: { Args: never; Returns: string }
       current_model_id: { Args: never; Returns: string }
       has_role: {
         Args: {
