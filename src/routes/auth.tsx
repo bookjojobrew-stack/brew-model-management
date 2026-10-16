@@ -26,7 +26,7 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
-  const [mode, setMode] = useState<"signin" | "forgot">("signin");
+  const [mode, setMode] = useState<"signin" | "forgot" | "signup">("signin");
   const markVerified = useServerFn(markAccountVerified);
 
   const routeByRole = async () => {
@@ -77,6 +77,22 @@ function AuthPage() {
       return;
     }
 
+    if (mode === "signup") {
+      const { error: signUpError } = await supabase.auth.signUp({
+        email: d["email"]!,
+        password: d["password"]!,
+        options: { emailRedirectTo: `${window.location.origin}/auth` },
+      });
+      setBusy(false);
+      if (signUpError) {
+        toast.error(signUpError.message);
+        return;
+      }
+      toast.success("Check your email and click the link to confirm your account.");
+      setMode("signin");
+      return;
+    }
+
     const { error } = await supabase.auth.signInWithPassword({
       email: d["email"]!,
       password: d["password"]!,
@@ -103,11 +119,13 @@ function AuthPage() {
     <main className="flex min-h-screen items-center justify-center bg-background px-5">
       <form onSubmit={onSubmit} className="w-full max-w-sm">
         <h1 className="brew-display text-3xl">
-          {mode === "signin" ? "Model Login" : "Forgot Password"}
+          {mode === "signin" ? "Model Login" : mode === "signup" ? "Create your login" : "Forgot Password"}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {mode === "signin"
             ? "For signed models on the Brew roster."
+            : mode === "signup"
+            ? "Use the email the agency has on file for you. Your portal opens once you confirm your email."
             : "Enter the email on your account and we will send you a link to set a new password."}
         </p>
         <p className="mt-4 text-center text-xs uppercase tracking-[0.2em]">
@@ -115,8 +133,8 @@ function AuthPage() {
         </p>
         <p className="mt-4 border border-border bg-muted/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
           This portal is reserved exclusively for signed models of Brew Model
-          Management. Accounts are created by the agency, there is no public
-          registration. Unauthorised attempts to sign in are logged.
+          Management. Your login only opens a portal if your email matches a
+          model profile on the Brew roster.
         </p>
 
         <input
@@ -143,7 +161,7 @@ function AuthPage() {
           disabled={busy}
           className="mt-6 inline-flex h-12 w-full items-center justify-center bg-foreground brew-eyebrow text-background disabled:opacity-50"
         >
-          {busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Send reset link"}
+          {busy ? "Please wait…" : mode === "signin" ? "Sign in" : mode === "signup" ? "Create login" : "Send reset link"}
         </button>
 
         {mode === "signin" && (
@@ -156,7 +174,17 @@ function AuthPage() {
           </button>
         )}
 
-        {mode === "forgot" && (
+        {mode === "signin" && (
+          <button
+            type="button"
+            onClick={() => setMode("signup")}
+            className="mt-4 w-full text-center text-xs uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4"
+          >
+            First time? Create your login
+          </button>
+        )}
+
+        {mode !== "signin" && (
           <button
             type="button"
             onClick={() => setMode("signin")}
