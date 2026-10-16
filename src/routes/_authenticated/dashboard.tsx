@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { DashboardShell, StatCard, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
 import { MessageThread } from "@/components/site/MessageThread";
 import { ShootCalendar } from "@/components/site/ShootCalendar";
+import { ModelContracts } from "@/components/site/ModelContracts";
 
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -157,6 +158,10 @@ function ModelDashboard() {
         <div className="bg-background"><StatCard label="Unread messages" value={String(unreadMessages)} hint="From the agency" /></div>
       </div>
 
+
+      <Section title="My contracts">
+        <ModelContracts modelId={data.me.id} viewerRole="model" />
+      </Section>
 
       <Section title="Calendar">
         <ShootCalendar

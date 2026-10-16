@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { DashboardShell, Section, Empty, Table, Td, StatCard } from "@/components/site/DashboardShell";
 import { ModelGalleryManager } from "@/components/site/ModelGalleryManager";
+import { ModelContracts } from "@/components/site/ModelContracts";
 
 export const Route = createFileRoute("/_authenticated/admin_/models/$id")({
   head: () => ({
@@ -86,6 +87,10 @@ function AdminModelProfile() {
 
       <Section title="Photos & videos">
         <ModelGalleryManager modelId={model.id} modelName={model.name} />
+      </Section>
+
+      <Section title="Contracts">
+        <ModelContracts modelId={model.id} viewerRole="admin" />
       </Section>
 
       <Section title="Booking enquiries">

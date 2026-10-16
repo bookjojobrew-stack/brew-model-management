@@ -505,6 +505,53 @@ export type Database = {
           },
         ]
       }
+      model_contracts: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          model_id: string
+          signed_at: string | null
+          signed_by: string | null
+          signed_name: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          model_id: string
+          signed_at?: string | null
+          signed_by?: string | null
+          signed_name?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          model_id?: string
+          signed_at?: string | null
+          signed_by?: string | null
+          signed_name?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "model_contracts_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       model_images: {
         Row: {
           alt: string | null
@@ -963,6 +1010,10 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: never; Returns: boolean }
+      sign_model_contract: {
+        Args: { _contract_id: string; _name: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "staff"
