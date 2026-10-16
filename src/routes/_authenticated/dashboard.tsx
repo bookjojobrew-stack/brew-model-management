@@ -56,7 +56,7 @@ function ModelDashboard() {
     queryFn: async () => {
       const { data: auth } = await supabase.auth.getUser();
       const userId = auth.user?.id ?? null;
-      if (!userId) return { me: null, jobs: [], payments: [], messages: [] };
+      if (!userId) return { me: null, jobs: [], payments: [], messages: [], castings: [] };
 
       // Always resolve the model profile linked to THIS authenticated user.
       const me = await supabase
@@ -65,10 +65,10 @@ function ModelDashboard() {
         .eq("user_id", userId)
         .maybeSingle();
 
-      if (!me.data) return { me: null, jobs: [], payments: [], messages: [], applications: [], bookings: [] };
+      if (!me.data) return { me: null, jobs: [], payments: [], messages: [], applications: [], bookings: [], castings: [] };
       const modelId = me.data.id;
 
-      const [jobs, payments, messages, applications, bookings] = await Promise.all([
+      const [jobs, payments, messages, applications, bookings, castings] = await Promise.all([
         supabase.from("jobs").select("*").eq("model_id", modelId).order("job_date", { ascending: true }),
         supabase.from("payments").select("*").eq("model_id", modelId).order("created_at", { ascending: false }),
         supabase
@@ -86,6 +86,11 @@ function ModelDashboard() {
           .select("id, reference, company, project_type, shoot_date, shoot_location, status, created_at")
           .eq("model_id", modelId)
           .order("created_at", { ascending: false }),
+        supabase
+          .from("castings")
+          .select("id, title, client, location, country, casting_date, end_date, criteria, description")
+          .eq("published", true)
+          .order("casting_date", { ascending: true }),
       ]);
       return {
         me: me.data,
@@ -94,6 +99,9 @@ function ModelDashboard() {
         messages: messages.data ?? [],
         applications: applications.data ?? [],
         bookings: bookings.data ?? [],
+        castings: (castings.data ?? []).filter(
+          (c) => (c.end_date ?? c.casting_date) >= new Date().toISOString().slice(0, 10),
+        ),
       };
     },
     refetchInterval: 15000,
@@ -156,6 +164,23 @@ function ModelDashboard() {
           viewerRole="model"
           emptyLabel="No dates booked yet. Request a shoot date or block out days you are unavailable."
         />
+      </Section>
+
+      <Section title="Upcoming castings">
+        {(data.castings ?? []).length === 0 ? (
+          <Empty>No castings announced yet. New casting calls will appear here.</Empty>
+        ) : (
+          <Table head={["Date", "Casting", "Location", "Criteria"]}>
+            {(data.castings ?? []).map((c) => (
+              <tr key={c.id} className="border-t border-border">
+                <Td>{c.casting_date}{c.end_date && c.end_date !== c.casting_date ? ` → ${c.end_date}` : ""}</Td>
+                <Td>{c.title}{c.client ? `, ${c.client}` : ""}</Td>
+                <Td>{[c.location, c.country].filter(Boolean).join(", ") || "-"}</Td>
+                <Td>{c.criteria ?? "-"}</Td>
+              </tr>
+            ))}
+          </Table>
+        )}
       </Section>
 
       <Section title="Messages">
