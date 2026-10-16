@@ -33,7 +33,7 @@ function AdminLoginPage() {
     }
     supabase.auth.getSession().then(({ data }) => {
       if (cancelled || !data.session) return;
-      navigate({ to: "/admin" });
+      navigate({ to: "/admin", search: { view: "hub" } });
     });
     return () => {
       cancelled = true;
@@ -85,7 +85,7 @@ function AdminLoginPage() {
       return;
     }
     toast.success("Signed in.");
-    navigate({ to: "/admin" });
+    navigate({ to: "/admin", search: { view: "hub" } });
   };
 
   const field =
