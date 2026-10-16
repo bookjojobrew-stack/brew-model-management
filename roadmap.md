@@ -12,4 +12,4 @@
 - [x] Restore agency contact details (real phones/email in site settings, footer and contact page)
 - [x] Remove Agency Login link from the footer (header Login already removed)
 
-- [ ] Model portal: models sign in and see own dashboard, bookings, contracts without admin assigning
+- [x] Model portal: models sign in and see own dashboard, bookings, contracts without admin assigning
