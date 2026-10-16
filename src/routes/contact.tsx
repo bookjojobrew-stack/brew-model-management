@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { CONTACT_CATEGORIES } from "@/lib/brew";
 import { notifyContactMessage } from "@/lib/notifications.functions";
+import { getSiteSettings } from "@/lib/public.functions";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -21,13 +22,41 @@ export const Route = createFileRoute("/contact")({
       },
     ],
   }),
+  loader: () => getSiteSettings(),
   component: ContactPage,
 });
 
 const field =
   "h-12 w-full border border-border bg-background px-4 text-sm outline-none focus:border-foreground";
 
+function Office({
+  label,
+  line,
+  phone,
+}: {
+  label: string;
+  line: string;
+  phone?: string | undefined;
+}) {
+  return (
+    <div>
+      <p className="brew-eyebrow text-muted-foreground">{label}</p>
+      <p className="mt-2 text-sm">{line}</p>
+      {phone && (
+        <a
+          href={`tel:${phone.replace(/[^+\d]/g, "")}`}
+          className="mt-1 block text-sm hover:underline"
+        >
+          {phone}
+        </a>
+      )}
+    </div>
+  );
+}
+
 function ContactPage() {
+  const settings = Route.useLoaderData();
+  const contact = settings["contact"] ?? {};
   const [busy, setBusy] = useState(false);
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -97,18 +126,32 @@ function ContactPage() {
         </form>
 
         <div className="space-y-8">
-          <div>
-            <p className="brew-eyebrow text-muted-foreground">Accra</p>
-            <p className="mt-2 text-sm">Accra, Ghana</p>
-          </div>
-          <div>
-            <p className="brew-eyebrow text-muted-foreground">Cape Town</p>
-            <p className="mt-2 text-sm">Cape Town, South Africa</p>
-          </div>
-          <div>
-            <p className="brew-eyebrow text-muted-foreground">Johannesburg</p>
-            <p className="mt-2 text-sm">Johannesburg, South Africa</p>
-          </div>
+          <Office
+            label="Accra"
+            line={contact["accra"] ?? "Accra, Ghana"}
+            phone={contact["phone_gh"]}
+          />
+          <Office
+            label="Cape Town"
+            line={contact["capetown"] ?? "Cape Town, South Africa"}
+            phone={contact["phone_za"]}
+          />
+          <Office
+            label="Johannesburg"
+            line={contact["johannesburg"] ?? "Johannesburg, South Africa"}
+            phone={contact["phone_za"]}
+          />
+          {contact["email"] && (
+            <div>
+              <p className="brew-eyebrow text-muted-foreground">Email</p>
+              <a
+                href={`mailto:${contact["email"]}`}
+                className="mt-2 block text-sm hover:underline"
+              >
+                {contact["email"]}
+              </a>
+            </div>
+          )}
         </div>
       </div>
     </main>
