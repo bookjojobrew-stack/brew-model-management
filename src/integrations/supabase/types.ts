@@ -874,6 +874,54 @@ export type Database = {
         }
         Relationships: []
       }
+      scout_applications: {
+        Row: {
+          about: string | null
+          admin_notes: string | null
+          city: string | null
+          country: string | null
+          created_at: string
+          email: string
+          experience: string | null
+          full_name: string
+          id: string
+          instagram: string | null
+          phone: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          about?: string | null
+          admin_notes?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          email: string
+          experience?: string | null
+          full_name: string
+          id?: string
+          instagram?: string | null
+          phone?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          about?: string | null
+          admin_notes?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          email?: string
+          experience?: string | null
+          full_name?: string
+          id?: string
+          instagram?: string | null
+          phone?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           key: string
