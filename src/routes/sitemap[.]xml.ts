@@ -23,6 +23,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/book", changefreq: "monthly", priority: "0.8" },
           { path: "/become-a-model", changefreq: "monthly", priority: "0.8" },
           { path: "/become-a-scout", changefreq: "monthly", priority: "0.7" },
+          { path: "/submit", changefreq: "monthly", priority: "0.8" },
           { path: "/contact", changefreq: "monthly", priority: "0.6" },
           { path: "/modeling-agency-ghana", changefreq: "monthly", priority: "0.8" },
           { path: "/modeling-agency-south-africa", changefreq: "monthly", priority: "0.8" },
