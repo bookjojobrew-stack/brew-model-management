@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep database-permission regression checks as read-only SQL under `tests/` so deployed grants and RLS can be verified without modifying agency records.
