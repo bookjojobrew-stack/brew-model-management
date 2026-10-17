@@ -526,6 +526,258 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: "how-to-become-a-model-in-ghana",
+    category: "Modeling Tips",
+    title: "How to Become a Model in Ghana: A Step by Step Guide",
+    seoTitle: "How to Become a Model in Ghana (Accra Guide) | Brew Journal",
+    metaDescription:
+      "A practical guide to becoming a model in Ghana: requirements, digitals, finding a real modelling agency in Accra, fees and how to avoid scams.",
+    excerpt:
+      "From your first digitals to signing with an agency in Accra, here is what aspiring models in Ghana need to know.",
+    date: "2026-10-18",
+    readMinutes: 6,
+    cta: "apply",
+    related: ["how-to-take-model-digitals-on-your-phone", "how-to-spot-modelling-scams"],
+    takeaways: [
+      "Start with clean, unfiltered digitals rather than an expensive portfolio.",
+      "Apply to a registered agency with a real office and a public model board.",
+      "Ask for every fee and contract term in writing before you agree.",
+    ],
+    sections: [
+      {
+        h: "Do you need experience to model in Ghana?",
+        p: [
+          [
+            "No. Most agencies in Accra scout new faces with no experience at all. What matters is your look, your confidence in front of the camera and your reliability. Our ",
+            { text: "complete guide to becoming a model", to: "/how-to-become-a-model" },
+            " covers height and measurement guidelines for fashion and commercial work.",
+          ],
+        ],
+      },
+      {
+        h: "Step 1: Take simple digitals",
+        p: [
+          [
+            "Agencies want to see the real you. Shoot a headshot, a profile, a full length and a smiling shot in daylight with no makeup or filters. Follow our ",
+            { text: "phone digitals guide", post: "how-to-take-model-digitals-on-your-phone" },
+            " for the exact setup.",
+          ],
+        ],
+      },
+      {
+        h: "Step 2: Choose a real modelling agency in Accra",
+        p: [
+          [
+            "Look for an agency with a published model board, real client work and clear contact details. You can see ours on the ",
+            { text: "Brew Models board", to: "/models" },
+            " and in ",
+            { text: "our work", to: "/work" },
+            ". Read more about how we work locally on our ",
+            { text: "modelling agency Ghana page", to: "/modeling-agency-ghana" },
+            ".",
+          ],
+        ],
+      },
+      {
+        h: "Step 3: Understand fees before you sign",
+        p: [
+          [
+            "Brew Model Management charges a joining fee only for models applying in Ghana or working in Ghana, which is explained on our ",
+            { text: "Ghana page", to: "/modeling-agency-ghana" },
+            ". Models applying from outside Ghana pay no fees. Whatever agency you choose, ask for the fee and what it covers in writing.",
+          ],
+        ],
+      },
+      {
+        h: "Step 4: Watch for castings",
+        p: [
+          [
+            "Once signed, your agency will put you forward for castings. Keep an eye on our ",
+            { text: "casting calendar", to: "/casting-calendar" },
+            " and read ",
+            { text: "what casting directors look for", post: "what-casting-directors-look-for" },
+            ".",
+          ],
+        ],
+      },
+      {
+        h: "Ready to apply?",
+        p: [[{ text: "Send your application", to: "/become-a-model" }, " with your digitals and our scouting team will review it."]],
+      },
+    ],
+  },
+  {
+    slug: "how-to-spot-modelling-scams",
+    category: "Modeling Tips",
+    title: "How to Spot Modelling Scams and Fake Agencies",
+    seoTitle: "How to Spot Modelling Scams and Fake Agencies in Africa | Brew Journal",
+    metaDescription:
+      "Learn the warning signs of fake modelling agencies in Ghana and South Africa: pressure to pay, no model board, no contract and private meeting requests.",
+    excerpt:
+      "Most aspiring models meet a fake scout at some point. These warning signs help you protect yourself.",
+    date: "2026-10-18",
+    readMinutes: 5,
+    cta: "apply",
+    related: ["how-to-become-a-model-in-ghana", "first-test-shoot-preparation-guide"],
+    takeaways: [
+      "A real agency shows its models, its clients and its address publicly.",
+      "Never pay on the spot or under pressure.",
+      "Always bring someone you trust to a first meeting or shoot.",
+    ],
+    sections: [
+      {
+        h: "Warning sign 1: Pressure to pay immediately",
+        p: [["Be wary of anyone who demands money on the spot, or insists you buy an expensive photo package before they have even reviewed your digitals. A professional agency explains any costs clearly and in writing and gives you time to decide."]],
+      },
+      {
+        h: "Warning sign 2: No model board or client work",
+        p: [
+          [
+            "Legitimate agencies publish the models they represent and the brands they work with. Check for a live ",
+            { text: "model board", to: "/models" },
+            " and a ",
+            { text: "portfolio of client work", to: "/work" },
+            ".",
+          ],
+        ],
+      },
+      {
+        h: "Warning sign 3: Private messages only",
+        p: [["Scammers often use personal social media accounts, refuse to share an office address and ask to meet in private places. Real scouts are happy to connect you with the agency's official email and phone line."]],
+      },
+      {
+        h: "Warning sign 4: No written contract",
+        p: [["Never agree to representation without a contract that states the commission, the duration and how you can leave. Read it fully before signing."]],
+      },
+      {
+        h: "Applying safely with Brew",
+        p: [
+          [
+            "You can apply directly through our ",
+            { text: "official application page", to: "/become-a-model" },
+            " or ",
+            { text: "contact our team", to: "/contact" },
+            " to confirm anyone claiming to scout for us.",
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    slug: "what-to-bring-to-a-model-casting",
+    category: "Castings Advice",
+    title: "What to Bring to a Model Casting: The Essential Checklist",
+    seoTitle: "What to Bring to a Model Casting (Checklist) | Brew Journal",
+    metaDescription:
+      "A model casting checklist: what to wear, what to bring in your bag and how to prepare for castings in Accra, Cape Town and Johannesburg.",
+    excerpt: "Arrive prepared and calm. Here is exactly what to pack and wear for your next casting.",
+    date: "2026-10-18",
+    readMinutes: 4,
+    cta: "apply",
+    related: ["what-casting-directors-look-for", "first-test-shoot-preparation-guide"],
+    takeaways: [
+      "Wear fitted black basics and simple shoes, plus heels for women if requested.",
+      "Bring your comp card, a charged phone with your portfolio and ID.",
+      "Arrive early, with clean skin and natural hair.",
+    ],
+    sections: [
+      {
+        h: "What to wear",
+        p: [["Fitted black or neutral basics show your shape clearly. Women should bring heels in case they are asked to walk; men should wear clean, plain shoes. Avoid big logos, heavy makeup and styled hair unless the brief asks for it."]],
+      },
+      {
+        h: "What to pack",
+        p: [["Bring your comp card or digitals, a charged phone with your portfolio, ID, water, a snack, a hair tie, a neutral swimsuit if the brief mentions swim or lingerie, and the casting details from your agent."]],
+      },
+      {
+        h: "How to behave in the room",
+        p: [
+          [
+            "Be on time, polite and relaxed. Listen to direction and keep your walk natural. Our article on ",
+            { text: "what casting directors look for", post: "what-casting-directors-look-for" },
+            " explains what happens behind the table.",
+          ],
+        ],
+      },
+      {
+        h: "Find your next casting",
+        p: [
+          [
+            "Browse upcoming shows on the ",
+            { text: "casting calendar", to: "/casting-calendar" },
+            ", or ",
+            { text: "apply to join Brew", to: "/become-a-model" },
+            " to be put forward for castings.",
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-book-a-model-for-your-brand",
+    category: "Industry News",
+    title: "How to Book a Model for Your Brand Campaign in Ghana and South Africa",
+    seoTitle: "How to Book a Model for a Campaign in Ghana & South Africa | Brew Journal",
+    metaDescription:
+      "A brand guide to booking models in Accra, Cape Town and Johannesburg: writing a brief, usage rights, budgets, castings and working with an agency.",
+    excerpt: "Planning a shoot? Here is how brands book the right model quickly and without surprises.",
+    date: "2026-10-18",
+    readMinutes: 5,
+    cta: "book",
+    related: ["commercial-vs-high-fashion-modeling", "cape-town-summer-campaign-season-models"],
+    takeaways: [
+      "Send a clear brief: dates, location, look, usage and budget.",
+      "Usage rights affect the fee as much as the shoot day itself.",
+      "Book early in peak seasons to secure your first choice.",
+    ],
+    sections: [
+      {
+        h: "Start with a clear brief",
+        p: [["Tell the agency the shoot date, location, the look you want, how many models you need, how long the shoot runs and where the images will be used. A clear brief gets you accurate options and quotes faster."]],
+      },
+      {
+        h: "Understand usage rights",
+        p: [
+          [
+            "Fees depend on where and how long the images run: social media, print, billboards or TV. Read about the difference between ",
+            { text: "commercial and high fashion work", post: "commercial-vs-high-fashion-modeling" },
+            " to set the right expectations.",
+          ],
+        ],
+      },
+      {
+        h: "Choose models from the board",
+        p: [
+          [
+            "Browse our ",
+            { text: "model board", to: "/models" },
+            " for Accra, Cape Town and Johannesburg talent, or let us shortlist for you. See past campaigns in ",
+            { text: "our work", to: "/work" },
+            ".",
+          ],
+        ],
+      },
+      {
+        h: "Book locally",
+        p: [
+          [
+            "We work across the ",
+            { text: "Ghana", to: "/modeling-agency-ghana" },
+            ", ",
+            { text: "Cape Town", to: "/modelling-agency-cape-town" },
+            " and ",
+            { text: "Johannesburg", to: "/modelling-agency-johannesburg" },
+            " markets.",
+          ],
+        ],
+      },
+      {
+        h: "Send your enquiry",
+        p: [[{ text: "Book a model", to: "/book" }, " with your brief and our bookers will reply with options."]],
+      },
+    ],
+  },
 ];
 
 export const getPost = (slug: string) => BLOG_POSTS.find((p) => p.slug === slug);
