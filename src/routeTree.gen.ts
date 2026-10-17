@@ -15,6 +15,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminLoginRouteImport } from './routes/admin-login'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BecomeAModelRouteImport } from './routes/become-a-model'
+import { Route as BecomeAScoutRouteImport } from './routes/become-a-scout'
 import { Route as BookRouteImport } from './routes/book'
 import { Route as CastingCalendarRouteImport } from './routes/casting-calendar'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -65,6 +66,11 @@ const AuthRoute = AuthRouteImport.update({
 const BecomeAModelRoute = BecomeAModelRouteImport.update({
   id: '/become-a-model',
   path: '/become-a-model',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BecomeAScoutRoute = BecomeAScoutRouteImport.update({
+  id: '/become-a-scout',
+  path: '/become-a-scout',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BookRoute = BookRouteImport.update({
@@ -189,6 +195,7 @@ export interface FileRoutesByFullPath {
   '/admin-login': typeof AdminLoginRoute
   '/auth': typeof AuthRoute
   '/become-a-model': typeof BecomeAModelRoute
+  '/become-a-scout': typeof BecomeAScoutRoute
   '/book': typeof BookRoute
   '/casting-calendar': typeof CastingCalendarRoute
   '/contact': typeof ContactRoute
@@ -218,6 +225,7 @@ export interface FileRoutesByTo {
   '/admin-login': typeof AdminLoginRoute
   '/auth': typeof AuthRoute
   '/become-a-model': typeof BecomeAModelRoute
+  '/become-a-scout': typeof BecomeAScoutRoute
   '/book': typeof BookRoute
   '/casting-calendar': typeof CastingCalendarRoute
   '/contact': typeof ContactRoute
@@ -249,6 +257,7 @@ export interface FileRoutesById {
   '/admin-login': typeof AdminLoginRoute
   '/auth': typeof AuthRoute
   '/become-a-model': typeof BecomeAModelRoute
+  '/become-a-scout': typeof BecomeAScoutRoute
   '/book': typeof BookRoute
   '/casting-calendar': typeof CastingCalendarRoute
   '/contact': typeof ContactRoute
@@ -280,6 +289,7 @@ export interface FileRouteTypes {
     | '/admin-login'
     | '/auth'
     | '/become-a-model'
+    | '/become-a-scout'
     | '/book'
     | '/casting-calendar'
     | '/contact'
@@ -309,6 +319,7 @@ export interface FileRouteTypes {
     | '/admin-login'
     | '/auth'
     | '/become-a-model'
+    | '/become-a-scout'
     | '/book'
     | '/casting-calendar'
     | '/contact'
@@ -339,6 +350,7 @@ export interface FileRouteTypes {
     | '/admin-login'
     | '/auth'
     | '/become-a-model'
+    | '/become-a-scout'
     | '/book'
     | '/casting-calendar'
     | '/contact'
@@ -370,6 +382,7 @@ export interface RootRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   AuthRoute: typeof AuthRoute
   BecomeAModelRoute: typeof BecomeAModelRoute
+  BecomeAScoutRoute: typeof BecomeAScoutRoute
   BookRoute: typeof BookRoute
   CastingCalendarRoute: typeof CastingCalendarRoute
   ContactRoute: typeof ContactRoute
@@ -433,6 +446,13 @@ declare module '@tanstack/react-router' {
       path: '/become-a-model'
       fullPath: '/become-a-model'
       preLoaderRoute: typeof BecomeAModelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/become-a-scout': {
+      id: '/become-a-scout'
+      path: '/become-a-scout'
+      fullPath: '/become-a-scout'
+      preLoaderRoute: typeof BecomeAScoutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/book': {
@@ -614,6 +634,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   AuthRoute: AuthRoute,
   BecomeAModelRoute: BecomeAModelRoute,
+  BecomeAScoutRoute: BecomeAScoutRoute,
   BookRoute: BookRoute,
   CastingCalendarRoute: CastingCalendarRoute,
   ContactRoute: ContactRoute,
