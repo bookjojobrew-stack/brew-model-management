@@ -21,7 +21,12 @@ SELECT 'casting row-level security remains enabled', relrowsecurity
 FROM pg_class WHERE oid = 'public.castings'::regclass
 UNION ALL
 SELECT 'visitors cannot create, publish or delete castings',
-  NOT has_table_privilege('anon', 'public.castings', 'INSERT, UPDATE, DELETE')
+  NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'castings'
+      AND cmd IN ('ALL', 'INSERT', 'UPDATE', 'DELETE')
+      AND roles && ARRAY['anon', 'public']::name[]
+  )
 UNION ALL
 SELECT 'public casting reads remain published-only', EXISTS (
   SELECT 1 FROM pg_policies
