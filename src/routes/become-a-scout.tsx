@@ -1,24 +1,55 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
+const SCOUT_FAQS = [
+  { q: "What does a model scout do?", a: "A model scout finds people with strong potential for fashion, commercial and runway work and introduces them to Brew Model Management for review." },
+  { q: "Do I need experience to become a model scout?", a: "No. A good eye, a professional attitude and a wide network in your city matter more than experience. We guide new scouts on what our bookers look for." },
+  { q: "Where can I scout for Brew Models?", a: "We welcome scouts in Accra and across Ghana, in Cape Town and Johannesburg, and in other cities across Africa." },
+  { q: "Is it free to apply as a scout?", a: "Yes. Applying to join our scouting network costs nothing." },
+];
+
 export const Route = createFileRoute("/become-a-scout")({
   head: () => ({
     meta: [
-      { title: "Become a Model Scout | Brew Model Management" },
+      { title: "Become a Model Scout in Ghana & South Africa | Brew Models" },
       {
         name: "description",
         content:
-          "Apply to scout new faces for Brew Model Management in Accra, Cape Town and Johannesburg.",
+          "Join the Brew Model Management scouting network. Become a model scout or talent scout in Accra, Cape Town and Johannesburg and help discover new faces.",
       },
+      { name: "keywords", content: "model scout Ghana, talent scout Accra, model scout South Africa, become a model scout, scouting jobs Cape Town, talent scout Johannesburg, modelling agency scout" },
       { property: "og:title", content: "Become a Model Scout | Brew Model Management" },
       {
         property: "og:description",
-        content: "Join our scouting network and help discover the next faces in Ghana and South Africa.",
+        content: "Scout new faces for a modelling agency in Accra, Cape Town and Johannesburg. Apply to join our scouting network.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://www.brewmodels.com/become-a-scout" },
       { name: "twitter:card", content: "summary" },
+    ],
+    links: [{ rel: "canonical", href: "https://www.brewmodels.com/become-a-scout" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "FAQPage",
+              mainEntity: SCOUT_FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: "https://www.brewmodels.com/" },
+                { "@type": "ListItem", position: 2, name: "Become a Scout", item: "https://www.brewmodels.com/become-a-scout" },
+              ],
+            },
+          ],
+        }),
+      },
     ],
   }),
   component: ScoutPage,
@@ -56,10 +87,11 @@ function ScoutPage() {
   return (
     <main className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
       <p className="brew-eyebrow text-muted-foreground">Scouting network</p>
-      <h1 className="brew-display mt-3 text-4xl md:text-7xl">Become a Scout</h1>
+      <h1 className="brew-display mt-3 text-4xl md:text-7xl">Become a Model Scout</h1>
       <p className="mt-6 max-w-2xl text-sm text-muted-foreground">
-        Have an eye for new faces? Scout for Brew Model Management in Accra, Cape Town,
-        Johannesburg and beyond. Tell us about yourself and our team will be in touch.
+        Have an eye for new faces? Join the Brew Model Management scouting network as a talent
+        scout in Accra, Ghana, or in Cape Town and Johannesburg, South Africa. Help us discover the
+        next generation of fashion, commercial and runway models across Africa.
       </p>
 
       {done ? (
@@ -105,6 +137,31 @@ function ScoutPage() {
           </button>
         </form>
       )}
+      <section className="mt-20 grid gap-12 md:grid-cols-2">
+        <div>
+          <h2 className="brew-display text-2xl md:text-4xl">Why scout with Brew</h2>
+          <ul className="mt-6 space-y-3 text-sm text-muted-foreground">
+            <li>Work with an agency that represents models in{" "}
+              <Link to="/modeling-agency-ghana" className="underline">Ghana</Link>,{" "}
+              <Link to="/modelling-agency-cape-town" className="underline">Cape Town</Link> and{" "}
+              <Link to="/modelling-agency-johannesburg" className="underline">Johannesburg</Link>.</li>
+            <li>See the faces you discover on our <Link to="/models" className="underline">model board</Link> and in <Link to="/work" className="underline">campaigns</Link>.</li>
+            <li>Share our <Link to="/how-to-become-a-model" className="underline">guide to becoming a model</Link> with new talent you meet.</li>
+            <li>Know someone with potential? Send them to our <Link to="/become-a-model" className="underline">model application</Link>.</li>
+          </ul>
+        </div>
+        <div>
+          <h2 className="brew-display text-2xl md:text-4xl">Scout FAQs</h2>
+          <dl className="mt-6 space-y-5 text-sm">
+            {SCOUT_FAQS.map((f) => (
+              <div key={f.q}>
+                <dt className="font-medium">{f.q}</dt>
+                <dd className="mt-1 text-muted-foreground">{f.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
     </main>
   );
 }
