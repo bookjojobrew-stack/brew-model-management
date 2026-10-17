@@ -11,7 +11,8 @@ export type SitePath =
   | "/modeling-agency-south-africa"
   | "/modelling-agency-cape-town"
   | "/modelling-agency-johannesburg"
-  | "/casting-calendar";
+  | "/casting-calendar"
+  | "/become-a-scout";
 
 /** Inline text segment: plain text, a site page link, or a link to another post. */
 export type Seg = string | { text: string; to: SitePath } | { text: string; post: string };
@@ -658,7 +659,9 @@ export const BLOG_POSTS: BlogPost[] = [
             { text: "official application page", to: "/become-a-model" },
             " or ",
             { text: "contact our team", to: "/contact" },
-            " to confirm anyone claiming to scout for us.",
+            " to confirm anyone claiming to scout for us. Want to scout yourself? ",
+            { text: "Become a model scout", to: "/become-a-scout" },
+            ".",
           ],
         ],
       },
