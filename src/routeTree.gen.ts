@@ -26,6 +26,7 @@ import { Route as ModellingAgencyCapeTownRouteImport } from './routes/modelling-
 import { Route as ModellingAgencyJohannesburgRouteImport } from './routes/modelling-agency-johannesburg'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SubmitRouteImport } from './routes/submit'
 import { Route as WorkRouteImport } from './routes/work'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -125,6 +126,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SubmitRoute = SubmitRouteImport.update({
+  id: '/submit',
+  path: '/submit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WorkRoute = WorkRouteImport.update({
   id: '/work',
   path: '/work',
@@ -206,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/modelling-agency-johannesburg': typeof ModellingAgencyJohannesburgRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/submit': typeof SubmitRoute
   '/work': typeof WorkRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -236,6 +243,7 @@ export interface FileRoutesByTo {
   '/modelling-agency-johannesburg': typeof ModellingAgencyJohannesburgRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/submit': typeof SubmitRoute
   '/work': typeof WorkRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -268,6 +276,7 @@ export interface FileRoutesById {
   '/modelling-agency-johannesburg': typeof ModellingAgencyJohannesburgRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/submit': typeof SubmitRoute
   '/work': typeof WorkRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -300,6 +309,7 @@ export interface FileRouteTypes {
     | '/modelling-agency-johannesburg'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/submit'
     | '/work'
     | '/admin'
     | '/dashboard'
@@ -330,6 +340,7 @@ export interface FileRouteTypes {
     | '/modelling-agency-johannesburg'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/submit'
     | '/work'
     | '/admin'
     | '/dashboard'
@@ -361,6 +372,7 @@ export interface FileRouteTypes {
     | '/modelling-agency-johannesburg'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/submit'
     | '/work'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
@@ -393,6 +405,7 @@ export interface RootRouteChildren {
   ModellingAgencyJohannesburgRoute: typeof ModellingAgencyJohannesburgRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SubmitRoute: typeof SubmitRoute
   WorkRoute: typeof WorkRoute
   BlogSlugRoute: typeof BlogSlugRoute
   ModelsSlugRoute: typeof ModelsSlugRoute
@@ -525,6 +538,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/submit': {
+      id: '/submit'
+      path: '/submit'
+      fullPath: '/submit'
+      preLoaderRoute: typeof SubmitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/work': {
       id: '/work'
       path: '/work'
@@ -645,6 +665,7 @@ const rootRouteChildren: RootRouteChildren = {
   ModellingAgencyJohannesburgRoute: ModellingAgencyJohannesburgRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SubmitRoute: SubmitRoute,
   WorkRoute: WorkRoute,
   BlogSlugRoute: BlogSlugRoute,
   ModelsSlugRoute: ModelsSlugRoute,
