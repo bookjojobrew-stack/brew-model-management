@@ -21,13 +21,13 @@ export function ScoutApplications() {
 
   const setStatus = async (id: string, status: string) => {
     const { error } = await supabase.from("scout_applications").update({ status }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["scout_applications"] });
   };
   const remove = async (id: string) => {
     if (!confirm("Delete this scout application?")) return;
     const { error } = await supabase.from("scout_applications").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["scout_applications"] });
   };
 
