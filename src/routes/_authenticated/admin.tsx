@@ -12,6 +12,7 @@ import { ShootCalendar } from "@/components/site/ShootCalendar";
 import { ModelGalleryManager } from "@/components/site/ModelGalleryManager";
 import { WorkProjectsManager } from "@/components/site/WorkProjectsManager";
 import { SeoOpportunities } from "@/components/site/SeoOpportunities";
+import { ScoutApplications } from "@/components/site/ScoutApplications";
 import {
   AdminBreadcrumb,
   AdminHubCards,
@@ -1283,6 +1284,10 @@ function AdminDashboard() {
         )}
       </Section>
 
+
+      <Section title="Scout applications" show={view === "applications"}>
+        <ScoutApplications />
+      </Section>
 
       <Section title="Model applications" show={view === "applications"}>
         {applications.length === 0 ? <Empty>No applications yet.</Empty> : (

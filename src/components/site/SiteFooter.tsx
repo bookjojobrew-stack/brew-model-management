@@ -111,6 +111,9 @@ export function SiteFooter() {
             <Link to="/become-a-model" className="brew-eyebrow">
               Become a Model
             </Link>
+            <Link to="/become-a-scout" className="brew-eyebrow">
+              Become a Scout
+            </Link>
             <Link to="/modeling-agency-ghana" className="brew-eyebrow">
               Ghana
             </Link>
