@@ -41,7 +41,7 @@ function SubmitPage() {
       </div>
       <div className="mt-16 flex flex-wrap justify-center gap-4">
         <Link to="/become-a-model" className={pill}>Submit to us</Link>
-        <Link to="/become-a-scout" className={pill}>Submit a model (for scouts only)</Link>
+        <Link to="/become-a-scout" className={pill}>Become a scout</Link>
         <Link to="/blog" className={pill}>Read our career tips</Link>
         <Link to="/contact" className={pill}>Join our team</Link>
       </div>
