@@ -19,3 +19,4 @@
 - [x] Submit page background photo
 - [x] Model contract download (review + sign already existed)
 - [x] Scout approval email with portal login link
+- [x] Scout contracts: admin sends, scout reviews, signs, downloads
