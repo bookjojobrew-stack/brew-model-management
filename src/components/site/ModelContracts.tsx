@@ -75,6 +75,23 @@ export function ModelContracts({ modelId, viewerRole }: { modelId: string; viewe
   );
 }
 
+function escapeHtml(t: string): string {
+  return t.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch] as string);
+}
+
+/** Opens a print-ready copy so the model can save the agreement as a PDF. */
+function downloadContract(c: Contract): void {
+  const w = window.open("", "_blank");
+  if (!w) { toast.error("Allow pop-ups to download the contract."); return; }
+  const sig = c.status === "signed"
+    ? `<p><strong>Signed by:</strong> ${escapeHtml(c.signed_name ?? "")}<br/><strong>Date:</strong> ${c.signed_at ? new Date(c.signed_at).toLocaleString() : ""}</p>`
+    : "<p><em>Not yet signed.</em></p>";
+  w.document.write(`<!doctype html><html><head><title>${escapeHtml(c.title)}</title><style>body{font-family:Georgia,serif;max-width:720px;margin:40px auto;padding:0 24px;line-height:1.6}h1{font-size:24px;text-transform:uppercase;letter-spacing:.05em}pre{white-space:pre-wrap;font-family:inherit}@page{margin:18mm}</style></head><body><p>BREW MODEL MANAGEMENT</p><h1>${escapeHtml(c.title)}</h1><p>Issued ${c.created_at.slice(0, 10)}</p><pre>${escapeHtml(c.body)}</pre><hr/>${sig}</body></html>`);
+  w.document.close();
+  w.focus();
+  setTimeout(() => w.print(), 300);
+}
+
 function ContractCard({ c, viewerRole, onChange, onDelete }: { c: Contract; viewerRole: "admin" | "model"; onChange: () => void; onDelete: () => void }) {
   const [open, setOpen] = useState(viewerRole === "model" && c.status !== "signed");
   const [name, setName] = useState("");
@@ -119,6 +136,7 @@ function ContractCard({ c, viewerRole, onChange, onDelete }: { c: Contract; view
           ) : (
             <p className="text-sm text-muted-foreground">Waiting for the model to sign.</p>
           )}
+          <button type="button" className={btn} onClick={() => downloadContract(c)}>Download PDF</button>
           {viewerRole === "admin" && (
             <button type="button" onClick={onDelete} className="text-xs uppercase tracking-[0.2em] underline underline-offset-4">Delete</button>
           )}

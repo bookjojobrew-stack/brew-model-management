@@ -21,7 +21,7 @@ function ScoutApproved({ full_name }: ScoutApprovedProps) {
         Your scout portal shows upcoming castings, confirmed bookings and a calendar. Create your
         login using this same email address, it links to your scout profile automatically.
       </Text>
-      <Button style={styles.button} href={`${SITE_URL}/auth?mode=signup&next=/scout`}>
+      <Button style={styles.button} href={`${SITE_URL}/auth`}>
         Open my scout portal
       </Button>
       <Text style={{ ...styles.text, marginTop: '28px' }}>
