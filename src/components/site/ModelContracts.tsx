@@ -19,7 +19,6 @@ const btn = "min-h-[44px] border border-foreground px-4 text-xs uppercase tracki
 
 type Owner = "model" | "scout";
 const TABLE = { model: "model_contracts", scout: "scout_contracts" } as const;
-const OWNER_COL = { model: "model_id", scout: "scout_id" } as const;
 const SIGN_RPC = { model: "sign_model_contract", scout: "sign_scout_contract" } as const;
 
 export function ScoutContracts({ scoutId, viewerRole }: { scoutId: string; viewerRole: "admin" | "scout" }) {
@@ -32,10 +31,11 @@ export function ModelContracts({ modelId, viewerRole, owner = "model" }: { model
   const { data = [] } = useQuery({
     queryKey: key,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from(TABLE[owner])
-        .select("id, title, body, status, signed_name, signed_at, created_at")
-        .eq(OWNER_COL[owner], modelId)
+      const cols = "id, title, body, status, signed_name, signed_at, created_at";
+      const { data, error } = owner === "scout"
+        ? await supabase.from("scout_contracts").select(cols).eq("scout_id", modelId)
+            .order("created_at", { ascending: false })
+        : await supabase.from("model_contracts").select(cols).eq("model_id", modelId)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data as Contract[];
