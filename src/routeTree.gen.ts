@@ -30,6 +30,7 @@ import { Route as SubmitRouteImport } from './routes/submit'
 import { Route as WorkRouteImport } from './routes/work'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedScoutRouteImport } from './routes/_authenticated/scout'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as ModelsIndexRouteImport } from './routes/models.index'
@@ -146,6 +147,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedScoutRoute = AuthenticatedScoutRouteImport.update({
+  id: '/scout',
+  path: '/scout',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -216,6 +222,7 @@ export interface FileRoutesByFullPath {
   '/work': typeof WorkRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/scout': typeof AuthenticatedScoutRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/models/$slug': typeof ModelsSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -247,6 +254,7 @@ export interface FileRoutesByTo {
   '/work': typeof WorkRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/scout': typeof AuthenticatedScoutRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/models/$slug': typeof ModelsSlugRoute
   '/blog': typeof BlogIndexRoute
@@ -280,6 +288,7 @@ export interface FileRoutesById {
   '/work': typeof WorkRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/scout': typeof AuthenticatedScoutRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/models/$slug': typeof ModelsSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -313,6 +322,7 @@ export interface FileRouteTypes {
     | '/work'
     | '/admin'
     | '/dashboard'
+    | '/scout'
     | '/blog/$slug'
     | '/models/$slug'
     | '/blog/'
@@ -344,6 +354,7 @@ export interface FileRouteTypes {
     | '/work'
     | '/admin'
     | '/dashboard'
+    | '/scout'
     | '/blog/$slug'
     | '/models/$slug'
     | '/blog'
@@ -376,6 +387,7 @@ export interface FileRouteTypes {
     | '/work'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
+    | '/_authenticated/scout'
     | '/blog/$slug'
     | '/models/$slug'
     | '/blog/'
@@ -566,6 +578,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/scout': {
+      id: '/_authenticated/scout'
+      path: '/scout'
+      fullPath: '/scout'
+      preLoaderRoute: typeof AuthenticatedScoutRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/blog/': {
       id: '/blog/'
       path: '/blog'
@@ -635,12 +654,14 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedScoutRoute: typeof AuthenticatedScoutRoute
   AuthenticatedAdminModelsIdRoute: typeof AuthenticatedAdminModelsIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedScoutRoute: AuthenticatedScoutRoute,
   AuthenticatedAdminModelsIdRoute: AuthenticatedAdminModelsIdRoute,
 }
 
