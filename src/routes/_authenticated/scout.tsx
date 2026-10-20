@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { ScoutContracts } from "@/components/site/ModelContracts";
 import { DashboardShell, StatCard, Section, Empty, Table, Td } from "@/components/site/DashboardShell";
 
 export const Route = createFileRoute("/_authenticated/scout")({
@@ -39,6 +40,7 @@ function ScoutDashboard() {
         supabase.rpc("scout_bookings"),
       ]);
       return {
+        id: id as string,
         me: me.data,
         castings: (castings.data ?? []).filter((c) => (c.end_date ?? c.casting_date) >= today),
         bookings: (bookings.data ?? []) as {
@@ -90,6 +92,10 @@ function ScoutDashboard() {
         <StatCard label="Upcoming bookings" value={String(upcomingBookings.length)} />
         <StatCard label="Scouting city" value={data.me?.city || data.me?.country || "Not set"} />
       </div>
+
+      <Section title="My contracts">
+        <ScoutContracts scoutId={data.id} viewerRole="scout" />
+      </Section>
 
       <Section title="Calendar">
         {calendar.length === 0 ? <Empty>Nothing scheduled yet.</Empty> : (

@@ -17,16 +17,25 @@ type Contract = {
 const input = "w-full border border-border bg-background px-3 py-2 text-sm";
 const btn = "min-h-[44px] border border-foreground px-4 text-xs uppercase tracking-[0.2em] hover:bg-foreground hover:text-background disabled:opacity-50";
 
-export function ModelContracts({ modelId, viewerRole }: { modelId: string; viewerRole: "admin" | "model" }) {
+type Owner = "model" | "scout";
+const TABLE = { model: "model_contracts", scout: "scout_contracts" } as const;
+const SIGN_RPC = { model: "sign_model_contract", scout: "sign_scout_contract" } as const;
+
+export function ScoutContracts({ scoutId, viewerRole }: { scoutId: string; viewerRole: "admin" | "scout" }) {
+  return <ModelContracts modelId={scoutId} owner="scout" viewerRole={viewerRole === "admin" ? "admin" : "model"} />;
+}
+
+export function ModelContracts({ modelId, viewerRole, owner = "model" }: { modelId: string; viewerRole: "admin" | "model"; owner?: Owner }) {
   const qc = useQueryClient();
-  const key = ["model-contracts", modelId];
+  const key = [`${owner}-contracts`, modelId];
   const { data = [] } = useQuery({
     queryKey: key,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("model_contracts")
-        .select("id, title, body, status, signed_name, signed_at, created_at")
-        .eq("model_id", modelId)
+      const cols = "id, title, body, status, signed_name, signed_at, created_at";
+      const { data, error } = owner === "scout"
+        ? await supabase.from("scout_contracts").select(cols).eq("scout_id", modelId)
+            .order("created_at", { ascending: false })
+        : await supabase.from("model_contracts").select(cols).eq("model_id", modelId)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data as Contract[];
@@ -34,24 +43,26 @@ export function ModelContracts({ modelId, viewerRole }: { modelId: string; viewe
   });
   const refresh = () => qc.invalidateQueries({ queryKey: key });
 
-  const [title, setTitle] = useState("Model Representation Agreement");
+  const [title, setTitle] = useState(owner === "scout" ? "Scout Agreement" : "Model Representation Agreement");
   const [body, setBody] = useState("");
   const [saving, setSaving] = useState(false);
 
   async function create(): Promise<void> {
     if (!title.trim() || !body.trim()) { toast.error("Add a title and the contract text."); return; }
     setSaving(true);
-    const { error } = await supabase.from("model_contracts").insert({ model_id: modelId, title: title.trim(), body: body.trim() });
+    const { error } = owner === "scout"
+      ? await supabase.from("scout_contracts").insert({ scout_id: modelId, title: title.trim(), body: body.trim() })
+      : await supabase.from("model_contracts").insert({ model_id: modelId, title: title.trim(), body: body.trim() });
     setSaving(false);
     if (error) { toast.error(error.message); return; }
     setBody("");
-    toast.success("Contract sent to the model's portal.");
+    toast.success(`Contract sent to the ${owner}'s portal.`);
     refresh();
   }
 
   async function remove(id: string): Promise<void> {
     if (!confirm("Delete this contract?")) return;
-    const { error } = await supabase.from("model_contracts").delete().eq("id", id);
+    const { error } = await supabase.from(TABLE[owner]).delete().eq("id", id);
     if (error) { toast.error(error.message); return; }
     refresh();
   }
@@ -67,9 +78,9 @@ export function ModelContracts({ modelId, viewerRole }: { modelId: string; viewe
         </div>
       )}
       {data.length === 0 ? (
-        <Empty>{viewerRole === "admin" ? "No contracts sent to this model yet." : "No contracts to review yet. The agency will send them here."}</Empty>
+        <Empty>{viewerRole === "admin" ? `No contracts sent to this ${owner} yet.` : "No contracts to review yet. The agency will send them here."}</Empty>
       ) : (
-        data.map((c) => <ContractCard key={c.id} c={c} viewerRole={viewerRole} onChange={refresh} onDelete={() => remove(c.id)} />)
+        data.map((c) => <ContractCard key={c.id} c={c} owner={owner} viewerRole={viewerRole} onChange={refresh} onDelete={() => remove(c.id)} />)
       )}
     </div>
   );
@@ -92,7 +103,7 @@ function downloadContract(c: Contract): void {
   setTimeout(() => w.print(), 300);
 }
 
-function ContractCard({ c, viewerRole, onChange, onDelete }: { c: Contract; viewerRole: "admin" | "model"; onChange: () => void; onDelete: () => void }) {
+function ContractCard({ c, owner, viewerRole, onChange, onDelete }: { c: Contract; owner: Owner; viewerRole: "admin" | "model"; onChange: () => void; onDelete: () => void }) {
   const [open, setOpen] = useState(viewerRole === "model" && c.status !== "signed");
   const [name, setName] = useState("");
   const [agree, setAgree] = useState(false);
@@ -101,7 +112,7 @@ function ContractCard({ c, viewerRole, onChange, onDelete }: { c: Contract; view
 
   async function sign(): Promise<void> {
     setBusy(true);
-    const { error } = await supabase.rpc("sign_model_contract", { _contract_id: c.id, _name: name });
+    const { error } = await supabase.rpc(SIGN_RPC[owner], { _contract_id: c.id, _name: name });
     setBusy(false);
     if (error) { toast.error(error.message); return; }
     toast.success("Contract signed. Thank you!");

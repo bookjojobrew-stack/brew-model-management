@@ -925,6 +925,53 @@ export type Database = {
         }
         Relationships: []
       }
+      scout_contracts: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          scout_id: string
+          signed_at: string | null
+          signed_by: string | null
+          signed_name: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          scout_id: string
+          signed_at?: string | null
+          signed_by?: string | null
+          signed_name?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          scout_id?: string
+          signed_at?: string | null
+          signed_by?: string | null
+          signed_name?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scout_contracts_scout_id_fkey"
+            columns: ["scout_id"]
+            isOneToOne: false
+            referencedRelation: "scout_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       site_settings: {
         Row: {
           key: string
@@ -1079,6 +1126,10 @@ export type Database = {
         }[]
       }
       sign_model_contract: {
+        Args: { _contract_id: string; _name: string }
+        Returns: undefined
+      }
+      sign_scout_contract: {
         Args: { _contract_id: string; _name: string }
         Returns: undefined
       }

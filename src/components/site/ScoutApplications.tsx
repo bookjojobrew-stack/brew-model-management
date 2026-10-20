@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
 import { notifyScoutApproved } from "@/lib/notifications.functions";
+import { ScoutContracts } from "@/components/site/ModelContracts";
 import { Empty, fieldClass } from "@/components/site/DashboardShell";
 
 const STATUSES = ["new", "contacted", "approved", "rejected"];
@@ -77,6 +78,12 @@ export function ScoutApplications() {
           {s.experience && <p className="mt-3"><span className="text-muted-foreground">Experience: </span>{s.experience}</p>}
           {s.about && <p className="mt-2"><span className="text-muted-foreground">About: </span>{s.about}</p>}
           <p className="mt-2 text-xs text-muted-foreground">{new Date(s.created_at).toLocaleString()}</p>
+          {s.status === "approved" && (
+            <details className="mt-4 border-t border-border pt-3">
+              <summary className="brew-eyebrow cursor-pointer">Contracts</summary>
+              <div className="mt-3"><ScoutContracts scoutId={s.id} viewerRole="admin" /></div>
+            </details>
+          )}
         </div>
       ))}
     </div>
