@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import submitBg from "@/assets/submit-bg.jpeg.asset.json";
 
 const URL = "https://www.brewmodels.com/submit";
 
@@ -30,21 +31,29 @@ const pill =
 
 function SubmitPage() {
   return (
-    <main className="mx-auto max-w-[1200px] px-5 pb-24 pt-28 md:px-10 md:pt-40">
-      <h1 className="font-serif text-5xl uppercase leading-[0.95] tracking-tight md:text-8xl">
-        Every model was once an amateur. Creativity takes courage!
-      </h1>
-      <div className="mt-8 space-y-2 text-base md:text-lg">
-        <p>submit to us online</p>
-        <p>we respond to selected new faces in 72 hours</p>
-        <p>For models and aspiring models, use the "Submit to us" click</p>
-      </div>
-      <div className="mt-16 flex flex-wrap justify-center gap-4">
-        <Link to="/become-a-model" className={pill}>Submit to us</Link>
-        <Link to="/become-a-scout" className={pill}>Become a scout</Link>
-        <Link to="/blog" className={pill}>Read our career tips</Link>
-        <Link to="/contact" className={pill}>Join our team</Link>
-      </div>
-    </main>
+    <div className="relative min-h-screen overflow-hidden">
+      <img
+        src={submitBg.url}
+        alt="Two Brew models in black suits, profile portrait"
+        className="absolute inset-0 h-full w-full object-cover object-top"
+      />
+      <div className="absolute inset-0 bg-background/70" aria-hidden="true" />
+      <main className="relative mx-auto max-w-[1200px] px-5 pb-24 pt-28 md:px-10 md:pt-40">
+        <h1 className="font-serif text-5xl uppercase leading-[0.95] tracking-tight md:text-8xl">
+          Every model was once an amateur. Creativity takes courage!
+        </h1>
+        <div className="mt-8 space-y-2 text-base md:text-lg">
+          <p>submit to us online</p>
+          <p>we respond to selected new faces in 72 hours</p>
+          <p>For models and aspiring models, use the "Submit to us" click</p>
+        </div>
+        <div className="mt-16 flex flex-wrap justify-center gap-4">
+          <Link to="/become-a-model" className={pill}>Submit to us</Link>
+          <Link to="/become-a-scout" className={pill}>Become a scout</Link>
+          <Link to="/blog" className={pill}>Read our career tips</Link>
+          <Link to="/contact" className={pill}>Join our team</Link>
+        </div>
+      </main>
+    </div>
   );
 }
