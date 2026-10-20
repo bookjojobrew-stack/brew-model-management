@@ -16,3 +16,6 @@
 
 - [x] Scout dashboard (castings, safe bookings, calendar)
 - [x] Google Business Profile for Brew Models Accra with real contact details
+- [x] Submit page background photo
+- [x] Model contract download (review + sign already existed)
+- [x] Scout approval email with portal login link

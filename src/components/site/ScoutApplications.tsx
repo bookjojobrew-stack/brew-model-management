@@ -1,6 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { notifyScoutApproved } from "@/lib/notifications.functions";
 import { Empty, fieldClass } from "@/components/site/DashboardShell";
 
 const STATUSES = ["new", "contacted", "approved", "rejected"];
@@ -19,10 +21,16 @@ export function ScoutApplications() {
     },
   });
 
+  const sendApproval = useServerFn(notifyScoutApproved);
   const setStatus = async (id: string, status: string) => {
     const { error } = await supabase.from("scout_applications").update({ status }).eq("id", id);
     if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["scout_applications"] });
+    if (status === "approved") {
+      const res = await sendApproval({ data: { scout_id: id } }).catch(() => ({ sent: false }));
+      if (res.sent) toast.success("Approval email with login link sent to the scout.");
+      else toast.error("Approved, but the email couldn't be sent yet.");
+    }
   };
   const remove = async (id: string) => {
     if (!confirm("Delete this scout application?")) return;

@@ -289,3 +289,31 @@ export const notifyModelDashboardUpdate = createServerFn({ method: 'POST' })
     }
     return { sent: true as const }
   })
+
+/** Admin-only: email an approved scout their portal login link. */
+export const notifyScoutApproved = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => z.object({ scout_id: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { data: roles } = await context.supabase.from('user_roles').select('role')
+    const isStaff = (roles ?? []).some((r) => r.role === 'admin' || r.role === 'staff')
+    if (!isStaff) return { sent: false as const }
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { data: s } = await supabaseAdmin
+      .from('scout_applications')
+      .select('id, full_name, email, status')
+      .eq('id', data.scout_id)
+      .maybeSingle()
+    if (!s?.email || s.status !== 'approved') return { sent: false as const }
+    const { sendTemplateEmail } = await import('./email-templates/send-email')
+    try {
+      await sendTemplateEmail('scout-approved', s.email, {
+        templateData: { full_name: s.full_name ?? '' },
+        idempotencyKey: `scout-approved-${s.id}`,
+      })
+    } catch (error) {
+      console.error('scout approval email failed', error)
+      return { sent: false as const }
+    }
+    return { sent: true as const }
+  })
