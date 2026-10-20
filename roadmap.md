@@ -13,3 +13,6 @@
 - [x] Remove Agency Login link from the footer (header Login already removed)
 
 - [x] Model portal: models sign in and see own dashboard, bookings, contracts without admin assigning
+
+- [ ] Scout dashboard (castings, safe bookings, calendar)
+- [ ] Google Business Profile for Brew Models Accra with real contact details
