@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -69,7 +69,10 @@ function ModelDashboard() {
         .eq("user_id", userId)
         .maybeSingle();
 
-      if (!me.data) return { me: null, jobs: [], payments: [], messages: [], applications: [], bookings: [], castings: [] };
+      if (!me.data) {
+        const { data: scoutId } = await supabase.rpc("claim_scout_profile");
+        return { me: null, scout: !!scoutId, jobs: [], payments: [], messages: [], applications: [], bookings: [], castings: [] };
+      }
       const modelId = me.data.id;
 
       const [jobs, payments, messages, applications, bookings, castings] = await Promise.all([
@@ -116,6 +119,8 @@ function ModelDashboard() {
   if (isLoading) {
     return <DashboardShell title="Dashboard"><p className="text-sm text-muted-foreground">Loading…</p></DashboardShell>;
   }
+
+  if (data && "scout" in data && data.scout) return <Navigate to="/scout" replace />;
 
   if (!data?.me) {
     return (

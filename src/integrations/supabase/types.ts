@@ -889,6 +889,7 @@ export type Database = {
           phone: string | null
           status: string
           updated_at: string
+          user_id: string | null
         }
         Insert: {
           about?: string | null
@@ -904,6 +905,7 @@ export type Database = {
           phone?: string | null
           status?: string
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
           about?: string | null
@@ -919,6 +921,7 @@ export type Database = {
           phone?: string | null
           status?: string
           updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -1053,6 +1056,7 @@ export type Database = {
     }
     Functions: {
       claim_model_profile: { Args: never; Returns: string }
+      claim_scout_profile: { Args: never; Returns: string }
       current_model_id: { Args: never; Returns: string }
       has_role: {
         Args: {
@@ -1062,6 +1066,18 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: never; Returns: boolean }
+      is_scout: { Args: never; Returns: boolean }
+      scout_bookings: {
+        Args: never
+        Returns: {
+          id: string
+          model_name: string
+          project_type: string
+          shoot_date: string
+          shoot_location: string
+          status: string
+        }[]
+      }
       sign_model_contract: {
         Args: { _contract_id: string; _name: string }
         Returns: undefined
