@@ -132,6 +132,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@context": "https://schema.org",
           "@type": "Organization",
           name: "Brew Model Management",
+          alternateName: "Prime Model Management",
+          url: "https://www.brewmodels.com",
+          logo: AGENCY_LOGO,
+          email: "info@brewmodels.com",
+          telephone: "+233 53 557 7736",
+          sameAs: AGENCY_SOCIALS,
           description:
             "Model management agency representing distinctive talent across Ghana, South Africa and international markets.",
           address: [

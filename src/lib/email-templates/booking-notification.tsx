@@ -91,7 +91,7 @@ export const template = {
     contact_person: 'Ama Mensah',
     company: 'Studio Nine',
     email: 'ama@example.com',
-    phone: '+233 53 5577 736',
+    phone: '+233 53 557 7736',
     project_type: 'Campaign',
     budget_range: '$5,000 - $10,000',
     shoot_date: '2026-10-02',

@@ -152,7 +152,7 @@ export const template = {
   previewData: {
     full_name: 'Houda K.',
     email: 'houda@example.com',
-    phone: '+233 53 5577 736',
+    phone: '+233 53 557 7736',
     age: '21',
     city: 'Accra',
     height: '178cm',
