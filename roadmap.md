@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Review items 1-19: approval, public forms, guardian consent, storage, errors, regression checks and linter
+- [ ] Custom submission rate limits: waiting for confirmation of the database-backed tradeoff
+
 - [x] Publish site (requested; brewmodels.com serves 200, portal changes included in second publish)
 - [x] Model portal: applications + bookings + messages on /dashboard, linked from /auth; bookings RLS policy added
 - [x] Admin applications section already exists on /admin (status, approve/reject, view, reply via per-model inbox)
