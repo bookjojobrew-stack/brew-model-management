@@ -886,6 +886,30 @@ export type Database = {
         }
         Relationships: []
       }
+      public_submission_events: {
+        Row: {
+          created_at: string
+          email_hash: string
+          id: string
+          ip_hash: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email_hash: string
+          id?: string
+          ip_hash: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email_hash?: string
+          id?: string
+          ip_hash?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       scout_applications: {
         Row: {
           about: string | null
@@ -1148,6 +1172,10 @@ export type Database = {
     }
     Functions: {
       claim_model_profile: { Args: never; Returns: string }
+      claim_public_submission: {
+        Args: { _email_hash: string; _ip_hash: string }
+        Returns: boolean
+      }
       claim_scout_profile: { Args: never; Returns: string }
       current_model_id: { Args: never; Returns: string }
       has_role: {
