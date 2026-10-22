@@ -24,6 +24,7 @@ export const submitModelApplication = createServerFn({ method: 'POST' })
     const unused = batch.paths.filter((p) => !supplied.includes(p))
     if (unused.length) await removeUploads(unused)
     const { sendTemplateEmail } = await import('./email-templates/send-email')
+    const sendChecked: typeof sendTemplateEmail = async (...args) => { const result = await sendTemplateEmail(...args); if (!result.sent) throw new Error('The recipient cannot receive this email.'); return result }
     try {
       const sign = async (path: string | null) => {
         if (!path) return undefined
@@ -32,8 +33,8 @@ export const submitModelApplication = createServerFn({ method: 'POST' })
         return signed.signedUrl
       }
       const [headshot_url, fullbody_url, headshot_original_url, fullbody_original_url] = await Promise.all([sign(row.headshot_url), sign(row.fullbody_url), sign(row.headshot_original_url), sign(row.fullbody_original_url)])
-      await sendTemplateEmail('application-notification', 'info@brewmodels.com', { templateData: { ...row, about: row.motivation, headshot_url, fullbody_url, headshot_original_url, fullbody_original_url }, replyTo: row.email, idempotencyKey: `application-admin-${row.id}` })
-      await sendTemplateEmail('application-received', row.email, { templateData: { full_name: row.full_name }, idempotencyKey: `application-received-${row.id}` })
+      await sendChecked('application-notification', 'info@brewmodels.com', { templateData: { ...row, about: row.motivation, headshot_url, fullbody_url, headshot_original_url, fullbody_original_url }, replyTo: row.email, idempotencyKey: `application-admin-${row.id}` })
+      await sendChecked('application-received', row.email, { templateData: { full_name: row.full_name }, idempotencyKey: `application-received-${row.id}` })
       return { ok: true, message: 'Application received, our scouting team reviews every submission.' }
     } catch (error) { console.error('application email failed', error); return { ok: true, message: 'Your application was saved, but the confirmation email could not be sent.' } }
   })
@@ -45,7 +46,8 @@ export const submitBookingEnquiry = createServerFn({ method: 'POST' })
     const { data: row, error } = await supabaseAdmin.from('bookings').insert({ ...data, shoot_date: data.shoot_date || null, reference: `BREW-${crypto.randomUUID().slice(0,8).toUpperCase()}` }).select('*').single()
     if (error || !row) { console.error('booking insert failed', error); return { ok: false, message: 'Enquiry could not be sent. Please try again.' } }
     const { sendTemplateEmail } = await import('./email-templates/send-email')
-    try { await sendTemplateEmail('booking-notification', 'info@brewmodels.com', { templateData: row, replyTo: row.email, idempotencyKey: `booking-${row.id}` }) }
+    const sendChecked: typeof sendTemplateEmail = async (...args) => { const result = await sendTemplateEmail(...args); if (!result.sent) throw new Error('The recipient cannot receive this email.'); return result }
+    try { await sendChecked('booking-notification', 'info@brewmodels.com', { templateData: row, replyTo: row.email, idempotencyKey: `booking-${row.id}` }) }
     catch (error) { console.error('booking email failed', error); return { ok: true, message: 'Your enquiry was saved, but the agency email could not be sent.' } }
     return { ok: true, message: 'Enquiry received, our bookings team will respond shortly.' }
   })
@@ -57,7 +59,8 @@ export const submitContactMessage = createServerFn({ method: 'POST' })
     const { data: row, error } = await supabaseAdmin.from('contact_messages').insert(data).select('*').single()
     if (error || !row) { console.error('contact insert failed', error); return { ok: false, message: 'Message could not be sent. Please try again.' } }
     const { sendTemplateEmail } = await import('./email-templates/send-email')
-    try { await sendTemplateEmail('contact-notification', 'info@brewmodels.com', { templateData: row, replyTo: row.email, idempotencyKey: `contact-${row.id}` }) }
+    const sendChecked: typeof sendTemplateEmail = async (...args) => { const result = await sendTemplateEmail(...args); if (!result.sent) throw new Error('The recipient cannot receive this email.'); return result }
+    try { await sendChecked('contact-notification', 'info@brewmodels.com', { templateData: row, replyTo: row.email, idempotencyKey: `contact-${row.id}` }) }
     catch (error) { console.error('contact email failed', error); return { ok: true, message: 'Your message was saved, but the agency email could not be sent.' } }
     return { ok: true, message: "Thank you, we'll be in touch shortly." }
   })
@@ -69,7 +72,8 @@ export const submitScoutApplication = createServerFn({ method: 'POST' })
     const { data: row, error } = await supabaseAdmin.from('scout_applications').insert({ ...data, user_id: null }).select('*').single()
     if (error || !row) { console.error('scout insert failed', error); return { ok: false, message: 'Application could not be sent. Please try again.' } }
     const { sendTemplateEmail } = await import('./email-templates/send-email')
-    try { await sendTemplateEmail('contact-notification', 'info@brewmodels.com', { templateData: { name: row.full_name, email: row.email, category: 'Scout application', message: `City: ${row.city || ''}\nCountry: ${row.country || ''}\nPhone: ${row.phone || ''}\nInstagram: ${row.instagram || ''}\nExperience: ${row.experience || ''}\nAbout: ${row.about || ''}` }, replyTo: row.email, idempotencyKey: `scout-application-${row.id}` }) }
+    const sendChecked: typeof sendTemplateEmail = async (...args) => { const result = await sendTemplateEmail(...args); if (!result.sent) throw new Error('The recipient cannot receive this email.'); return result }
+    try { await sendChecked('contact-notification', 'info@brewmodels.com', { templateData: { name: row.full_name, email: row.email, category: 'Scout application', message: `City: ${row.city || ''}\nCountry: ${row.country || ''}\nPhone: ${row.phone || ''}\nInstagram: ${row.instagram || ''}\nExperience: ${row.experience || ''}\nAbout: ${row.about || ''}` }, replyTo: row.email, idempotencyKey: `scout-application-${row.id}` }) }
     catch (error) { console.error('scout email failed', error); return { ok: true, message: 'Your scout application was saved, but the agency email could not be sent.' } }
     return { ok: true, message: 'Thank you. Your scout application has been received and our team will review it shortly.' }
   })

@@ -76,7 +76,7 @@ export const submitAccountRequest = createServerFn({ method: 'POST' })
     const base = siteUrl()
     const { sendTemplateEmail } = await import('./email-templates/send-email')
     try {
-      await sendTemplateEmail('registration-approval', 'info@brewmodels.com', {
+      const delivery = await sendTemplateEmail('registration-approval', 'info@brewmodels.com', {
         templateData: {
           full_name: data.full_name,
           email,
@@ -88,6 +88,7 @@ export const submitAccountRequest = createServerFn({ method: 'POST' })
         replyTo: email,
         idempotencyKey: `approval-${request.id}`,
       })
+      if (!delivery.sent) throw new Error('Agency inbox cannot receive the registration notification.')
     } catch (error) {
       console.error('approval request email failed', error)
       return { ok: true as const, message: 'Registration saved, but the agency notification could not be sent. Please contact info@brewmodels.com.' }

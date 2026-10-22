@@ -119,7 +119,7 @@ export async function uploadApplicationImages(files: {
     const { error } = await supabase.storage
       .from("submissions")
       .uploadToSignedUrl(original.path, original.token, p.file, {
-        contentType: p.file.type || "image/jpeg",
+        contentType: p.file.type || ({ jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", heic: "image/heic", heif: "image/heif" } as Record<string, string>)[extOf(p.file)] || "image/jpeg",
       });
     if (error) throw error;
 
