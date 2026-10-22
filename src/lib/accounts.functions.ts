@@ -1,5 +1,4 @@
 import { createServerFn } from '@tanstack/react-start'
-import { siteUrl } from './site-url.server'
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
 import { z } from 'zod'
 
@@ -21,6 +20,7 @@ const decisionSchema = z.object({
 export const submitAccountRequest = createServerFn({ method: 'POST' })
   .inputValidator((data: unknown) => signupSchema.parse(data))
   .handler(async ({ data }) => {
+    const { siteUrl } = await import('./site-url.server')
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
     const email = data.email.trim().toLowerCase()
 
@@ -106,6 +106,7 @@ export const adminDecideAccountRequest = createServerFn({ method: 'POST' })
     const isStaff = (roles ?? []).some((r) => r.role === 'admin' || r.role === 'staff')
     if (!isStaff) throw new Error('Forbidden')
 
+    const { siteUrl } = await import('./site-url.server')
     const { decideAccountRequest } = await import('./accounts.server')
     return decideAccountRequest({
       id: data.id,

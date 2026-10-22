@@ -31,7 +31,9 @@ export const createSubmissionUploadUrls = createServerFn({ method: 'POST' })
   .inputValidator((data: unknown) => requestSchema.parse(data))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
+    const { tokenHash } = await import('./upload-batches.server')
     const folder = crypto.randomUUID()
+    const uploadToken = crypto.randomUUID()
     const stamp = Date.now()
 
     const uploads: SignedUpload[] = []
@@ -43,5 +45,16 @@ export const createSubmissionUploadUrls = createServerFn({ method: 'POST' })
       if (error || !signed) throw new Error('Could not prepare photo upload.')
       uploads.push({ key: `${file.label}:${file.variant}`, path, token: signed.token })
     }
-    return { uploads }
+    const { data: batch, error: batchError } = await supabaseAdmin.from('submission_upload_batches').insert({ folder, token_hash: await tokenHash(uploadToken), paths: uploads.map((u) => u.path), expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString() }).select('id').single()
+    if (batchError || !batch) { console.error('upload batch creation failed', batchError); throw new Error('Could not prepare photo upload.') }
+    return { uploads, upload_batch_id: batch.id, upload_token: uploadToken }
+  })
+
+export const discardSubmissionUploads = createServerFn({ method: 'POST' })
+  .inputValidator((data: unknown) => z.object({ upload_batch_id: z.string().uuid(), upload_token: z.string().uuid() }).parse(data))
+  .handler(async ({ data }) => {
+    const { claimUploadBatch, removeUploads } = await import('./upload-batches.server')
+    const batch = await claimUploadBatch(data.upload_batch_id, data.upload_token)
+    if (batch) await removeUploads(batch.paths)
+    return { ok: true }
   })
