@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/admin-login")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Admin Login | Brew Model Management" },
       {
         name: "description",
@@ -48,8 +50,8 @@ function AdminLoginPage() {
 
     if (mode === "forgot") {
       await supabase.auth
-        .resetPasswordForEmail(d["email"]!, {
-          redirectTo: `${window.location.origin}/reset-password`,
+        .resetPasswordForEmail(d["email"] ?? "", {
+          redirectTo: "https://www.brewmodels.com/reset-password",
         })
         .catch(() => undefined);
       setBusy(false);
@@ -59,8 +61,8 @@ function AdminLoginPage() {
     }
 
     const { error } = await supabase.auth.signInWithPassword({
-      email: d["email"]!,
-      password: d["password"]!,
+      email: d["email"] ?? "",
+      password: d["password"] ?? "",
     });
     if (error) {
       setBusy(false);

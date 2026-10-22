@@ -14,6 +14,8 @@ export const Route = createFileRoute("/book")({
     typeof search["model"] === "string" ? { model: search["model"] } : {},
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Book a Model | Brew Model Management" },
       {
         name: "description",

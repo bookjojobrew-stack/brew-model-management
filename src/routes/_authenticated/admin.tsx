@@ -33,6 +33,8 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Admin Dashboard | Brew Model Management" },
       { name: "description", content: "Agency administration for models, jobs and payments." },
       { property: "og:title", content: "Admin Dashboard | Brew Model Management" },
@@ -1367,6 +1369,12 @@ function AdminDashboard() {
                           <dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Phone</dt>
                           <dd>{a.phone ? <a href={`tel:${a.phone}`} className="underline underline-offset-4">{a.phone}</a> : "-"}</dd>
                         </div>
+                        {a.guardian_full_name && <>
+                          <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Guardian full name</dt><dd>{a.guardian_full_name}</dd></div>
+                          <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Guardian email</dt><dd className="break-all">{a.guardian_email}</dd></div>
+                          <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Guardian phone</dt><dd>{a.guardian_phone}</dd></div>
+                          <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Guardian consent</dt><dd>{a.guardian_consent ? 'Confirmed' : 'Not provided'}</dd></div>
+                        </>}
                         <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Age</dt><dd>{a.age || "-"}</dd></div>
                         <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Date of birth</dt><dd>{a.date_of_birth || "-"}</dd></div>
                         <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Gender</dt><dd>{a.gender || "-"}</dd></div>

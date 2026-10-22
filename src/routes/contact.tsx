@@ -10,6 +10,8 @@ import { getSiteSettings } from "@/lib/public.functions";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Contact | Brew Model Management" },
       {
         name: "description",

@@ -12,6 +12,8 @@ import { ModelContracts } from "@/components/site/ModelContracts";
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Model Dashboard | Brew Model Management" },
       { name: "description", content: "Your jobs, earnings and payment status with Brew Model Management." },
       { property: "og:title", content: "Model Dashboard | Brew Model Management" },

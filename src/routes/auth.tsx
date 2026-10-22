@@ -49,6 +49,7 @@ function AuthPage() {
   // Arriving from a verification link: the session is set from the URL.
   useEffect(() => {
     let cancelled = false;
+    const verificationArrival = isVerificationArrival(window.location.hash, window.location.search);
     const url = `${window.location.hash}${window.location.search}`;
     if (/type=recovery/.test(url)) {
       navigate({ to: "/reset-password" });
@@ -57,10 +58,12 @@ function AuthPage() {
     supabase.auth.getSession().then(async ({ data }) => {
       if (cancelled || !data.session) return;
       setSignedIn(true);
-      if (isVerificationArrival(window.location.hash, window.location.search)) {
-        await markVerified({}).catch(() => undefined);
-        await sendWelcomeEmail().catch(() => undefined);
-        toast.success("Email verified, your account is active.");
+      if (verificationArrival) {
+        try {
+          const verified = await markVerified({});
+          await sendWelcomeEmail();
+          if (verified.verified) toast.success("Email verified, your account is active.");
+        } catch { toast.error("Signed in, but your welcome status could not be updated."); }
       }
       await routeByRole();
     });
@@ -82,7 +85,7 @@ function AuthPage() {
     if (mode === "forgot") {
       await supabase.auth
         .resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/reset-password`,
+          redirectTo: "https://www.brewmodels.com/reset-password",
         })
         .catch(() => undefined);
       setBusy(false);
@@ -132,7 +135,7 @@ function AuthPage() {
           {mode === "signin"
             ? "For signed models on the Brew roster."
             : mode === "signup"
-            ? "Use the email the agency has on file for you. Your portal opens once you confirm your email."
+            ? "Use the email the agency has on file for you. The agency must approve your registration before we send a verification link."
             : "Enter the email on your account and we will send you a link to set a new password."}
         </p>
         {signedIn && <p className="mt-4 text-center text-xs uppercase tracking-[0.2em]">
@@ -164,7 +167,7 @@ function AuthPage() {
             className={`mt-3 ${field}`}
           />
         )}
-        <Button
+        <Button variant="editorialSolid" size="editorial"
           type="submit"
           disabled={busy}
           className="mt-6 inline-flex h-12 w-full items-center justify-center bg-foreground brew-eyebrow text-background disabled:opacity-50"
@@ -173,7 +176,7 @@ function AuthPage() {
         </Button>
 
         {mode === "signin" && (
-          <Button
+          <Button variant="link"
             type="button"
             onClick={() => setMode("forgot")}
             className="mt-6 w-full text-center text-xs uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4"
@@ -183,7 +186,7 @@ function AuthPage() {
         )}
 
         {mode === "signin" && (
-          <Button
+          <Button variant="link"
             type="button"
             onClick={() => setMode("signup")}
             className="mt-4 w-full text-center text-xs uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4"
@@ -193,7 +196,7 @@ function AuthPage() {
         )}
 
         {mode !== "signin" && (
-          <Button
+          <Button variant="link"
             type="button"
             onClick={() => setMode("signin")}
             className="mt-4 w-full text-center text-xs uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4"

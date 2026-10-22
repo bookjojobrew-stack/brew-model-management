@@ -7,6 +7,8 @@ import { DashboardShell, StatCard, Section, Empty, Table, Td } from "@/component
 export const Route = createFileRoute("/_authenticated/scout")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Scout Dashboard | Brew Model Management" },
       { name: "description", content: "Upcoming castings, confirmed bookings and your calendar as a Brew scout." },
       { property: "og:title", content: "Scout Dashboard | Brew Model Management" },

@@ -17,6 +17,8 @@ import { submitModelApplication } from "@/lib/submissions.functions";
 export const Route = createFileRoute("/become-a-model")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Become a Model, Apply to Brew Model Management" },
       {
         name: "description",
