@@ -15,3 +15,6 @@
 - Submission photo batches store hashed one-use capabilities; application photo paths must belong to the claimed batch so callers cannot reference another applicant's files.
 - Email and authentication links use the configured trusted site origin, never request headers, to prevent poisoned approval links.
 - Public portal RPC wrappers run as invoker and delegate to checked private-schema implementations to preserve portal permissions without exposing privileged implementations.
+- Public form limits share an atomic, server-only rolling-hour database claim across email and edge-supplied visitor IP keys; never trust client-supplied IP values.
+- Share-image metadata lives on leaf routes through the SEO helper, not the root, to prevent parent tags overriding page-specific previews.
+- Model share images use a stable public server route that checks current publication and archival state and resolves only that model's own cover or first photo; responses must not be cached after visibility changes.

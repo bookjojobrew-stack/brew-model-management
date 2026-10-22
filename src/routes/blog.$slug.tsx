@@ -1,3 +1,4 @@
+import { shareImageMeta, SHARE_IMAGES, AGENCY_LOGO } from "@/lib/seo";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { formatPostDate, getPost, type Seg } from "@/lib/blog";
 
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/blog/$slug")({
     const url = `${BASE}/${p.slug}`;
     return {
       meta: [
+        ...shareImageMeta(SHARE_IMAGES.editorial),
         { title: p.seoTitle },
         { name: "description", content: p.metaDescription },
         { property: "og:title", content: p.seoTitle },
@@ -23,7 +25,7 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:url", content: url },
         { property: "article:published_time", content: p.date },
         { property: "article:section", content: p.category },
-        { name: "twitter:card", content: "summary" },
+        { name: "twitter:card", content: "summary_large_image" },
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [
@@ -35,13 +37,14 @@ export const Route = createFileRoute("/blog/$slug")({
               {
                 "@type": "BlogPosting",
                 headline: p.title,
+                image: SHARE_IMAGES.editorial,
                 description: p.metaDescription,
                 datePublished: p.date,
                 dateModified: p.date,
                 articleSection: p.category,
                 mainEntityOfPage: url,
                 author: { "@type": "Organization", name: "Brew Model Management" },
-                publisher: { "@type": "Organization", name: "Brew Model Management", url: "https://www.brewmodels.com" },
+                publisher: { "@type": "Organization", name: "Brew Model Management", url: "https://www.brewmodels.com", logo: { "@type": "ImageObject", url: AGENCY_LOGO } },
               },
               {
                 "@type": "BreadcrumbList",

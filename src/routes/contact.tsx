@@ -1,3 +1,4 @@
+import { shareImageMeta, SHARE_IMAGES } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -11,8 +12,10 @@ import { getSiteSettings } from "@/lib/public.functions";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
+      ...shareImageMeta(SHARE_IMAGES.editorial),
+      { property: "og:url", content: "https://www.brewmodels.com/contact" },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Contact | Brew Model Management" },
       {
         name: "description",
@@ -25,6 +28,7 @@ export const Route = createFileRoute("/contact")({
         content: "Get in touch with the Brew Model Management team in Accra, Cape Town and Johannesburg.",
       },
     ],
+    links: [{ rel: "canonical", href: "https://www.brewmodels.com/contact" }],
   }),
   loader: () => getSiteSettings(),
   component: ContactPage,

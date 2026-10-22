@@ -1,3 +1,4 @@
+import { shareImageMeta, SHARE_IMAGES } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import submitBg from "@/assets/submit-bg.jpeg.asset.json";
 
@@ -6,6 +7,7 @@ const SUBMIT_URL = "https://www.brewmodels.com/submit";
 export const Route = createFileRoute("/submit")({
   head: () => ({
     meta: [
+      ...shareImageMeta(SHARE_IMAGES.submit),
       { title: "Submit to Brew Model Management | New Faces" },
       {
         name: "description",
@@ -19,7 +21,7 @@ export const Route = createFileRoute("/submit")({
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: SUBMIT_URL },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: SUBMIT_URL }],
   }),

@@ -1,3 +1,4 @@
+import { shareImageMeta, SHARE_IMAGES } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { BLOG_CATEGORIES, BLOG_POSTS, formatPostDate, type BlogCategory } from "@/lib/blog";
@@ -11,13 +12,14 @@ const DESCRIPTION =
 export const Route = createFileRoute("/blog/")({
   head: () => ({
     meta: [
+      ...shareImageMeta(SHARE_IMAGES.editorial),
       { title: TITLE },
       { name: "description", content: DESCRIPTION },
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
       { property: "og:url", content: URL },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: URL }],
     scripts: [

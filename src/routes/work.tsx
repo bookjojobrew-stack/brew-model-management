@@ -1,3 +1,4 @@
+import { shareImageMeta, SHARE_IMAGES } from "@/lib/seo";
 import { retryOnNetworkError } from "@/lib/loader-retry";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/work")({
   loader: () => retryOnNetworkError(() => listPublicWork()),
   head: () => ({
     meta: [
+      ...shareImageMeta(SHARE_IMAGES.editorial),
       { title: TITLE },
       { name: "description", content: DESCRIPTION },
       { property: "og:title", content: TITLE },

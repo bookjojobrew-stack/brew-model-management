@@ -1,3 +1,4 @@
+import { shareImageMeta, SHARE_IMAGES } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -18,8 +19,10 @@ import { submitModelApplication } from "@/lib/submissions.functions";
 export const Route = createFileRoute("/become-a-model")({
   head: () => ({
     meta: [
+      ...shareImageMeta(SHARE_IMAGES.application),
+      { property: "og:url", content: "https://www.brewmodels.com/become-a-model" },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Become a Model, Apply to Brew Model Management" },
       {
         name: "description",
@@ -32,6 +35,7 @@ export const Route = createFileRoute("/become-a-model")({
         content: "Submit your application and digitals to Brew Model Management.",
       },
     ],
+    links: [{ rel: "canonical", href: "https://www.brewmodels.com/become-a-model" }],
   }),
   component: ApplyPage,
 });
