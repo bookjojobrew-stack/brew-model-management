@@ -1,20 +1,20 @@
 import { supabase } from "@/integrations/supabase/client";
-import { createSubmissionUploadUrls } from "@/lib/uploads.functions";
+import { createSubmissionUploadUrls, discardSubmissionUploads } from "@/lib/uploads.functions";
 
 
-export const ACCEPTED_IMAGE_TYPES = ".jpg,.jpeg,.heic,.heif";
+export const ACCEPTED_IMAGE_TYPES = ".jpg,.jpeg,.png,.webp,.heic,.heif";
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024; // 50MB, matches submissions bucket limit
 export const MIN_WIDTH = 1200;
 export const MIN_HEIGHT = 1800;
 
-const EXT_RE = /\.(jpe?g|heic|heif)$/i;
+const EXT_RE = /\.(jpe?g|png|webp|heic|heif)$/i;
 
 export function isHeic(file: File) {
   return /\.(heic|heif)$/i.test(file.name) || /heic|heif/i.test(file.type);
 }
 
 export function validateFile(file: File): string | null {
-  if (!EXT_RE.test(file.name)) return "Please upload a JPG, JPEG or HEIC image.";
+  if (!EXT_RE.test(file.name)) return "Please upload a JPG, JPEG, PNG, WebP, HEIC or HEIF image.";
   if (file.size > MAX_UPLOAD_BYTES) return "Image must be 50MB or smaller.";
   return null;
 }
@@ -86,7 +86,7 @@ const extOf = (file: File) => {
 export async function uploadApplicationImages(files: {
   headshot: File;
   fullbody: File;
-}): Promise<{ headshot: UploadedImage; fullbody: UploadedImage }> {
+}): Promise<{ headshot: UploadedImage; fullbody: UploadedImage; upload_batch_id: string; upload_token: string }> {
   const labels = ["headshot", "fullbody"] as const;
 
   const prepared = await Promise.all(
@@ -108,17 +108,18 @@ export async function uploadApplicationImages(files: {
     ...(p.web ? [{ label: p.label, variant: "web" as const, ext: "jpg" as never }] : []),
   ]);
 
-  const { uploads } = await createSubmissionUploadUrls({ data: { files: request } });
+  const { uploads, upload_batch_id, upload_token } = await createSubmissionUploadUrls({ data: { files: request } });
   const byKey = new Map(uploads.map((u) => [u.key, u]));
 
   const result = {} as { headshot: UploadedImage; fullbody: UploadedImage };
+  try {
   for (const p of prepared) {
     const original = byKey.get(`${p.label}:original`);
     if (!original) throw new Error("Upload could not be prepared.");
     const { error } = await supabase.storage
       .from("submissions")
       .uploadToSignedUrl(original.path, original.token, p.file, {
-        contentType: p.file.type || "image/jpeg",
+        contentType: p.file.type || ({ jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", heic: "image/heic", heif: "image/heif" } as Record<string, string>)[extOf(p.file)] || "image/jpeg",
       });
     if (error) throw error;
 
@@ -128,11 +129,16 @@ export async function uploadApplicationImages(files: {
       const { error: webError } = await supabase.storage
         .from("submissions")
         .uploadToSignedUrl(web.path, web.token, p.web, { contentType: "image/jpeg" });
-      if (!webError) webPath = web.path;
+      if (webError) throw webError;
+      webPath = web.path;
     }
 
     result[p.label] = { originalPath: original.path, webPath, lowResolution: p.lowResolution };
   }
-  return result;
+  } catch (error) {
+    await discardSubmissionUploads({ data: { upload_batch_id, upload_token } });
+    throw error;
+  }
+  return { ...result, upload_batch_id, upload_token };
 }
 

@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { bookingSubmissionSchema } from "@/lib/submission-schemas";
 import { CURRENCIES, budgetRangesFor, type CurrencyCode, PROJECT_TYPES } from "@/lib/brew";
 import { cn } from "@/lib/utils";
-import { notifyBookingEnquiry } from "@/lib/notifications.functions";
+import { submitBookingEnquiry } from "@/lib/submissions.functions";
 
 
 
@@ -13,6 +15,8 @@ export const Route = createFileRoute("/book")({
     typeof search["model"] === "string" ? { model: search["model"] } : {},
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Book a Model | Brew Model Management" },
       {
         name: "description",
@@ -33,6 +37,7 @@ const field =
   "h-12 w-full border border-border bg-background px-4 text-sm outline-none focus:border-foreground";
 
 function BookPage() {
+  const submitBooking = useServerFn(submitBookingEnquiry);
   const { model } = Route.useSearch();
   const [busy, setBusy] = useState(false);
   const [currency, setCurrency] = useState<CurrencyCode>("USD");
@@ -43,45 +48,13 @@ function BookPage() {
     const form = e.currentTarget;
     const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
     setBusy(true);
-    const { error } = await supabase.from("bookings").insert({
-      contact_person: d["client_name"] ?? "",
-      company: d["company"] ?? "",
-      email: d["email"] ?? "",
-      phone: d["phone"] || null,
-      project_type: d["project_type"] ?? "",
-      budget_range: d["budget_range"] ?? "",
-      shoot_date: d["shoot_date"] || null,
-      shoot_location: d["location"] || null,
-      preferred_model: d["model_slug"] || null,
-      description: d["details"] ?? "",
-      consent: d["consent"] === "on",
-    });
-    if (error) {
-      setBusy(false);
-      toast.error("Enquiry could not be sent. Please try again.");
-      return;
-    }
-    try {
-      await notifyBookingEnquiry({
-        data: {
-          contact_person: d["client_name"] ?? "",
-          company: d["company"] || undefined,
-          email: d["email"] ?? "",
-          phone: d["phone"] || undefined,
-          project_type: d["project_type"] || undefined,
-          budget_range: d["budget_range"] || undefined,
-          shoot_date: d["shoot_date"] || undefined,
-          shoot_location: d["location"] || undefined,
-          preferred_model: d["model_slug"] || undefined,
-          description: d["details"] || undefined,
-        },
-      });
-    } catch {
-      // enquiry is stored even if the notification email fails
-    }
+    const parsed = bookingSubmissionSchema.safeParse({ contact_person: d["client_name"] ?? "", company: d["company"] ?? "", email: d["email"] ?? "", phone: d["phone"] ?? "", project_type: d["project_type"] ?? "", budget_range: d["budget_range"] ?? "", shoot_date: d["shoot_date"] ?? "", shoot_location: d["location"] ?? "", preferred_model: d["model_slug"] ?? "", description: d["details"] ?? "", consent: d["consent"] === "on" });
+    if (!parsed.success) { setBusy(false); toast.error(parsed.error.issues[0]?.message ?? "Please check your enquiry."); return; }
+    try { const result = await submitBooking({ data: parsed.data }); if (!result.ok) { setBusy(false); toast.error(result.message); return; } toast.success(result.message); }
+    catch { setBusy(false); toast.error("Enquiry could not be sent. Please try again."); return; }
     setBusy(false);
     form.reset();
-    toast.success("Enquiry received, our bookings team will respond shortly.");
+
   };
 
   return (
@@ -112,7 +85,7 @@ function BookPage() {
         <div className="flex flex-col gap-2">
           <div className="flex gap-2" role="group" aria-label="Budget currency">
             {CURRENCIES.map((c) => (
-              <button
+              <Button variant="ghost"
                 key={c.code}
                 type="button"
                 onClick={() => setCurrency(c.code)}
@@ -125,7 +98,7 @@ function BookPage() {
                 )}
               >
                 {c.label}
-              </button>
+              </Button>
             ))}
           </div>
           <select name="budget_range" required aria-label="Budget range" className={field}>
@@ -158,13 +131,13 @@ function BookPage() {
           <input type="checkbox" name="consent" required className="mt-0.5" />
           I consent to Brew Model Management storing and processing this enquiry so the bookings team can respond.
         </label>
-        <button
+        <Button variant="editorialSolid"
           type="submit"
           disabled={busy}
           className="inline-flex h-12 items-center justify-center bg-foreground px-8 brew-eyebrow text-background disabled:opacity-50 md:col-span-2"
         >
           {busy ? "Sending…" : "Submit enquiry"}
-        </button>
+        </Button>
       </form>
     </main>
   );

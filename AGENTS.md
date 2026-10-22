@@ -10,3 +10,8 @@
 <!-- LOVABLE:END -->
 
 - Keep database-permission regression checks as read-only SQL under `tests/` so deployed grants and RLS can be verified without modifying agency records.
+
+- Public forms use shared client-safe Zod schemas and server-side insert-plus-notification functions; direct public inserts are denied to prevent email-only abuse and ownership spoofing.
+- Submission photo batches store hashed one-use capabilities; application photo paths must belong to the claimed batch so callers cannot reference another applicant's files.
+- Email and authentication links use the configured trusted site origin, never request headers, to prevent poisoned approval links.
+- Public portal RPC wrappers run as invoker and delegate to checked private-schema implementations to preserve portal permissions without exposing privileged implementations.

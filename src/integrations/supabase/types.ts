@@ -77,6 +77,10 @@ export type Database = {
           fullbody_original_url: string | null
           fullbody_url: string | null
           gender: string | null
+          guardian_consent: boolean
+          guardian_email: string | null
+          guardian_full_name: string | null
+          guardian_phone: string | null
           hair: string | null
           headshot_original_url: string | null
           headshot_url: string | null
@@ -113,6 +117,10 @@ export type Database = {
           fullbody_original_url?: string | null
           fullbody_url?: string | null
           gender?: string | null
+          guardian_consent?: boolean
+          guardian_email?: string | null
+          guardian_full_name?: string | null
+          guardian_phone?: string | null
           hair?: string | null
           headshot_original_url?: string | null
           headshot_url?: string | null
@@ -149,6 +157,10 @@ export type Database = {
           fullbody_original_url?: string | null
           fullbody_url?: string | null
           gender?: string | null
+          guardian_consent?: boolean
+          guardian_email?: string | null
+          guardian_full_name?: string | null
+          guardian_phone?: string | null
           hair?: string | null
           headshot_original_url?: string | null
           headshot_url?: string | null
@@ -987,6 +999,39 @@ export type Database = {
           key?: string
           updated_at?: string
           value?: Json
+        }
+        Relationships: []
+      }
+      submission_upload_batches: {
+        Row: {
+          created_at: string
+          expires_at: string
+          folder: string
+          id: string
+          paths: string[]
+          token_hash: string
+          updated_at: string
+          used_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          folder: string
+          id?: string
+          paths: string[]
+          token_hash: string
+          updated_at?: string
+          used_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          folder?: string
+          id?: string
+          paths?: string[]
+          token_hash?: string
+          updated_at?: string
+          used_at?: string | null
         }
         Relationships: []
       }

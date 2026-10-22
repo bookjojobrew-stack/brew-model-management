@@ -1,0 +1,3 @@
+DELETE FROM public.applications WHERE id='cc725622-e86d-47b7-aae4-652151e16bde' AND full_name='Brew Security Review Test' AND motivation LIKE 'SECURITY-REVIEW-20261022:%';
+DELETE FROM public.contact_messages WHERE id='8d63ba6b-c44a-43d4-9682-6730a47ba52a' AND name='Brew Security Review Test' AND message LIKE 'SECURITY-REVIEW-20261022:%';
+DELETE FROM public.submission_upload_batches WHERE folder='ff6b42df-8845-4a20-b7b3-dcdcb7b57b6e' AND used_at IS NOT NULL;

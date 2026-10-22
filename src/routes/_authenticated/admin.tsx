@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { isMinor } from "@/lib/security-utils";
+import { applicationFormSchema } from "@/lib/submission-schemas";
 import { Fragment, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,6 +35,8 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Admin Dashboard | Brew Model Management" },
       { name: "description", content: "Agency administration for models, jobs and payments." },
       { property: "og:title", content: "Admin Dashboard | Brew Model Management" },
@@ -504,6 +508,9 @@ function AdminDashboard() {
   const saveApplication = async (e: React.FormEvent<HTMLFormElement>, id: string) => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const guardianConsent = applications.find((a) => a.id === id)?.guardian_consent ?? false;
+    const parsedApplication = applicationFormSchema.safeParse({ ...d, guardian_consent: guardianConsent });
+    if (!parsedApplication.success) { toast.error(parsedApplication.error.issues[0]?.message ?? "Please check the application."); return; }
     setBusy(true);
     const previousStatus = applications.find((a) => a.id === id)?.status;
     const { error } = await supabase
@@ -513,6 +520,9 @@ function AdminDashboard() {
         full_name: d["full_name"] || "",
         email: d["email"] || "",
         phone: d["phone"] || null,
+        guardian_full_name: parsedApplication.data.guardian_full_name || null,
+        guardian_email: parsedApplication.data.guardian_email || null,
+        guardian_phone: parsedApplication.data.guardian_phone || null,
         age: d["age"] || null,
         date_of_birth: d["date_of_birth"] || null,
         gender: d["gender"] || null,
@@ -525,8 +535,8 @@ function AdminDashboard() {
         shoe: d["shoe"] || null,
         hair: d["hair"] || null,
         eyes: d["eyes"] || null,
-        instagram: d["instagram"] || null,
-        tiktok: d["tiktok"] || null,
+        instagram: parsedApplication.data.instagram || null,
+        tiktok: parsedApplication.data.tiktok || null,
         profile_url: d["profile_url"] || null,
         languages: d["languages"] || null,
         prior_agency: d["prior_agency"] || null,
@@ -1367,6 +1377,12 @@ function AdminDashboard() {
                           <dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Phone</dt>
                           <dd>{a.phone ? <a href={`tel:${a.phone}`} className="underline underline-offset-4">{a.phone}</a> : "-"}</dd>
                         </div>
+                        {a.guardian_full_name && <>
+                          <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Guardian full name</dt><dd>{a.guardian_full_name}</dd></div>
+                          <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Guardian email</dt><dd className="break-all">{a.guardian_email}</dd></div>
+                          <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Guardian phone</dt><dd>{a.guardian_phone}</dd></div>
+                          <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Guardian consent</dt><dd>{a.guardian_consent ? 'Confirmed' : 'Not provided'}</dd></div>
+                        </>}
                         <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Age</dt><dd>{a.age || "-"}</dd></div>
                         <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Date of birth</dt><dd>{a.date_of_birth || "-"}</dd></div>
                         <div><dt className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Gender</dt><dd>{a.gender || "-"}</dd></div>
@@ -1413,6 +1429,11 @@ function AdminDashboard() {
                         <input name="phone" aria-label="Phone" placeholder="Phone" defaultValue={a.phone ?? ""} className={fieldClass} />
                         <input name="age" aria-label="Age" placeholder="Age" defaultValue={a.age ?? ""} className={fieldClass} />
                         <input name="date_of_birth" type="date" aria-label="Date of birth" defaultValue={a.date_of_birth ?? ""} className={fieldClass} />
+                        {(a.guardian_full_name || isMinor(a.age ?? undefined, a.date_of_birth ?? undefined)) && <>
+                          <input name="guardian_full_name" required minLength={2} maxLength={200} aria-label="Guardian full name" placeholder="Guardian full name" defaultValue={a.guardian_full_name ?? ""} className={fieldClass} />
+                          <input name="guardian_email" type="email" required maxLength={200} aria-label="Guardian email" placeholder="Guardian email" defaultValue={a.guardian_email ?? ""} className={fieldClass} />
+                          <input name="guardian_phone" type="tel" required minLength={5} maxLength={60} aria-label="Guardian phone" placeholder="Guardian phone" defaultValue={a.guardian_phone ?? ""} className={fieldClass} />
+                        </>}
                         <input name="gender" aria-label="Gender" placeholder="Gender" defaultValue={a.gender ?? ""} className={fieldClass} />
                         <input name="city" aria-label="City" placeholder="City" defaultValue={a.city ?? ""} className={fieldClass} />
                         <input name="country" aria-label="Country" placeholder="Country" defaultValue={a.country ?? ""} className={fieldClass} />

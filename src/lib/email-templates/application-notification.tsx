@@ -4,6 +4,10 @@ import { ADMIN_EMAIL, BrandLayout, SITE_URL, styles } from './brand'
 import type { TemplateEntry } from './registry'
 
 interface ApplicationNotificationProps {
+  guardian_full_name?: string
+  guardian_email?: string
+  guardian_phone?: string
+  guardian_consent?: boolean
   full_name?: string
   email?: string
   phone?: string
@@ -111,6 +115,12 @@ function ApplicationNotification(props: ApplicationNotificationProps) {
       <Row title="Age" text={props.age} />
       <Row title="Email" text={props.email} />
       <Row title="Phone" text={props.phone} />
+      {props.guardian_full_name && <>
+        <Row title="Guardian full name" text={props.guardian_full_name} />
+        <Row title="Guardian email" text={props.guardian_email} />
+        <Row title="Guardian phone" text={props.guardian_phone} />
+        <Row title="Guardian consent" text={props.guardian_consent ? 'Confirmed' : 'Not provided'} />
+      </>}
       <Row title="City" text={props.city} />
       <Row title="Height" text={props.height} />
       <Row title="Bust / chest" text={props.bust} />

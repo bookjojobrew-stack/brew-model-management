@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Reset Password | Brew Model Management" },
       {
         name: "description",
@@ -72,7 +74,7 @@ function ResetPasswordPage() {
       return;
     }
     setBusy(true);
-    const { error } = await supabase.auth.updateUser({ password: d["password"]! });
+    const { error } = await supabase.auth.updateUser({ password: d["password"] ?? "" });
     setBusy(false);
     if (error) {
       toast.error(error.message);
@@ -87,8 +89,8 @@ function ResetPasswordPage() {
     const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     setResending(true);
     await supabase.auth
-      .resetPasswordForEmail(d["email"]!, {
-        redirectTo: `${window.location.origin}/reset-password`,
+      .resetPasswordForEmail(d["email"] ?? "", {
+        redirectTo: "https://www.brewmodels.com/reset-password",
       })
       .catch(() => undefined);
     setResending(false);

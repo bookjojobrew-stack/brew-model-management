@@ -1,5 +1,12 @@
 # Roadmap
 
+- [x] Review items 1-18: approval safeguards, validated server submissions, guardian consent, storage, checked errors and regression checks
+- [ ] Review item 19: leaked-password protection must be enabled by the user in Supabase Auth
+- [ ] Disable direct public signups in Supabase Auth (user setting)
+- [ ] Verify notify.brewmodels.com for this project so saved submissions can deliver emails
+- [ ] Authenticated admin/model/scout walkthrough: unavailable for externally managed Supabase sessions
+- [ ] Custom submission rate limits: waiting for confirmation of the database-backed tradeoff
+
 - [x] Publish site (requested; brewmodels.com serves 200, portal changes included in second publish)
 - [x] Model portal: applications + bookings + messages on /dashboard, linked from /auth; bookings RLS policy added
 - [x] Admin applications section already exists on /admin (status, approve/reject, view, reply via per-model inbox)
