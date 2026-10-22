@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import submitBg from "@/assets/submit-bg.jpeg.asset.json";
 
-const URL = "https://www.brewmodels.com/submit";
+const SUBMIT_URL = "https://www.brewmodels.com/submit";
 
 export const Route = createFileRoute("/submit")({
   head: () => ({
@@ -18,10 +18,10 @@ export const Route = createFileRoute("/submit")({
         content: "Every model was once an amateur. Submit to us online.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: URL },
+      { property: "og:url", content: SUBMIT_URL },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "canonical", href: URL }],
+    links: [{ rel: "canonical", href: SUBMIT_URL }],
   }),
   component: SubmitPage,
 });

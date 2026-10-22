@@ -12,22 +12,25 @@ export function useSessionRole(): SessionRole {
 
   useEffect(() => {
     let active = true;
+    let revision = 0;
 
     const load = async (userId: string | null) => {
+      const current = ++revision;
       if (!userId) {
         if (active) setState({ loading: false, signedIn: false, isStaff: false });
         return;
       }
       const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
       const isStaff = (data ?? []).some((r) => r.role === "admin" || r.role === "staff");
-      if (active) setState({ loading: false, signedIn: true, isStaff });
+      if (active && current === revision) setState({ loading: false, signedIn: true, isStaff });
     };
 
     supabase.auth.getSession().then(({ data }) => load(data.session?.user.id ?? null));
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      load(session?.user.id ?? null);
+      ++revision;
+      setTimeout(() => { if (active) void load(session?.user.id ?? null); }, 0);
     });
 
     return () => {
