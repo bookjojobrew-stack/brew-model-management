@@ -1,10 +1,10 @@
 import { createServerFn } from '@tanstack/react-start'
-import { getRequestHeader } from '@tanstack/react-start/server'
+import { siteUrl } from './site-url.server'
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
 import { z } from 'zod'
 
 const signupSchema = z.object({
-  full_name: z.string().min(2).max(200),
+  full_name: z.string().trim().min(2).max(200),
   email: z.string().email().max(200),
   password: z.string().min(8).max(200),
 })
@@ -13,18 +13,6 @@ const decisionSchema = z.object({
   id: z.string().uuid(),
   decision: z.enum(['approve', 'reject']),
 })
-
-function originFromRequest() {
-  const origin = getRequestHeader('origin') ?? getRequestHeader('referer')
-  if (origin) {
-    try {
-      return new URL(origin).origin
-    } catch {
-      /* fall through */
-    }
-  }
-  return 'https://brewmodels.com'
-}
 
 /**
  * Public registration: creates an unconfirmed account, records it as pending,
@@ -36,12 +24,13 @@ export const submitAccountRequest = createServerFn({ method: 'POST' })
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
     const email = data.email.trim().toLowerCase()
 
-    const { data: existing } = await supabaseAdmin
+    const { data: existing, error: existingError } = await supabaseAdmin
       .from('account_requests')
       .select('id, status')
       .eq('email', email)
       .maybeSingle()
 
+    if (existingError) { console.error('account lookup failed', existingError); return { ok: false as const, message: 'Registration could not be checked. Please try again.' } }
     if (existing) {
       if (existing.status === 'pending') {
         return { ok: false as const, message: 'This email is already awaiting approval.' }
@@ -76,12 +65,13 @@ export const submitAccountRequest = createServerFn({ method: 'POST' })
 
     if (insertError || !request) {
       if (created.user?.id) {
-        await supabaseAdmin.auth.admin.deleteUser(created.user.id).catch(() => undefined)
+        const { error: cleanupError } = await supabaseAdmin.auth.admin.deleteUser(created.user.id)
+        if (cleanupError) console.error('account cleanup failed', cleanupError)
       }
       return { ok: false as const, message: 'Registration could not be saved. Please try again.' }
     }
 
-    const base = originFromRequest()
+    const base = siteUrl()
     const { sendTemplateEmail } = await import('./email-templates/send-email')
     try {
       await sendTemplateEmail('registration-approval', 'info@brewmodels.com', {
@@ -111,7 +101,8 @@ export const adminDecideAccountRequest = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => decisionSchema.parse(data))
   .handler(async ({ data, context }) => {
-    const { data: roles } = await context.supabase.from('user_roles').select('role')
+    const { data: roles, error: roleError } = await context.supabase.from('user_roles').select('role').eq('user_id', context.userId)
+    if (roleError) { console.error('role lookup failed', roleError); throw new Error('Could not verify agency access.') }
     const isStaff = (roles ?? []).some((r) => r.role === 'admin' || r.role === 'staff')
     if (!isStaff) throw new Error('Forbidden')
 
@@ -119,7 +110,7 @@ export const adminDecideAccountRequest = createServerFn({ method: 'POST' })
     return decideAccountRequest({
       id: data.id,
       decision: data.decision,
-      baseUrl: originFromRequest(),
+      baseUrl: siteUrl(),
       decidedBy: context.userId,
     })
   })
@@ -131,11 +122,12 @@ export const markAccountVerified = createServerFn({ method: 'POST' })
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
     const { data: user } = await supabaseAdmin.auth.admin.getUserById(context.userId)
     if (!user?.user?.email_confirmed_at) return { verified: false }
-    await supabaseAdmin
+    const { error: updateError } = await supabaseAdmin
       .from('account_requests')
       .update({ status: 'verified', verified_at: new Date().toISOString() })
       .eq('user_id', context.userId)
       .eq('status', 'approved')
+    if (updateError) { console.error('verification update failed', updateError); throw new Error('Could not update account verification.') }
     return { verified: true }
   })
 
@@ -146,7 +138,8 @@ export const adminDeleteAccountRequest = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => deleteRequestSchema.parse(data))
   .handler(async ({ data, context }) => {
-    const { data: roles } = await context.supabase.from('user_roles').select('role')
+    const { data: roles, error: roleError } = await context.supabase.from('user_roles').select('role').eq('user_id', context.userId)
+    if (roleError) { console.error('role lookup failed', roleError); throw new Error('Could not verify agency access.') }
     const isStaff = (roles ?? []).some((r) => r.role === 'admin' || r.role === 'staff')
     if (!isStaff) return { ok: false as const, message: 'Forbidden.' }
 
@@ -177,10 +170,11 @@ export const adminDeleteAccountRequest = createServerFn({ method: 'POST' })
           message: 'This account is linked to a model profile. Delete the model profile instead.',
         }
       }
-      await supabaseAdmin.auth.admin.deleteUser(request.user_id).catch(() => undefined)
+      const { error: deleteUserError } = await supabaseAdmin.auth.admin.deleteUser(request.user_id)
+      if (deleteUserError) { console.error('account deletion failed', deleteUserError); return { ok: false as const, message: 'The login could not be removed. Please try again.' } }
     }
 
     const { error } = await supabaseAdmin.from('account_requests').delete().eq('id', request.id)
-    if (error) return { ok: false as const, message: error.message }
+    if (error) { console.error('request deletion failed', error); return { ok: false as const, message: 'The registration could not be removed. Please try again.' } }
     return { ok: true as const, message: `${request.email} was removed.` }
   })

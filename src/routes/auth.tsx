@@ -4,8 +4,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { sendWelcomeEmail } from "@/lib/notifications.functions";
-import { markAccountVerified } from "@/lib/accounts.functions";
+import { markAccountVerified, submitAccountRequest } from "@/lib/accounts.functions";
 
+import { isVerificationArrival } from "@/lib/security-utils";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -18,6 +21,8 @@ export const Route = createFileRoute("/auth")({
       { property: "og:title", content: "Model Login | Brew Model Management" },
       { property: "og:description", content: "Access the Brew model dashboard." },
       { name: "robots", content: "noindex" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,
@@ -27,6 +32,8 @@ function AuthPage() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<"signin" | "forgot" | "signup">("signin");
+  const requestAccount = useServerFn(submitAccountRequest);
+  const [signedIn, setSignedIn] = useState(false);
   const markVerified = useServerFn(markAccountVerified);
 
   const routeByRole = async () => {
@@ -49,9 +56,12 @@ function AuthPage() {
     }
     supabase.auth.getSession().then(async ({ data }) => {
       if (cancelled || !data.session) return;
-      await markVerified({}).catch(() => undefined);
-      await sendWelcomeEmail().catch(() => undefined);
-      toast.success("Email verified, your account is active.");
+      setSignedIn(true);
+      if (isVerificationArrival(window.location.hash, window.location.search)) {
+        await markVerified({}).catch(() => undefined);
+        await sendWelcomeEmail().catch(() => undefined);
+        toast.success("Email verified, your account is active.");
+      }
       await routeByRole();
     });
     return () => {
@@ -63,11 +73,15 @@ function AuthPage() {
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const parsed = z.object({ email: z.string().trim().email().max(200), password: mode === "forgot" ? z.string().optional() : z.string().min(8).max(200), full_name: mode === "signup" ? z.string().trim().min(2).max(200) : z.string().optional() }).safeParse(d);
+    if (!parsed.success) { toast.error(parsed.error.issues[0]?.message ?? "Please check your details."); return; }
+    const email = parsed.data.email;
+    const password = parsed.data.password ?? "";
     setBusy(true);
 
     if (mode === "forgot") {
       await supabase.auth
-        .resetPasswordForEmail(d["email"]!, {
+        .resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/reset-password`,
         })
         .catch(() => undefined);
@@ -78,24 +92,19 @@ function AuthPage() {
     }
 
     if (mode === "signup") {
-      const { error: signUpError } = await supabase.auth.signUp({
-        email: d["email"]!,
-        password: d["password"]!,
-        options: { emailRedirectTo: `${window.location.origin}/auth` },
-      });
-      setBusy(false);
-      if (signUpError) {
-        toast.error(signUpError.message);
-        return;
-      }
-      toast.success("Check your email and click the link to confirm your account.");
+      try {
+        const result = await requestAccount({ data: { email, password, full_name: parsed.data.full_name ?? "" } });
+        setBusy(false);
+        if (!result.ok) { toast.error(result.message); return; }
+        toast.success(result.message);
+      } catch { setBusy(false); toast.error("Registration could not be saved. Please try again."); return; }
       setMode("signin");
       return;
     }
 
     const { error } = await supabase.auth.signInWithPassword({
-      email: d["email"]!,
-      password: d["password"]!,
+      email: email,
+      password: password,
     });
     setBusy(false);
     if (error) {
@@ -107,8 +116,6 @@ function AuthPage() {
       return;
     }
     toast.success("Signed in.");
-    void markVerified({}).catch(() => undefined);
-    void sendWelcomeEmail().catch(() => undefined);
     await routeByRole();
   };
 
@@ -128,15 +135,16 @@ function AuthPage() {
             ? "Use the email the agency has on file for you. Your portal opens once you confirm your email."
             : "Enter the email on your account and we will send you a link to set a new password."}
         </p>
-        <p className="mt-4 text-center text-xs uppercase tracking-[0.2em]">
+        {signedIn && <p className="mt-4 text-center text-xs uppercase tracking-[0.2em]">
           <Link to="/dashboard" className="underline underline-offset-4">Go to your model portal</Link>
-        </p>
+        </p>}
         <p className="mt-4 border border-border bg-muted/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
           This portal is reserved exclusively for signed models of Brew Model
           Management. Your login only opens a portal if your email matches a
           model profile on the Brew roster.
         </p>
 
+        {mode === "signup" && <input name="full_name" required minLength={2} maxLength={200} placeholder="Full name" aria-label="Full name" className={`mt-8 ${field}`} />}
         <input
           name="email"
           type="email"
@@ -156,42 +164,42 @@ function AuthPage() {
             className={`mt-3 ${field}`}
           />
         )}
-        <button
+        <Button
           type="submit"
           disabled={busy}
           className="mt-6 inline-flex h-12 w-full items-center justify-center bg-foreground brew-eyebrow text-background disabled:opacity-50"
         >
           {busy ? "Please wait…" : mode === "signin" ? "Sign in" : mode === "signup" ? "Create login" : "Send reset link"}
-        </button>
+        </Button>
 
         {mode === "signin" && (
-          <button
+          <Button
             type="button"
             onClick={() => setMode("forgot")}
             className="mt-6 w-full text-center text-xs uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4"
           >
             Forgot password?
-          </button>
+          </Button>
         )}
 
         {mode === "signin" && (
-          <button
+          <Button
             type="button"
             onClick={() => setMode("signup")}
             className="mt-4 w-full text-center text-xs uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4"
           >
             First time? Create your login
-          </button>
+          </Button>
         )}
 
         {mode !== "signin" && (
-          <button
+          <Button
             type="button"
             onClick={() => setMode("signin")}
             className="mt-4 w-full text-center text-xs uppercase tracking-[0.2em] text-muted-foreground underline underline-offset-4"
           >
             Back to sign in
-          </button>
+          </Button>
         )}
       </form>
     </main>
