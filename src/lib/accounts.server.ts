@@ -49,10 +49,11 @@ export async function decideAccountRequest(opts: {
       if (error) { console.error('rejected account removal failed', error); await retry(); return { ok: false, status: 'error', message: 'Could not remove the unapproved login. Please try again.' } }
     }
     try {
-      await sendTemplateEmail('account-rejected', request.email, {
+      const delivery = await sendTemplateEmail('account-rejected', request.email, {
         templateData: { full_name: request.full_name ?? '' },
         idempotencyKey: `rejected-${request.id}`,
       })
+      if (!delivery.sent) throw new Error('Recipient cannot receive this notice.')
     } catch (error) {
       console.error('rejection email failed', error)
       return { ok: false, status: 'error', message: 'Registration rejected, but the notice could not be sent.' }
@@ -69,22 +70,23 @@ export async function decideAccountRequest(opts: {
 
   if (linkError || !link?.properties?.action_link) {
     console.error('verification link failed', linkError)
-    await retry()
+    const restored = await retry()
     return {
       ok: false,
       status: 'error',
-      message: 'Could not generate the verification link. Please try again.',
+      message: restored ? 'Could not generate the verification link. Please try again.' : 'Verification link failed and the request could not be reset. Please contact the agency administrator.',
     }
   }
 
   try {
-    await sendTemplateEmail('account-approved', request.email, {
+    const delivery = await sendTemplateEmail('account-approved', request.email, {
       templateData: {
         full_name: request.full_name ?? '',
         verify_url: link.properties.action_link,
       },
       idempotencyKey: `approved-${request.id}`,
     })
+    if (!delivery.sent) throw new Error('Recipient cannot receive the verification email.')
   } catch (error) {
     console.error('approval email failed', error)
     const restored = await retry()

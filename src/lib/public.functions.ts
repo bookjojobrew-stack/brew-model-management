@@ -1,3 +1,4 @@
+import { storagePath } from "./security-utils";
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
@@ -34,8 +35,24 @@ async function signPaths(
   transform: { width: number; quality: number } = { width: 900, quality: 68 },
   bucket = "model-images",
 ): Promise<Record<string, string>> {
-  const paths = Array.from(new Set(urls.filter((u): u is string => Boolean(u) && !isRemote(u!))));
+  const origin = process.env["SUPABASE_URL"] ?? "";
+  const entries = urls.flatMap((url) => {
+    if (!url) return [];
+    const path = storagePath(url, bucket, origin);
+    return path ? [{ url, path }] : [];
+  });
+  let paths = [...new Set(entries.map((entry) => entry.path))];
   if (paths.length === 0) return {};
+  if (bucket === "model-images") {
+    const ids = [...new Set(paths.map((path) => path.split('/')[0]).filter((id): id is string => Boolean(id) && /^[0-9a-f-]{36}$/i.test(id)))];
+    if (!ids.length) return {};
+    const { data: visible, error } = await client.from("models").select("id").in("id", ids).eq("published", true).eq("archived", false);
+    if (error) { console.error('photo visibility check failed', error); throw new Error('Could not check model photos.'); }
+    const allowed = new Set((visible ?? []).map((model) => model.id));
+    paths = paths.filter((path) => allowed.has(path.split('/')[0] ?? ''));
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    client = supabaseAdmin;
+  }
   const map: Record<string, string> = {};
   // Stored photos are normalised to a 3:4 portrait, so ask the image service for a
   // proportional 3:4 box. Width alone makes the renderer crop instead of scale.
@@ -50,16 +67,17 @@ async function signPaths(
   // surfaced cancelled mobile navigations as Node's `abortIncoming` error.
   const results = await Promise.all(
     paths.map(async (path) => {
-      const { data } = await client.storage
+      const { data, error: signingError } = await client.storage
         .from(bucket)
         .createSignedUrl(path, 60 * 60, { transform: sized });
 
       if (data?.signedUrl) return [path, data.signedUrl] as const;
-      const { data: plain } = await client.storage.from(bucket).createSignedUrl(path, 60 * 60);
+      const { data: plain, error: plainError } = await client.storage.from(bucket).createSignedUrl(path, 60 * 60);
+      if (plainError) console.error('photo signing failed', plainError, signingError);
       return [path, plain?.signedUrl ?? null] as const;
     }),
   );
-  for (const [path, url] of results) if (url) map[path] = url;
+  for (const [path, url] of results) if (url) for (const entry of entries) if (entry.path === path) map[entry.url] = url;
   return map;
 }
 
@@ -69,6 +87,7 @@ export const listPublicModels = createServerFn({ method: "GET" }).handler(async 
   const { data, error } = await client
     .from("models")
     .select(MODEL_COLUMNS)
+    .eq("published", true).eq("archived", false)
     .order("sort_order", { ascending: true })
     .order("name", { ascending: true });
   if (error) throw new Error(error.message);
@@ -90,7 +109,7 @@ export const listPublicModels = createServerFn({ method: "GET" }).handler(async 
   return rows.map((m) => ({
     ...m,
     cover_image: m.cover_image
-      ? (isRemote(m.cover_image) ? m.cover_image : (signed[m.cover_image] ?? null))
+      ? (signed[m.cover_image] ?? (isRemote(m.cover_image) && !storagePath(m.cover_image, "model-images", process.env["SUPABASE_URL"] ?? "") ? m.cover_image : null))
       : m.cover_image,
   }));
 });
@@ -102,6 +121,7 @@ export const getPublicModel = createServerFn({ method: "GET" })
     const { data: model, error } = await supabase
       .from("models")
       .select(MODEL_COLUMNS)
+    .eq("published", true).eq("archived", false)
       .eq("slug", data.slug)
       .maybeSingle();
     if (error) throw new Error(error.message);
@@ -117,11 +137,11 @@ export const getPublicModel = createServerFn({ method: "GET" })
       model: {
         ...model,
         cover_image: model.cover_image
-          ? (isRemote(model.cover_image) ? model.cover_image : (signed[model.cover_image] ?? null))
+          ? (signed[model.cover_image] ?? (isRemote(model.cover_image) && !storagePath(model.cover_image, "model-images", process.env["SUPABASE_URL"] ?? "") ? model.cover_image : null))
           : model.cover_image,
       },
       images: rows
-        .map((i) => ({ ...i, url: isRemote(i.url) ? i.url : (signed[i.url] ?? "") }))
+        .map((i) => ({ ...i, url: signed[i.url] ?? (isRemote(i.url) && !storagePath(i.url, "model-images", process.env["SUPABASE_URL"] ?? "") ? i.url : "") }))
         .filter((i) => Boolean(i.url)),
     };
   });
@@ -164,14 +184,14 @@ export const listPublicWork = createServerFn({ method: "GET" }).handler(async ()
   if (error) throw new Error(error.message);
   const rows = data ?? [];
   const paths = Array.from(
-    new Set(rows.map((r) => r.cover_image).filter((u): u is string => Boolean(u) && !isRemote(u!))),
+    new Set(rows.map((r) => r.cover_image).filter((u): u is string => typeof u === "string" && !isRemote(u))),
   );
   const signed: Record<string, string> = {};
   if (paths.length > 0) {
     const { data: urls } = await client.storage.from("work-images").createSignedUrls(paths, 60 * 60);
     (urls ?? []).forEach((row, i) => {
-      const path = paths[i]!;
-      if (row.signedUrl) signed[path] = row.signedUrl;
+      const path = paths[i];
+      if (path && row.signedUrl) signed[path] = row.signedUrl;
     });
   }
   // Gallery photos for every project, resolved to signed links in one round trip.
@@ -187,7 +207,7 @@ export const listPublicWork = createServerFn({ method: "GET" }).handler(async ()
     new Set(
       (galleryRows ?? [])
         .map((g) => g.url)
-        .filter((u): u is string => Boolean(u) && !isRemote(u)),
+        .filter((u): u is string => typeof u === "string" && !isRemote(u)),
     ),
   );
   if (galleryPaths.length > 0) {
@@ -195,8 +215,8 @@ export const listPublicWork = createServerFn({ method: "GET" }).handler(async ()
       .from("work-images")
       .createSignedUrls(galleryPaths, 60 * 60);
     (urls ?? []).forEach((row, i) => {
-      const path = galleryPaths[i]!;
-      if (row.signedUrl) signed[path] = row.signedUrl;
+      const path = galleryPaths[i];
+      if (path && row.signedUrl) signed[path] = row.signedUrl;
     });
   }
 

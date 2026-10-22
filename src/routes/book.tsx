@@ -85,7 +85,7 @@ function BookPage() {
         <div className="flex flex-col gap-2">
           <div className="flex gap-2" role="group" aria-label="Budget currency">
             {CURRENCIES.map((c) => (
-              <Button variant="editorialSolid"
+              <Button variant="ghost"
                 key={c.code}
                 type="button"
                 onClick={() => setCurrency(c.code)}

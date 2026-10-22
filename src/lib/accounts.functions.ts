@@ -68,7 +68,7 @@ export const submitAccountRequest = createServerFn({ method: 'POST' })
       console.error('registration insert failed', insertError)
       if (created.user?.id) {
         const { error: cleanupError } = await supabaseAdmin.auth.admin.deleteUser(created.user.id)
-        if (cleanupError) console.error('account cleanup failed', cleanupError)
+        if (cleanupError) { console.error('account cleanup failed', cleanupError); return { ok: false as const, message: 'Registration failed and the unfinished login could not be removed. Please contact the agency.' } }
       }
       return { ok: false as const, message: 'Registration could not be saved. Please try again.' }
     }

@@ -18,13 +18,14 @@ export const sendWelcomeEmail = createServerFn({ method: 'POST' })
 
     const { sendTemplateEmail } = await import('./email-templates/send-email')
     try {
-      await sendTemplateEmail('model-welcome', profile.email, {
+      const delivery = await sendTemplateEmail('model-welcome', profile.email, {
         templateData: { full_name: profile.full_name ?? '' },
         idempotencyKey: `welcome-${userId}`,
       })
+      if (!delivery.sent) throw new Error('Your email address cannot receive the welcome email.')
     } catch (error) {
       console.error('welcome email failed', error)
-      return { sent: false }
+      throw new Error('Your welcome email could not be sent.')
     }
     const { error: welcomeUpdateError } = await supabase.from('profiles').update({ welcomed_at: new Date().toISOString() }).eq('id', userId)
     if (welcomeUpdateError) { console.error('welcome profile update failed', welcomeUpdateError); throw new Error('Welcome email sent, but its status could not be saved.') }
