@@ -1,0 +1,14 @@
+ALTER FUNCTION public.claim_model_profile() SET SCHEMA private;
+ALTER FUNCTION public.claim_scout_profile() SET SCHEMA private;
+ALTER FUNCTION public.is_scout() SET SCHEMA private;
+ALTER FUNCTION public.scout_bookings() SET SCHEMA private;
+ALTER FUNCTION public.sign_model_contract(uuid,text) SET SCHEMA private;
+ALTER FUNCTION public.sign_scout_contract(uuid,text) SET SCHEMA private;
+CREATE FUNCTION public.claim_model_profile() RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path = public AS $$ SELECT private.claim_model_profile() $$;
+CREATE FUNCTION public.claim_scout_profile() RETURNS uuid LANGUAGE sql SECURITY INVOKER SET search_path = public AS $$ SELECT private.claim_scout_profile() $$;
+CREATE FUNCTION public.is_scout() RETURNS boolean LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public AS $$ SELECT private.is_scout() $$;
+CREATE FUNCTION public.scout_bookings() RETURNS TABLE(id uuid, shoot_date date, shoot_location text, project_type text, model_name text, status text) LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public AS $$ SELECT * FROM private.scout_bookings() $$;
+CREATE FUNCTION public.sign_model_contract(_contract_id uuid,_name text) RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path = public AS $$ SELECT private.sign_model_contract(_contract_id,_name) $$;
+CREATE FUNCTION public.sign_scout_contract(_contract_id uuid,_name text) RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path = public AS $$ SELECT private.sign_scout_contract(_contract_id,_name) $$;
+REVOKE ALL ON FUNCTION public.claim_model_profile(), public.claim_scout_profile(), public.is_scout(), public.scout_bookings(), public.sign_model_contract(uuid,text), public.sign_scout_contract(uuid,text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.claim_model_profile(), public.claim_scout_profile(), public.is_scout(), public.scout_bookings(), public.sign_model_contract(uuid,text), public.sign_scout_contract(uuid,text) TO authenticated, service_role;
