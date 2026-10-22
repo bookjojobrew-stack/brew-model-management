@@ -44,7 +44,7 @@ async function signPaths(
   let paths = [...new Set(entries.map((entry) => entry.path))];
   if (paths.length === 0) return {};
   if (bucket === "model-images") {
-    const ids = [...new Set(paths.map((path) => path.split('/')[0]).filter((id): id is string => Boolean(id) && /^[0-9a-f-]{36}$/i.test(id)))];
+    const ids = [...new Set(paths.map((path) => path.split('/')[0]).filter((id): id is string => typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id)))];
     if (!ids.length) return {};
     const { data: visible, error } = await client.from("models").select("id").in("id", ids).eq("published", true).eq("archived", false);
     if (error) { console.error('photo visibility check failed', error); throw new Error('Could not check model photos.'); }
