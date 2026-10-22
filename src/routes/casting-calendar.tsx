@@ -1,3 +1,4 @@
+import { shareImageMeta, SHARE_IMAGES } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 const URL = "https://www.brewmodels.com/casting-calendar";
@@ -84,13 +85,14 @@ const EVENTS: Event[] = [
 export const Route = createFileRoute("/casting-calendar")({
   head: () => ({
     meta: [
+      ...shareImageMeta(SHARE_IMAGES.editorial),
       { title: TITLE },
       { name: "description", content: DESCRIPTION },
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
       { property: "og:url", content: URL },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: URL }],
     scripts: [

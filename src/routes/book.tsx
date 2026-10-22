@@ -1,3 +1,4 @@
+import { shareImageMeta, SHARE_IMAGES } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -15,8 +16,10 @@ export const Route = createFileRoute("/book")({
     typeof search["model"] === "string" ? { model: search["model"] } : {},
   head: () => ({
     meta: [
+      ...shareImageMeta(SHARE_IMAGES.editorial),
+      { property: "og:url", content: "https://www.brewmodels.com/book" },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Book a Model | Brew Model Management" },
       {
         name: "description",
@@ -29,6 +32,7 @@ export const Route = createFileRoute("/book")({
         content: "Tell us about your production and we'll propose the right talent.",
       },
     ],
+    links: [{ rel: "canonical", href: "https://www.brewmodels.com/book" }],
   }),
   component: BookPage,
 });

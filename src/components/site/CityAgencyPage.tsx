@@ -1,3 +1,4 @@
+import { shareImageMeta, SHARE_IMAGES } from "@/lib/seo";
 import { Link } from "@tanstack/react-router";
 import { ModelCard } from "@/components/site/ModelCard";
 import type { PublicModel } from "@/lib/brew";
@@ -22,6 +23,7 @@ export function cityHead(c: CityConfig) {
   const url = `${SITE}${c.path}`;
   return {
     meta: [
+      ...shareImageMeta(SHARE_IMAGES.editorial),
       { title: c.title },
       { name: "description", content: c.description },
       { property: "og:title", content: c.title },
@@ -46,8 +48,9 @@ export function cityHead(c: CityConfig) {
               name: `Brew Model Management, ${c.city}`,
               description: c.description,
               url,
-              telephone: "+27 66 2002 161",
+              telephone: "+27 66 200 2161",
               email: "info@brewmodels.com",
+              image: SHARE_IMAGES.editorial,
               areaServed: c.areas.split(", ").map((area) => ({ "@type": "Place", name: area })),
               address: { "@type": "PostalAddress", addressLocality: c.city, addressCountry: "ZA" },
               geo: { "@type": "GeoCoordinates", latitude: c.lat, longitude: c.lng },
@@ -145,7 +148,7 @@ export function CityAgencyPage({ config: c, models }: { config: CityConfig; mode
         <div>
           <p className="brew-eyebrow text-muted-foreground">Contact</p>
           <p className="mt-4 text-sm">
-            <a href="tel:+27662002161" className="hover:underline">+27 66 2002 161</a>
+            <a href="tel:+27662002161" className="hover:underline">+27 66 200 2161</a>
           </p>
           <p className="text-sm">
             <a href="mailto:info@brewmodels.com" className="hover:underline">info@brewmodels.com</a>

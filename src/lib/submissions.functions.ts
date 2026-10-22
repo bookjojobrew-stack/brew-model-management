@@ -19,6 +19,10 @@ export const submitModelApplication = createServerFn({ method: 'POST' })
       await removeUploads(batch.paths)
       return { ok: false, message: 'The uploaded photos do not match this application. Please upload both photos again.' }
     }
+    const { claimSubmissionLimit, SUBMISSION_LIMIT_MESSAGE } = await import('./submission-rate-limit.server')
+    try {
+      if (!await claimSubmissionLimit(payload.email)) { await removeUploads(batch.paths); return { ok: false, message: SUBMISSION_LIMIT_MESSAGE } }
+    } catch (error) { await removeUploads(batch.paths); throw error }
     const { data: row, error } = await supabaseAdmin.from('applications').insert({ ...payload, date_of_birth: payload.date_of_birth || null, user_id: null }).select('*').single()
     if (error || !row) { console.error('application insert failed', error); await removeUploads(batch.paths); return { ok: false, message: 'Application could not be sent. Please try again.' } }
     const unused = batch.paths.filter((p) => !supplied.includes(p))
@@ -42,6 +46,8 @@ export const submitModelApplication = createServerFn({ method: 'POST' })
 export const submitBookingEnquiry = createServerFn({ method: 'POST' })
   .inputValidator((data: unknown) => bookingSubmissionSchema.parse(data))
   .handler(async ({ data }) => {
+    const { claimSubmissionLimit, SUBMISSION_LIMIT_MESSAGE } = await import('./submission-rate-limit.server')
+    if (!await claimSubmissionLimit(data.email)) return { ok: false, message: SUBMISSION_LIMIT_MESSAGE }
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
     const { data: row, error } = await supabaseAdmin.from('bookings').insert({ ...data, shoot_date: data.shoot_date || null, reference: `BREW-${crypto.randomUUID().slice(0,8).toUpperCase()}` }).select('*').single()
     if (error || !row) { console.error('booking insert failed', error); return { ok: false, message: 'Enquiry could not be sent. Please try again.' } }
@@ -55,6 +61,8 @@ export const submitBookingEnquiry = createServerFn({ method: 'POST' })
 export const submitContactMessage = createServerFn({ method: 'POST' })
   .inputValidator((data: unknown) => contactSubmissionSchema.parse(data))
   .handler(async ({ data }) => {
+    const { claimSubmissionLimit, SUBMISSION_LIMIT_MESSAGE } = await import('./submission-rate-limit.server')
+    if (!await claimSubmissionLimit(data.email)) return { ok: false, message: SUBMISSION_LIMIT_MESSAGE }
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
     const { data: row, error } = await supabaseAdmin.from('contact_messages').insert(data).select('*').single()
     if (error || !row) { console.error('contact insert failed', error); return { ok: false, message: 'Message could not be sent. Please try again.' } }
@@ -68,6 +76,8 @@ export const submitContactMessage = createServerFn({ method: 'POST' })
 export const submitScoutApplication = createServerFn({ method: 'POST' })
   .inputValidator((data: unknown) => scoutSubmissionSchema.parse(data))
   .handler(async ({ data }) => {
+    const { claimSubmissionLimit, SUBMISSION_LIMIT_MESSAGE } = await import('./submission-rate-limit.server')
+    if (!await claimSubmissionLimit(data.email)) return { ok: false, message: SUBMISSION_LIMIT_MESSAGE }
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
     const { data: row, error } = await supabaseAdmin.from('scout_applications').insert({ ...data, user_id: null }).select('*').single()
     if (error || !row) { console.error('scout insert failed', error); return { ok: false, message: 'Application could not be sent. Please try again.' } }

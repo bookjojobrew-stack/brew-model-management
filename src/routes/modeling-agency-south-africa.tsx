@@ -1,3 +1,4 @@
+import { shareImageMeta, SHARE_IMAGES } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { listPublicModels } from "@/lib/public.functions";
 import { ModelCard } from "@/components/site/ModelCard";
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/modeling-agency-south-africa")({
   loader: () => listPublicModels(),
   head: () => ({
     meta: [
+      ...shareImageMeta(SHARE_IMAGES.editorial),
       { title: TITLE },
       { name: "description", content: DESCRIPTION },
       { property: "og:title", content: TITLE },
@@ -33,8 +35,9 @@ export const Route = createFileRoute("/modeling-agency-south-africa")({
               description: DESCRIPTION,
               url: URL,
               areaServed: { "@type": "Country", name: "South Africa" },
-              telephone: "+27 66 2002 161",
+              telephone: "+27 66 200 2161",
               email: "info@brewmodels.com",
+              image: SHARE_IMAGES.editorial,
               address: {
                 "@type": "PostalAddress",
                 addressLocality: "Cape Town",
@@ -151,7 +154,7 @@ function SouthAfricaPage() {
           <p className="brew-eyebrow text-muted-foreground">Contact</p>
           <p className="mt-4 text-sm">
             <a href="tel:+27662002161" className="hover:underline">
-              +27 66 2002 161
+              +27 66 200 2161
             </a>
           </p>
           <p className="text-sm">

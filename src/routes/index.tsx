@@ -1,3 +1,4 @@
+import { shareImageMeta, SHARE_IMAGES, AGENCY_LOGO, AGENCY_SOCIALS } from "@/lib/seo";
 import { retryOnNetworkError } from "@/lib/loader-retry";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { listPublicModels, listPublicWork } from "@/lib/public.functions";
@@ -21,10 +22,11 @@ export const AGENCY_BRANCHES = [
     "@id": `${SITE}/#accra`,
     name: "Brew Model Management, Accra",
     url: `${SITE}/modeling-agency-ghana`,
-    telephone: "+233 53 5577 736",
+    telephone: "+233 53 557 7736",
     email: "info@brewmodels.com",
+    image: SHARE_IMAGES.editorial,
     areaServed: { "@type": "Country", name: "Ghana" },
-    address: { "@type": "PostalAddress", addressLocality: "Accra", addressCountry: "GH" },
+    address: { "@type": "PostalAddress", streetAddress: "Untamed Empire, Spintex Road", addressLocality: "Accra", addressCountry: "GH" },
     openingHoursSpecification: [
       {
         "@type": "OpeningHoursSpecification",
@@ -38,9 +40,10 @@ export const AGENCY_BRANCHES = [
     "@type": "LocalBusiness",
     "@id": `${SITE}/#cape-town`,
     name: "Brew Model Management, Cape Town",
-    url: `${SITE}/modeling-agency-south-africa`,
-    telephone: "+233 53 5577 736",
+    url: `${SITE}/modelling-agency-cape-town`,
+    telephone: "+27 66 200 2161",
     email: "info@brewmodels.com",
+    image: SHARE_IMAGES.editorial,
     areaServed: { "@type": "Country", name: "South Africa" },
     address: { "@type": "PostalAddress", addressLocality: "Cape Town", addressCountry: "ZA" },
     openingHoursSpecification: [
@@ -56,9 +59,10 @@ export const AGENCY_BRANCHES = [
     "@type": "LocalBusiness",
     "@id": `${SITE}/#johannesburg`,
     name: "Brew Model Management, Johannesburg",
-    url: `${SITE}/modeling-agency-south-africa`,
-    telephone: "+27 66 2002 161",
+    url: `${SITE}/modelling-agency-johannesburg`,
+    telephone: "+27 66 200 2161",
     email: "info@brewmodels.com",
+    image: SHARE_IMAGES.editorial,
     areaServed: { "@type": "Country", name: "South Africa" },
     address: { "@type": "PostalAddress", addressLocality: "Johannesburg", addressCountry: "ZA" },
     openingHoursSpecification: [
@@ -94,6 +98,7 @@ export const Route = createFileRoute("/")({
   },
   head: () => ({
     meta: [
+      ...shareImageMeta(SHARE_IMAGES.editorial),
       { title: HOME_TITLE },
       { name: "description", content: HOME_DESCRIPTION },
       {
@@ -124,9 +129,13 @@ export const Route = createFileRoute("/")({
               "@type": "Organization",
               "@id": `${SITE}/#organization`,
               name: "Brew Model Management",
+              alternateName: "Prime Model Management",
+              logo: AGENCY_LOGO,
+              sameAs: AGENCY_SOCIALS,
               url: `${SITE}/`,
               email: "info@brewmodels.com",
-              telephone: "+233 53 5577 736",
+    image: SHARE_IMAGES.editorial,
+              telephone: "+233 53 557 7736",
               areaServed: [
                 { "@type": "Country", name: "Ghana" },
                 { "@type": "Country", name: "South Africa" },

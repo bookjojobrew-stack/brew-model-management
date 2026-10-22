@@ -1,3 +1,4 @@
+import { shareImageMeta, SHARE_IMAGES } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -16,6 +17,7 @@ const SCOUT_FAQS = [
 export const Route = createFileRoute("/become-a-scout")({
   head: () => ({
     meta: [
+      ...shareImageMeta(SHARE_IMAGES.editorial),
       { title: "Become a Model Scout in Ghana & South Africa | Brew Models" },
       {
         name: "description",
@@ -30,7 +32,7 @@ export const Route = createFileRoute("/become-a-scout")({
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://www.brewmodels.com/become-a-scout" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: "https://www.brewmodels.com/become-a-scout" }],
     scripts: [

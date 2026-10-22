@@ -1,8 +1,11 @@
+import { shareImageMeta, SHARE_IMAGES } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
+      ...shareImageMeta(SHARE_IMAGES.editorial),
+      { property: "og:url", content: "https://www.brewmodels.com/about" },
       { title: "About Brew Model Management | Fashion & Editorial Agency in Accra, Cape Town & Johannesburg" },
       {
         name: "description",
@@ -17,6 +20,7 @@ export const Route = createFileRoute("/about")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://www.brewmodels.com/about" }],
   }),
   component: AboutPage,
 });
@@ -29,6 +33,10 @@ function AboutPage() {
         Brew Model Management represents distinctive talent across Ghana, South Africa and
         international markets, placing faces with the campaigns, editorials and runways that define
         the moment.
+      </p>
+
+      <p className="mt-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+        Brew Model Management, formerly Prime Model Management, has represented models in Ghana for six years and is now expanding into South Africa.
       </p>
 
       <div className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-3">

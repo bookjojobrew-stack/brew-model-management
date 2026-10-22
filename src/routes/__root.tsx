@@ -1,3 +1,4 @@
+import { AGENCY_LOGO, AGENCY_SOCIALS } from "@/lib/seo";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -86,6 +87,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Brew Model Management is a contemporary model agency representing distinctive talent across Ghana, South Africa and international markets.",
       },
+      { property: "og:title", content: "Brew Model Management | Ghana & South Africa" },
+      { property: "og:description", content: "Brew Model Management is a contemporary model agency representing distinctive talent across Ghana, South Africa and international markets." },
       { name: "author", content: "Brew Model Management" },
       { property: "og:site_name", content: "Brew Model Management" },
       { property: "og:type", content: "website" },
@@ -129,10 +132,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@context": "https://schema.org",
           "@type": "Organization",
           name: "Brew Model Management",
+          alternateName: "Prime Model Management",
+          url: "https://www.brewmodels.com",
+          logo: AGENCY_LOGO,
+          email: "info@brewmodels.com",
+          telephone: "+233 53 557 7736",
+          sameAs: AGENCY_SOCIALS,
           description:
             "Model management agency representing distinctive talent across Ghana, South Africa and international markets.",
           address: [
-            { "@type": "PostalAddress", addressLocality: "Accra", addressCountry: "GH" },
+            { "@type": "PostalAddress", streetAddress: "Untamed Empire, Spintex Road", addressLocality: "Accra", addressCountry: "GH" },
             { "@type": "PostalAddress", addressLocality: "Cape Town", addressCountry: "ZA" },
             { "@type": "PostalAddress", addressLocality: "Johannesburg", addressCountry: "ZA" },
           ],

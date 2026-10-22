@@ -1,3 +1,4 @@
+import { shareImageMeta, SHARE_IMAGES } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { listPublicModels } from "@/lib/public.functions";
 import { retryOnNetworkError } from "@/lib/loader-retry";
@@ -101,6 +102,7 @@ export const Route = createFileRoute("/how-to-become-a-model")({
   loader: () => retryOnNetworkError(() => listPublicModels()),
   head: () => ({
     meta: [
+      ...shareImageMeta(SHARE_IMAGES.application),
       { title: TITLE },
       { name: "description", content: DESCRIPTION },
       { property: "og:title", content: TITLE },

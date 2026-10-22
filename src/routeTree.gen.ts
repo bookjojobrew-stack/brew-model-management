@@ -37,6 +37,7 @@ import { Route as ModelsIndexRouteImport } from './routes/models.index'
 import { Route as ModelsSlugRouteImport } from './routes/models.$slug'
 import { Route as ApiPublicAccountDecisionRouteImport } from './routes/api/public/account-decision'
 import { Route as AuthenticatedAdminModelsIdRouteImport } from './routes/_authenticated/admin_.models.$id'
+import { Route as ApiPublicModelShareSlugRouteImport } from './routes/api/public/model-share.$slug'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -184,6 +185,11 @@ const AuthenticatedAdminModelsIdRoute =
     path: '/admin/models/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicModelShareSlugRoute = ApiPublicModelShareSlugRouteImport.update({
+  id: '/api/public/model-share/$slug',
+  path: '/api/public/model-share/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -229,6 +235,7 @@ export interface FileRoutesByFullPath {
   '/models/': typeof ModelsIndexRoute
   '/api/public/account-decision': typeof ApiPublicAccountDecisionRoute
   '/admin/models/$id': typeof AuthenticatedAdminModelsIdRoute
+  '/api/public/model-share/$slug': typeof ApiPublicModelShareSlugRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -261,6 +268,7 @@ export interface FileRoutesByTo {
   '/models': typeof ModelsIndexRoute
   '/api/public/account-decision': typeof ApiPublicAccountDecisionRoute
   '/admin/models/$id': typeof AuthenticatedAdminModelsIdRoute
+  '/api/public/model-share/$slug': typeof ApiPublicModelShareSlugRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -295,6 +303,7 @@ export interface FileRoutesById {
   '/models/': typeof ModelsIndexRoute
   '/api/public/account-decision': typeof ApiPublicAccountDecisionRoute
   '/_authenticated/admin_/models/$id': typeof AuthenticatedAdminModelsIdRoute
+  '/api/public/model-share/$slug': typeof ApiPublicModelShareSlugRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -329,6 +338,7 @@ export interface FileRouteTypes {
     | '/models/'
     | '/api/public/account-decision'
     | '/admin/models/$id'
+    | '/api/public/model-share/$slug'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -361,6 +371,7 @@ export interface FileRouteTypes {
     | '/models'
     | '/api/public/account-decision'
     | '/admin/models/$id'
+    | '/api/public/model-share/$slug'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -394,6 +405,7 @@ export interface FileRouteTypes {
     | '/models/'
     | '/api/public/account-decision'
     | '/_authenticated/admin_/models/$id'
+    | '/api/public/model-share/$slug'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
@@ -424,6 +436,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   ModelsIndexRoute: typeof ModelsIndexRoute
   ApiPublicAccountDecisionRoute: typeof ApiPublicAccountDecisionRoute
+  ApiPublicModelShareSlugRoute: typeof ApiPublicModelShareSlugRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
@@ -627,6 +640,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminModelsIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/model-share/$slug': {
+      id: '/api/public/model-share/$slug'
+      path: '/api/public/model-share/$slug'
+      fullPath: '/api/public/model-share/$slug'
+      preLoaderRoute: typeof ApiPublicModelShareSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -693,6 +713,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   ModelsIndexRoute: ModelsIndexRoute,
   ApiPublicAccountDecisionRoute: ApiPublicAccountDecisionRoute,
+  ApiPublicModelShareSlugRoute: ApiPublicModelShareSlugRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,

@@ -1,0 +1,1 @@
+CREATE POLICY "Submission counters are server only" ON public.public_submission_events FOR ALL TO anon, authenticated USING (false) WITH CHECK (false); REVOKE ALL ON FUNCTION private.touch_submission_event() FROM PUBLIC, anon, authenticated;

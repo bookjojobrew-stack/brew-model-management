@@ -1,3 +1,4 @@
+import { shareImageMeta, modelShareImage, SHARE_IMAGES } from "@/lib/seo";
 import { retryOnNetworkError } from "@/lib/loader-retry";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getPublicModel } from "@/lib/public.functions";
@@ -57,10 +58,11 @@ export const Route = createFileRoute("/models/$slug")({
     const title = `${m.name}, ${m.categories[0] ?? "Model"} in ${where} | Brew Model Management`;
     const description = `${m.name}, ${m.categories.join(", ")} model based in ${where}, represented by Brew Model Management. View measurements, portfolio and booking details.`;
     const url = `${SITE}/models/${params.slug}`;
-    const branch = AGENCY_BRANCHES.find((b) => b["@id"] === city?.branch) ?? AGENCY_BRANCHES[0]!;
+    const branch = AGENCY_BRANCHES.find((b) => b["@id"] === city?.branch) ?? AGENCY_BRANCHES[0];
 
     return {
       meta: [
+        ...shareImageMeta(m.cover_image || loaderData.images.some((i) => i.kind !== "video") ? modelShareImage(m.slug) : SHARE_IMAGES.editorial, `${m.name}, Brew Model Management`),
         { title },
         { name: "description", content: description },
         { property: "og:title", content: title },
@@ -85,6 +87,7 @@ export const Route = createFileRoute("/models/$slug")({
                 "@type": "Person",
                 "@id": `${url}#person`,
                 name: m.name,
+                image: m.cover_image || loaderData.images.some((i) => i.kind !== "video") ? modelShareImage(m.slug) : SHARE_IMAGES.editorial,
                 url,
                 jobTitle: m.categories[0] ?? "Model",
                 description: m.bio || description,
@@ -103,7 +106,7 @@ export const Route = createFileRoute("/models/$slug")({
                     addressCountry: city?.country ?? "GH",
                   },
                 },
-                worksFor: { "@id": branch["@id"] },
+                worksFor: { "@id": branch?.["@id"] },
                 sameAs: [
                   m.instagram
                     ? m.instagram.startsWith("http")

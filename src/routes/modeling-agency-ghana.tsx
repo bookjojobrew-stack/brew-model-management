@@ -1,3 +1,4 @@
+import { shareImageMeta, SHARE_IMAGES } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -56,6 +57,7 @@ export const Route = createFileRoute("/modeling-agency-ghana")({
   },
   head: () => ({
     meta: [
+      ...shareImageMeta(SHARE_IMAGES.editorial),
       { title: TITLE },
       { name: "description", content: DESCRIPTION },
       { property: "og:title", content: TITLE },
@@ -76,10 +78,12 @@ export const Route = createFileRoute("/modeling-agency-ghana")({
               name: "Brew Model Management, Accra",
               description: DESCRIPTION,
               url: URL,
-              telephone: "+233 53 5577 736",
+              telephone: "+233 53 557 7736",
               email: "info@brewmodels.com",
+              image: SHARE_IMAGES.editorial,
               address: {
                 "@type": "PostalAddress",
+                streetAddress: "Untamed Empire, Spintex Road",
                 addressLocality: "Accra",
                 addressCountry: "GH",
               },
@@ -271,13 +275,13 @@ function GhanaPage() {
       <section className="mt-20 grid gap-8 border-t border-border pt-12 md:grid-cols-3">
         <div>
           <h2 className="brew-display text-2xl">Accra office</h2>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Accra, Ghana</p>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Untamed Empire, Spintex Road, Accra, Ghana</p>
         </div>
         <div>
           <p className="brew-eyebrow text-muted-foreground">Contact</p>
           <p className="mt-4 text-sm">
             <a href="tel:+233535577736" className="hover:underline">
-              +233 53 5577 736
+              +233 53 557 7736
             </a>
           </p>
           <p className="text-sm">
