@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { submitScoutApplication } from "@/lib/submissions.functions";
+import { scoutSubmissionSchema } from "@/lib/submission-schemas";
 
 const SCOUT_FAQS = [
   { q: "What does a model scout do?", a: "A model scout finds people with strong potential for fashion, commercial and runway work and introduces them to Brew Model Management for review." },
@@ -59,6 +61,7 @@ const field =
   "h-12 w-full border border-border bg-background px-4 text-sm outline-none focus:border-foreground";
 
 function ScoutPage() {
+  const submitScout = useServerFn(submitScoutApplication);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
@@ -66,21 +69,10 @@ function ScoutPage() {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     setBusy(true);
-    const { error } = await supabase.from("scout_applications").insert({
-      full_name: d["full_name"] ?? "",
-      email: d["email"] ?? "",
-      phone: d["phone"] || null,
-      city: d["city"] || null,
-      country: d["country"] || null,
-      instagram: d["instagram"] || null,
-      experience: d["experience"] || null,
-      about: d["about"] || null,
-    });
-    setBusy(false);
-    if (error) {
-      toast.error("Application could not be sent. Please try again.");
-      return;
-    }
+    const parsed = scoutSubmissionSchema.safeParse(d);
+    if (!parsed.success) { setBusy(false); toast.error(parsed.error.issues[0]?.message ?? "Please check your application."); return; }
+    try { const result = await submitScout({ data: parsed.data }); setBusy(false); if (!result.ok) { toast.error(result.message); return; } toast.success(result.message); }
+    catch { setBusy(false); toast.error("Application could not be sent. Please try again."); return; }
     setDone(true);
   };
 
@@ -112,7 +104,7 @@ function ScoutPage() {
               <option>Other</option>
             </select>
           </div>
-          <input name="instagram" type="url" placeholder="https://instagram.com/yourname" aria-label="Instagram link" className={field} />
+          <input name="instagram" type="text" maxLength={300} placeholder="Instagram handle or link" aria-label="Instagram link" className={field} />
           <textarea
             name="experience"
             rows={3}

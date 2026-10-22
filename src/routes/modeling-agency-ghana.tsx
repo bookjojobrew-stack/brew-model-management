@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { contactSubmissionSchema } from "@/lib/submission-schemas";
 import { listPublicModels, listPublicCastings } from "@/lib/public.functions";
 import { ModelCard } from "@/components/site/ModelCard";
-import { notifyContactMessage } from "@/lib/notifications.functions";
+import { submitContactMessage } from "@/lib/submissions.functions";
 import type { PublicModel } from "@/lib/brew";
 
 const URL = "https://www.brewmodels.com/modeling-agency-ghana";
@@ -318,6 +319,7 @@ const field =
   "h-12 w-full border border-border bg-background px-4 text-sm outline-none focus:border-foreground";
 
 function GhanaContactForm() {
+  const submitContact = useServerFn(submitContactMessage);
   const [busy, setBusy] = useState(false);
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -331,20 +333,13 @@ function GhanaContactForm() {
       category: "General enquiry",
       message: `[Ghana page] ${data["message"] ?? ""}`,
     };
-    const { error } = await supabase.from("contact_messages").insert(payload);
-    if (error) {
-      setBusy(false);
-      toast.error("Message could not be sent. Please try again.");
-      return;
-    }
-    try {
-      await notifyContactMessage({ data: payload });
-    } catch {
-      // stored in the database even if the notification email fails
-    }
+    const parsed = contactSubmissionSchema.safeParse(payload);
+    if (!parsed.success) { setBusy(false); toast.error(parsed.error.issues[0]?.message ?? "Please check your message."); return; }
+    try { const result = await submitContact({ data: parsed.data }); if (!result.ok) { setBusy(false); toast.error(result.message); return; } toast.success(result.message); }
+    catch { setBusy(false); toast.error("Message could not be sent. Please try again."); return; }
     setBusy(false);
     form.reset();
-    toast.success("Thank you, our Accra team will be in touch shortly.");
+
   };
 
   return (

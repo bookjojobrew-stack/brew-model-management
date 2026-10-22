@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { applicationFormSchema } from "@/lib/submission-schemas";
+import { isMinor } from "@/lib/security-utils";
 import { LOCATIONS } from "@/lib/brew";
 import {
   ACCEPTED_IMAGE_TYPES,
@@ -10,7 +12,7 @@ import {
 } from "@/lib/image-upload";
 import applyHero from "@/assets/become-a-model-hero.jpg.asset.json";
 
-import { notifyModelApplication } from "@/lib/notifications.functions";
+import { submitModelApplication } from "@/lib/submissions.functions";
 
 export const Route = createFileRoute("/become-a-model")({
   head: () => ({
@@ -35,6 +37,10 @@ const field =
   "h-12 w-full border border-border bg-background px-4 text-sm outline-none focus:border-foreground";
 
 function ApplyPage() {
+  const submitApplication = useServerFn(submitModelApplication);
+  const [age, setAge] = useState("");
+  const [birth, setBirth] = useState("");
+  const minor = isMinor(age || undefined, birth || undefined);
   const [busy, setBusy] = useState(false);
   const [headshot, setHeadshot] = useState<File | null>(null);
   const [fullbody, setFullbody] = useState<File | null>(null);
@@ -69,93 +75,22 @@ function ApplyPage() {
       return;
     }
 
+    const parsed = applicationFormSchema.safeParse({ ...d, city, guardian_consent: d["guardian_consent"] === "on" });
+    if (!parsed.success) { toast.error(parsed.error.issues[0]?.message ?? "Please check your application."); return; }
     setBusy(true);
-
-    let uploads;
     try {
-      const { headshot: head, fullbody: full } = await uploadApplicationImages({
-        headshot,
-        fullbody,
-      });
-      uploads = { head, full };
-      if (head.lowResolution || full.lowResolution) {
-        toast.warning("Photos below 1200 × 1800px were accepted, but higher resolution is preferred.");
-      }
-    } catch {
-      setBusy(false);
-      toast.error("Photo upload failed. Please try again.");
-      return;
-    }
-
-
-    const { data: authData } = await supabase.auth.getUser();
-    const { error } = await supabase.from("applications").insert({
-      user_id: authData.user?.id ?? null,
-      full_name: d["full_name"] ?? "",
-      email: d["email"] ?? "",
-      phone: d["phone"] || null,
-      city,
-      country: d["country"] || null,
-      gender: d["gender"] || null,
-      date_of_birth: d["date_of_birth"] || null,
-      age: d["age"] || null,
-      height: d["height"] || null,
-      bust: d["bust"] || null,
-      waist: d["waist"] || null,
-      hips: d["hips"] || null,
-      shoe: d["shoe"] || null,
-      hair: d["hair"] || null,
-      eyes: d["eyes"] || null,
-      instagram: d["instagram"] || null,
-      tiktok: d["tiktok"] || null,
-      profile_url: d["profile_url"] || null,
-      languages: d["languages"] || null,
-      prior_agency: d["prior_agency"] || null,
-      availability: d["availability"] || null,
-      motivation: d["motivation"] || null,
-      experience: d["experience"] || null,
-      headshot_url: uploads.head.webPath,
-      fullbody_url: uploads.full.webPath,
-      headshot_original_url: uploads.head.originalPath,
-      fullbody_original_url: uploads.full.originalPath,
-    });
-
-    if (error) {
-      setBusy(false);
-      toast.error("Application could not be sent. Please try again.");
-      return;
-    }
-    try {
-      await notifyModelApplication({
-        data: {
-          full_name: d["full_name"] ?? "",
-          email: d["email"] ?? "",
-          phone: d["phone"] || undefined,
-          age: d["age"] || undefined,
-          city: city || undefined,
-          height: d["height"] || undefined,
-          bust: d["bust"] || undefined,
-          waist: d["waist"] || undefined,
-          hips: d["hips"] || undefined,
-          shoe: d["shoe"] || undefined,
-          instagram: d["instagram"] || undefined,
-          tiktok: d["tiktok"] || undefined,
-          about: d["motivation"] || undefined,
-          experience: d["experience"] || undefined,
-          headshot_path: uploads.head.webPath,
-          fullbody_path: uploads.full.webPath,
-          headshot_original_path: uploads.head.originalPath,
-          fullbody_original_path: uploads.full.originalPath,
-        },
-      });
-    } catch {
-      // stored in the database even if the notification email fails
-    }
+      const uploads = await uploadApplicationImages({ headshot, fullbody });
+      if (uploads.headshot.lowResolution || uploads.fullbody.lowResolution) toast.warning("Photos below 1200 × 1800px were accepted, but higher resolution is preferred.");
+      const result = await submitApplication({ data: { ...parsed.data, upload_batch_id: uploads.upload_batch_id, upload_token: uploads.upload_token, headshot_url: uploads.headshot.webPath, fullbody_url: uploads.fullbody.webPath, headshot_original_url: uploads.headshot.originalPath, fullbody_original_url: uploads.fullbody.originalPath } });
+      if (!result.ok) { setBusy(false); toast.error(result.message); return; }
+      toast.success(result.message);
+    } catch (error) { setBusy(false); toast.error(error instanceof Error ? error.message : "Application could not be sent. Please try again."); return; }
     setBusy(false);
     form.reset();
     setHeadshot(null);
     setFullbody(null);
-    toast.success("Application received, our scouting team reviews every submission.");
+    setAge("");
+    setBirth("");
   };
 
   return (
@@ -186,6 +121,8 @@ function ApplyPage() {
         <input
           name="age"
           type="number"
+          value={age}
+          onChange={(e) => setAge(e.target.value)}
           min={14}
           max={80}
           required
@@ -195,10 +132,19 @@ function ApplyPage() {
         />
         <input
           name="date_of_birth"
+          value={birth}
+          onChange={(e) => setBirth(e.target.value)}
           type="date"
           aria-label="Date of birth"
           className={field}
         />
+        {minor && <fieldset className="grid gap-4 border border-border p-5 md:col-span-2">
+          <legend className="brew-eyebrow">Parent or legal guardian</legend>
+          <input name="guardian_full_name" required minLength={2} maxLength={200} placeholder="Guardian full name" aria-label="Guardian full name" className={field} />
+          <input name="guardian_email" type="email" required maxLength={200} placeholder="Guardian email" aria-label="Guardian email" className={field} />
+          <input name="guardian_phone" type="tel" required minLength={5} maxLength={60} placeholder="Guardian phone" aria-label="Guardian phone" className={field} />
+          <label className="flex items-start gap-3 text-sm"><input type="checkbox" name="guardian_consent" required className="mt-1" />I am the parent or legal guardian and consent to Brew Model Management processing this application and photos</label>
+        </fieldset>}
         <select name="gender" aria-label="Gender" defaultValue="" className={field}>
           <option value="">Gender</option>
           <option>Female</option>
@@ -243,17 +189,17 @@ function ApplyPage() {
         <input name="availability" placeholder="Availability, e.g. weekends, full-time" aria-label="Availability" className={field} />
         <input
           name="instagram"
-          type="url"
+          type="text"
           maxLength={300}
-          placeholder="Instagram link, e.g. https://instagram.com/yourname"
+          placeholder="Instagram handle or link"
           aria-label="Instagram link"
           className={field}
         />
         <input
           name="tiktok"
-          type="url"
+          type="text"
           maxLength={300}
-          placeholder="TikTok link, e.g. https://tiktok.com/@yourname"
+          placeholder="TikTok handle or link"
           aria-label="TikTok link"
           className={field}
         />
@@ -304,7 +250,7 @@ function ApplyPage() {
         </div>
 
         <p className="text-xs text-muted-foreground md:col-span-2">
-          JPG, JPEG or HEIC · max 50MB per image · minimum 1200 × 1800px, higher preferred. Uploads are
+          JPG, JPEG, PNG, WebP, HEIC or HEIF · max 50MB per image · minimum 1200 × 1800px, higher preferred. Uploads are
           compressed for fast loading while your originals are kept for review.
         </p>
 
