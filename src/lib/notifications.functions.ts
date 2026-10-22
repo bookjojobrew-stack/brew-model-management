@@ -55,11 +55,12 @@ export const notifyApplicationDecision = createServerFn({ method: 'POST' })
     if (!isStaff) return { sent: false as const }
 
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-    const { data: app } = await supabaseAdmin
+    const { data: app, error: appReadError } = await supabaseAdmin
       .from('applications')
       .select('id, full_name, email')
       .eq('id', data.application_id)
       .maybeSingle()
+    if (appReadError) { console.error('notification record lookup failed', appReadError); throw new Error('Could not read notification details.') }
     if (!app?.email) return { sent: false as const }
 
     const { sendTemplateEmail } = await import('./email-templates/send-email')
@@ -107,18 +108,20 @@ export const notifyModelDashboardUpdate = createServerFn({ method: 'POST' })
     if (!isStaff) return { sent: false as const }
 
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-    const { data: model } = await supabaseAdmin
+    const { data: model, error: modelReadError } = await supabaseAdmin
       .from('models')
       .select('id, name, user_id')
       .eq('id', data.model_id)
       .maybeSingle()
+    if (modelReadError) { console.error('notification record lookup failed', modelReadError); throw new Error('Could not read notification details.') }
     if (!model?.user_id) return { sent: false as const }
 
-    const { data: profile } = await supabaseAdmin
+    const { data: profile, error: profileReadError } = await supabaseAdmin
       .from('profiles')
       .select('email, full_name')
       .eq('id', model.user_id)
       .maybeSingle()
+    if (profileReadError) { console.error('notification record lookup failed', profileReadError); throw new Error('Could not read notification details.') }
     if (!profile?.email) return { sent: false as const }
 
     const { sendTemplateEmail } = await import('./email-templates/send-email')
@@ -147,11 +150,12 @@ export const notifyScoutApproved = createServerFn({ method: 'POST' })
     const isStaff = (roles ?? []).some((r) => r.role === 'admin' || r.role === 'staff')
     if (!isStaff) return { sent: false as const }
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-    const { data: s } = await supabaseAdmin
+    const { data: s, error: sReadError } = await supabaseAdmin
       .from('scout_applications')
       .select('id, full_name, email, status')
       .eq('id', data.scout_id)
       .maybeSingle()
+    if (sReadError) { console.error('notification record lookup failed', sReadError); throw new Error('Could not read notification details.') }
     if (!s?.email || s.status !== 'approved') return { sent: false as const }
     const { sendTemplateEmail } = await import('./email-templates/send-email')
     try {

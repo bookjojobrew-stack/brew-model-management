@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
@@ -361,13 +362,13 @@ function GhanaContactForm() {
         aria-label="Message"
         className="w-full border border-border bg-background p-4 text-sm outline-none focus:border-foreground"
       />
-      <button
+      <Button variant="editorialSolid"
         type="submit"
         disabled={busy}
         className="inline-flex h-12 items-center justify-center bg-foreground px-8 brew-eyebrow text-background disabled:opacity-50"
       >
         {busy ? "Sending…" : "Send message"}
-      </button>
+      </Button>
     </form>
   );
 }

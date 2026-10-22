@@ -25,12 +25,13 @@ export function useSessionRole(): SessionRole {
       if (active && current === revision) setState({ loading: false, signedIn: true, isStaff });
     };
 
-    supabase.auth.getSession().then(({ data }) => load(data.session?.user.id ?? null));
+    const initialRevision = revision;
+    supabase.auth.getSession().then(({ data }) => { if (active && revision === initialRevision) void load(data.session?.user.id ?? null); });
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      ++revision;
-      setTimeout(() => { if (active) void load(session?.user.id ?? null); }, 0);
+      const eventRevision = ++revision;
+      setTimeout(() => { if (active && revision === eventRevision) void load(session?.user.id ?? null); }, 0);
     });
 
     return () => {

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
@@ -84,7 +85,7 @@ function BookPage() {
         <div className="flex flex-col gap-2">
           <div className="flex gap-2" role="group" aria-label="Budget currency">
             {CURRENCIES.map((c) => (
-              <button
+              <Button variant="editorialSolid"
                 key={c.code}
                 type="button"
                 onClick={() => setCurrency(c.code)}
@@ -97,7 +98,7 @@ function BookPage() {
                 )}
               >
                 {c.label}
-              </button>
+              </Button>
             ))}
           </div>
           <select name="budget_range" required aria-label="Budget range" className={field}>
@@ -130,13 +131,13 @@ function BookPage() {
           <input type="checkbox" name="consent" required className="mt-0.5" />
           I consent to Brew Model Management storing and processing this enquiry so the bookings team can respond.
         </label>
-        <button
+        <Button variant="editorialSolid"
           type="submit"
           disabled={busy}
           className="inline-flex h-12 items-center justify-center bg-foreground px-8 brew-eyebrow text-background disabled:opacity-50 md:col-span-2"
         >
           {busy ? "Sending…" : "Submit enquiry"}
-        </button>
+        </Button>
       </form>
     </main>
   );

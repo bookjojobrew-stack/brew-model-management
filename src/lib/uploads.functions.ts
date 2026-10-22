@@ -42,7 +42,7 @@ export const createSubmissionUploadUrls = createServerFn({ method: 'POST' })
       const { data: signed, error } = await supabaseAdmin.storage
         .from('submissions')
         .createSignedUploadUrl(path)
-      if (error || !signed) throw new Error('Could not prepare photo upload.')
+      if (error || !signed) { console.error('signed upload creation failed', error); throw new Error('Could not prepare photo upload.') }
       uploads.push({ key: `${file.label}:${file.variant}`, path, token: signed.token })
     }
     const { data: batch, error: batchError } = await supabaseAdmin.from('submission_upload_batches').insert({ folder, token_hash: await tokenHash(uploadToken), paths: uploads.map((u) => u.path), expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString() }).select('id').single()

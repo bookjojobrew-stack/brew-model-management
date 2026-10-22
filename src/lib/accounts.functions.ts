@@ -4,7 +4,7 @@ import { z } from 'zod'
 
 const signupSchema = z.object({
   full_name: z.string().trim().min(2).max(200),
-  email: z.string().email().max(200),
+  email: z.string().trim().email().max(200),
   password: z.string().min(8).max(200),
 })
 
@@ -49,6 +49,7 @@ export const submitAccountRequest = createServerFn({ method: 'POST' })
     })
 
     if (createError) {
+      console.error('account creation failed', createError)
       return {
         ok: false as const,
         message: createError.message.includes('already')
@@ -64,6 +65,7 @@ export const submitAccountRequest = createServerFn({ method: 'POST' })
       .single()
 
     if (insertError || !request) {
+      console.error('registration insert failed', insertError)
       if (created.user?.id) {
         const { error: cleanupError } = await supabaseAdmin.auth.admin.deleteUser(created.user.id)
         if (cleanupError) console.error('account cleanup failed', cleanupError)
@@ -88,6 +90,7 @@ export const submitAccountRequest = createServerFn({ method: 'POST' })
       })
     } catch (error) {
       console.error('approval request email failed', error)
+      return { ok: true as const, message: 'Registration saved, but the agency notification could not be sent. Please contact info@brewmodels.com.' }
     }
 
     return {
@@ -121,7 +124,8 @@ export const markAccountVerified = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-    const { data: user } = await supabaseAdmin.auth.admin.getUserById(context.userId)
+    const { data: user, error: userError } = await supabaseAdmin.auth.admin.getUserById(context.userId)
+    if (userError) { console.error('verification lookup failed', userError); throw new Error('Could not check account verification.') }
     if (!user?.user?.email_confirmed_at) return { verified: false }
     const { error: updateError } = await supabaseAdmin
       .from('account_requests')
@@ -145,26 +149,29 @@ export const adminDeleteAccountRequest = createServerFn({ method: 'POST' })
     if (!isStaff) return { ok: false as const, message: 'Forbidden.' }
 
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
-    const { data: request } = await supabaseAdmin
+    const { data: request, error: requestError } = await supabaseAdmin
       .from('account_requests')
       .select('id, email, user_id, status')
       .eq('id', data.id)
       .maybeSingle()
+    if (requestError) { console.error('registration lookup failed', requestError); return { ok: false as const, message: 'Could not check the registration. No deletion was performed.' } }
     if (!request) return { ok: false as const, message: 'Registration not found.' }
 
     if (request.user_id) {
-      const { data: targetRoles } = await supabaseAdmin
+      const { data: targetRoles, error: targetRoleError } = await supabaseAdmin
         .from('user_roles')
         .select('role')
         .eq('user_id', request.user_id)
+      if (targetRoleError) { console.error('target role lookup failed', targetRoleError); return { ok: false as const, message: 'Could not check the linked account. No deletion was performed.' } }
       if ((targetRoles ?? []).some((r) => r.role === 'admin' || r.role === 'staff')) {
         return { ok: false as const, message: 'This registration belongs to a staff account.' }
       }
-      const { data: linkedModel } = await supabaseAdmin
+      const { data: linkedModel, error: linkedModelError } = await supabaseAdmin
         .from('models')
         .select('id')
         .eq('user_id', request.user_id)
         .maybeSingle()
+      if (linkedModelError) { console.error('linked model lookup failed', linkedModelError); return { ok: false as const, message: 'Could not check the linked model. No deletion was performed.' } }
       if (linkedModel) {
         return {
           ok: false as const,
