@@ -5,7 +5,8 @@
 - [ ] Disable direct public signups in Supabase Auth (user setting)
 - [ ] Verify notify.brewmodels.com for this project so saved submissions can deliver emails
 - [ ] Authenticated admin/model/scout walkthrough: unavailable for externally managed Supabase sessions
-- [ ] Custom submission rate limits: waiting for confirmation of the database-backed tradeoff
+- [ ] Approved public submission limits: 3 per email and 10 per IP per rolling hour
+- [ ] SEO: stable share images for public pages and model profiles, former agency name, complete business details and consistent phone formatting
 
 - [x] Publish site (requested; brewmodels.com serves 200, portal changes included in second publish)
 - [x] Model portal: applications + bookings + messages on /dashboard, linked from /auth; bookings RLS policy added
