@@ -36,6 +36,7 @@ import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as ModelsIndexRouteImport } from './routes/models.index'
 import { Route as ModelsSlugRouteImport } from './routes/models.$slug'
 import { Route as ApiPublicAccountDecisionRouteImport } from './routes/api/public/account-decision'
+import { Route as ApiPublicModelPhotoRouteImport } from './routes/api/public/model-photo'
 import { Route as AuthenticatedAdminModelsIdRouteImport } from './routes/_authenticated/admin_.models.$id'
 import { Route as ApiPublicModelShareSlugRouteImport } from './routes/api/public/model-share.$slug'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -179,6 +180,11 @@ const ApiPublicAccountDecisionRoute =
     path: '/api/public/account-decision',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicModelPhotoRoute = ApiPublicModelPhotoRouteImport.update({
+  id: '/api/public/model-photo',
+  path: '/api/public/model-photo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminModelsIdRoute =
   AuthenticatedAdminModelsIdRouteImport.update({
     id: '/admin_/models/$id',
@@ -234,6 +240,7 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/models/': typeof ModelsIndexRoute
   '/api/public/account-decision': typeof ApiPublicAccountDecisionRoute
+  '/api/public/model-photo': typeof ApiPublicModelPhotoRoute
   '/admin/models/$id': typeof AuthenticatedAdminModelsIdRoute
   '/api/public/model-share/$slug': typeof ApiPublicModelShareSlugRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -267,6 +274,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/models': typeof ModelsIndexRoute
   '/api/public/account-decision': typeof ApiPublicAccountDecisionRoute
+  '/api/public/model-photo': typeof ApiPublicModelPhotoRoute
   '/admin/models/$id': typeof AuthenticatedAdminModelsIdRoute
   '/api/public/model-share/$slug': typeof ApiPublicModelShareSlugRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -302,6 +310,7 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/models/': typeof ModelsIndexRoute
   '/api/public/account-decision': typeof ApiPublicAccountDecisionRoute
+  '/api/public/model-photo': typeof ApiPublicModelPhotoRoute
   '/_authenticated/admin_/models/$id': typeof AuthenticatedAdminModelsIdRoute
   '/api/public/model-share/$slug': typeof ApiPublicModelShareSlugRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -337,6 +346,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/models/'
     | '/api/public/account-decision'
+    | '/api/public/model-photo'
     | '/admin/models/$id'
     | '/api/public/model-share/$slug'
     | '/lovable/email/auth/preview'
@@ -370,6 +380,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/models'
     | '/api/public/account-decision'
+    | '/api/public/model-photo'
     | '/admin/models/$id'
     | '/api/public/model-share/$slug'
     | '/lovable/email/auth/preview'
@@ -404,6 +415,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/models/'
     | '/api/public/account-decision'
+    | '/api/public/model-photo'
     | '/_authenticated/admin_/models/$id'
     | '/api/public/model-share/$slug'
     | '/lovable/email/auth/preview'
@@ -436,6 +448,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   ModelsIndexRoute: typeof ModelsIndexRoute
   ApiPublicAccountDecisionRoute: typeof ApiPublicAccountDecisionRoute
+  ApiPublicModelPhotoRoute: typeof ApiPublicModelPhotoRoute
   ApiPublicModelShareSlugRoute: typeof ApiPublicModelShareSlugRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -633,6 +646,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAccountDecisionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/model-photo': {
+      id: '/api/public/model-photo'
+      path: '/api/public/model-photo'
+      fullPath: '/api/public/model-photo'
+      preLoaderRoute: typeof ApiPublicModelPhotoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin_/models/$id': {
       id: '/_authenticated/admin_/models/$id'
       path: '/admin/models/$id'
@@ -713,6 +733,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   ModelsIndexRoute: ModelsIndexRoute,
   ApiPublicAccountDecisionRoute: ApiPublicAccountDecisionRoute,
+  ApiPublicModelPhotoRoute: ApiPublicModelPhotoRoute,
   ApiPublicModelShareSlugRoute: ApiPublicModelShareSlugRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,

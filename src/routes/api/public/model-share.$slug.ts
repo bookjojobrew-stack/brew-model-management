@@ -8,8 +8,8 @@ export const Route = createFileRoute('/api/public/model-share/$slug')({
         try {
           const image = await getModelShareImage(params.slug.slice(0, 120))
           if (!image) return new Response('Image not found', { status: 404, headers: { 'Cache-Control': 'no-store' } })
-          return new Response(image, { headers: {
-            'Content-Type': image.type || 'image/jpeg',
+          return new Response(image.body, { headers: {
+            'Content-Type': image.type,
             // Recheck visibility on every request, including after archival or unpublishing.
             'Cache-Control': 'no-store',
             'X-Content-Type-Options': 'nosniff',

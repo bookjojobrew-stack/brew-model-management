@@ -1,14 +1,16 @@
 import { shareImageMeta, SHARE_IMAGES, AGENCY_LOGO, AGENCY_SOCIALS } from "@/lib/seo";
 import { retryOnNetworkError } from "@/lib/loader-retry";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { listPublicModels, listPublicWork } from "@/lib/public.functions";
+import { Await, createFileRoute, Link } from "@tanstack/react-router";
+import { getHomeContent } from "@/lib/public.functions";
 import { WorkCard } from "@/routes/work";
 import type { WorkProject } from "@/lib/work";
 import heroVideo from "@/assets/hero.mp4.asset.json";
 import aboutBrew from "@/assets/about-brew.jpg.asset.json";
 
 import { Reveal } from "@/components/site/Reveal";
-import type { PublicModel } from "@/lib/brew";
+
+type HomeContent = Awaited<ReturnType<typeof getHomeContent>>;
+const EMPTY_HOME: HomeContent = { board: [], newFaces: [], work: [] };
 
 const SITE = "https://www.brewmodels.com";
 const HOME_TITLE = "Modeling Agency in Ghana & South Africa | Brew Model Management";
@@ -26,7 +28,12 @@ export const AGENCY_BRANCHES = [
     email: "info@brewmodels.com",
     image: SHARE_IMAGES.editorial,
     areaServed: { "@type": "Country", name: "Ghana" },
-    address: { "@type": "PostalAddress", streetAddress: "Untamed Empire, Spintex Road", addressLocality: "Accra", addressCountry: "GH" },
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Untamed Empire, Spintex Road",
+      addressLocality: "Accra",
+      addressCountry: "GH",
+    },
     openingHoursSpecification: [
       {
         "@type": "OpeningHoursSpecification",
@@ -89,13 +96,13 @@ export const LOCATION_META = [
 ];
 
 export const Route = createFileRoute("/")({
-  loader: async () => {
-    const [models, work] = await Promise.all([
-      retryOnNetworkError(() => listPublicModels()),
-      retryOnNetworkError(() => listPublicWork()),
-    ]);
-    return { models, work };
-  },
+  // Not awaited: the hero renders straight away and the sections stream in once ready.
+  loader: () => ({
+    content: retryOnNetworkError(() => getHomeContent()).catch((error: unknown) => {
+      console.error("Home content failed to load", error);
+      return EMPTY_HOME;
+    }),
+  }),
   head: () => ({
     meta: [
       ...shareImageMeta(SHARE_IMAGES.editorial),
@@ -134,7 +141,7 @@ export const Route = createFileRoute("/")({
               sameAs: AGENCY_SOCIALS,
               url: `${SITE}/`,
               email: "info@brewmodels.com",
-    image: SHARE_IMAGES.editorial,
+              image: SHARE_IMAGES.editorial,
               telephone: "+233 53 557 7736",
               areaServed: [
                 { "@type": "Country", name: "Ghana" },
@@ -159,20 +166,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const loaded = Route.useLoaderData();
-  const models = (loaded?.models ?? []) as PublicModel[];
-  const allWork = (loaded?.work ?? []) as WorkProject[];
-  // Highlighted projects first, then the rest of the board, capped at four.
-  const highlightedWork = [
-    ...allWork.filter((w) => w.featured),
-    ...allWork.filter((w) => !w.featured),
-  ].slice(0, 4);
-  const newFaces = models.filter((m) => m.new_face).slice(0, 3);
-  // Admin picks which profiles appear in the homepage grid (the "Homepage" toggle).
-  // With none chosen, the first models on the board are shown instead.
-  const chosen = models.filter((m) => m.featured);
-  const boardModels = (chosen.length > 0 ? chosen : models).slice(0, 12);
-
+  const { content } = Route.useLoaderData();
 
   return (
     <main>
@@ -236,74 +230,88 @@ function Home() {
           </Link>
         </Reveal>
 
-        <div className="mt-12 grid grid-cols-2 items-start gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
-          {boardModels.map((model, i) => {
-            return (
-              <Reveal key={model.id} delay={(i % 4) * 80}>
-                {(
-                  <Link to="/models/$slug" params={{ slug: model.slug }} className="group block">
-                    <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
-                       {model.cover_image ? (
-                         <img
-                           src={model.cover_image}
-                           alt={`${model.name}, ${model.categories[0] ?? "model"} represented by Brew Model Management in ${model.location}`}
-                           loading={i < 4 ? "eager" : "lazy"}
-                           decoding="async"
-                           className="block h-full w-full object-contain"
-                         />
-                       ) : (
-                         <div className="flex h-full w-full items-center justify-center brew-eyebrow text-muted-foreground">
-                           No image
-                         </div>
-                       )}
-                    </div>
-                    <h3 className="brew-display mt-3 text-lg tracking-tight">{model.name}</h3>
-                    <p className="brew-eyebrow mt-1 text-muted-foreground">
-                      {[model.categories[0], model.location].filter(Boolean).join(" · ")}
-                      {model.height ? ` · ${model.height}` : ""}
-                    </p>
-                  </Link>
-                )}
-              </Reveal>
-            );
-          })}
-        </div>
+        <Await promise={content} fallback={<ModelGridPlaceholder />}>
+          {({ board: boardModels }) => (
+            <div className="mt-12 grid grid-cols-2 items-start gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
+              {boardModels.map((model, i) => {
+                return (
+                  <Reveal key={model.id} delay={(i % 4) * 80}>
+                    {
+                      <Link
+                        to="/models/$slug"
+                        params={{ slug: model.slug }}
+                        className="group block"
+                      >
+                        <div className="aspect-[3/4] w-full overflow-hidden bg-muted">
+                          {model.cover_image ? (
+                            <img
+                              src={model.cover_image}
+                              alt={`${model.name}, ${model.categories[0] ?? "model"} represented by Brew Model Management in ${model.location}`}
+                              loading={i < 4 ? "eager" : "lazy"}
+                              decoding="async"
+                              className="block h-full w-full object-contain"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center brew-eyebrow text-muted-foreground">
+                              No image
+                            </div>
+                          )}
+                        </div>
+                        <h3 className="brew-display mt-3 text-lg tracking-tight">{model.name}</h3>
+                        <p className="brew-eyebrow mt-1 text-muted-foreground">
+                          {[model.categories[0], model.location].filter(Boolean).join(" · ")}
+                          {model.height ? ` · ${model.height}` : ""}
+                        </p>
+                      </Link>
+                    }
+                  </Reveal>
+                );
+              })}
+            </div>
+          )}
+        </Await>
       </section>
 
       {/* OUR WORK PREVIEW, managed from the admin dashboard */}
-      {highlightedWork.length > 0 && (
-        <section className="border-t border-border">
-          <div className="mx-auto max-w-[1600px] px-5 py-20 md:px-10 md:py-32">
-            <Reveal className="flex items-end justify-between gap-6">
-              <div>
-                <p className="brew-eyebrow text-muted-foreground">Selected Projects</p>
-                <h2 className="brew-display mt-5 text-3xl md:text-6xl">Our Work</h2>
-              </div>
-              <Link to="/work" className="brew-eyebrow whitespace-nowrap hover:underline">
-                View All Work →
-              </Link>
-            </Reveal>
+      <Await promise={content} fallback={null}>
+        {({ work }) => {
+          const highlightedWork = work as WorkProject[];
+          return (
+            highlightedWork.length > 0 && (
+              <section className="border-t border-border">
+                <div className="mx-auto max-w-[1600px] px-5 py-20 md:px-10 md:py-32">
+                  <Reveal className="flex items-end justify-between gap-6">
+                    <div>
+                      <p className="brew-eyebrow text-muted-foreground">Selected Projects</p>
+                      <h2 className="brew-display mt-5 text-3xl md:text-6xl">Our Work</h2>
+                    </div>
+                    <Link to="/work" className="brew-eyebrow whitespace-nowrap hover:underline">
+                      View All Work →
+                    </Link>
+                  </Reveal>
 
-            <div className="mt-12 grid gap-x-6 gap-y-12 md:grid-cols-2">
-              {highlightedWork.map((project, i) => (
-                <Reveal key={project.id} delay={(i % 2) * 80}>
-                  <WorkCard project={project} />
-                </Reveal>
-              ))}
-            </div>
+                  <div className="mt-12 grid gap-x-6 gap-y-12 md:grid-cols-2">
+                    {highlightedWork.map((project, i) => (
+                      <Reveal key={project.id} delay={(i % 2) * 80}>
+                        <WorkCard project={project} />
+                      </Reveal>
+                    ))}
+                  </div>
 
-            <Reveal className="mt-12">
-              <Link
-                to="/work"
-                className="inline-flex h-12 items-center justify-center border border-foreground px-8 brew-eyebrow transition-colors hover:bg-foreground hover:text-background"
-              >
-                View All Work
-              </Link>
-            </Reveal>
-          </div>
-        </section>
-      )}
-
+                  <Reveal className="mt-12">
+                    <Link
+                      to="/work"
+                      className="inline-flex h-12 items-center justify-center border border-foreground px-8 brew-eyebrow transition-colors hover:bg-foreground hover:text-background"
+                    >
+                      View All Work
+                    </Link>
+                  </Reveal>
+                </div>
+              </section>
+            )
+          );
+        }}
+      </Await>
 
       {/* NEW FACES */}
       <section className="bg-ink text-paper">
@@ -313,42 +321,59 @@ function Home() {
             <h2 className="brew-display mt-5 text-4xl md:text-7xl">New Faces</h2>
           </Reveal>
 
-          <div className="mt-12 grid grid-cols-2 items-start gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6">
-            {Array.from({ length: 3 }).map((_, i) => {
-              const model = newFaces[i];
-              return (
-                <Reveal key={model?.id ?? `nf-empty-${i}`} delay={i * 80}>
-                  {model ? (
-                    <Link to="/models/$slug" params={{ slug: model.slug }} className="group block">
-                      <div className="overflow-hidden bg-paper/10">
-                        {model.cover_image && (
-                          <img
-                            src={model.cover_image}
-                            alt={`${model.name}, new face at Brew Model Management, ${model.location}`}
-                            loading="lazy"
-                            decoding="async"
-                            className="block h-auto w-full"
-                          />
-                        )}
-                      </div>
-                      <h3 className="brew-display mt-3 text-lg">{model.name}</h3>
-                      <p className="brew-eyebrow mt-1 opacity-60">
-                        {model.categories[0]} | {model.location}
-                      </p>
-                    </Link>
-                  ) : (
-                    <div className="block">
-                      <div className="flex aspect-[3/4] items-center justify-center bg-paper/10 brew-eyebrow opacity-30">
-                        New face
-                      </div>
-                      <h3 className="brew-display mt-3 text-lg opacity-30">&nbsp;</h3>
-                      <p className="brew-eyebrow mt-1 opacity-30">Soon</p>
-                    </div>
-                  )}
-                </Reveal>
-              );
-            })}
-          </div>
+          <Await
+            promise={content}
+            fallback={
+              <div className="mt-12 grid grid-cols-2 items-start gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="aspect-[3/4] animate-pulse bg-paper/10" />
+                ))}
+              </div>
+            }
+          >
+            {({ newFaces }) => (
+              <div className="mt-12 grid grid-cols-2 items-start gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6">
+                {Array.from({ length: 3 }).map((_, i) => {
+                  const model = newFaces[i];
+                  return (
+                    <Reveal key={model?.id ?? `nf-empty-${i}`} delay={i * 80}>
+                      {model ? (
+                        <Link
+                          to="/models/$slug"
+                          params={{ slug: model.slug }}
+                          className="group block"
+                        >
+                          <div className="overflow-hidden bg-paper/10">
+                            {model.cover_image && (
+                              <img
+                                src={model.cover_image}
+                                alt={`${model.name}, new face at Brew Model Management, ${model.location}`}
+                                loading="lazy"
+                                decoding="async"
+                                className="block h-auto w-full"
+                              />
+                            )}
+                          </div>
+                          <h3 className="brew-display mt-3 text-lg">{model.name}</h3>
+                          <p className="brew-eyebrow mt-1 opacity-60">
+                            {model.categories[0]} | {model.location}
+                          </p>
+                        </Link>
+                      ) : (
+                        <div className="block">
+                          <div className="flex aspect-[3/4] items-center justify-center bg-paper/10 brew-eyebrow opacity-30">
+                            New face
+                          </div>
+                          <h3 className="brew-display mt-3 text-lg opacity-30">&nbsp;</h3>
+                          <p className="brew-eyebrow mt-1 opacity-30">Soon</p>
+                        </div>
+                      )}
+                    </Reveal>
+                  );
+                })}
+              </div>
+            )}
+          </Await>
 
           <Reveal className="mt-12">
             <Link
@@ -468,5 +493,23 @@ function Home() {
         </div>
       </section>
     </main>
+  );
+}
+
+/** Holds the grid's space while the board loads, so the page does not jump. */
+function ModelGridPlaceholder() {
+  return (
+    <div
+      aria-hidden="true"
+      className="mt-12 grid grid-cols-2 items-start gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4"
+    >
+      {Array.from({ length: 8 }).map((_, i) => (
+        <div key={i}>
+          <div className="aspect-[3/4] w-full animate-pulse bg-muted" />
+          <div className="mt-3 h-5 w-2/3 animate-pulse bg-muted" />
+          <div className="mt-2 h-3 w-1/2 animate-pulse bg-muted" />
+        </div>
+      ))}
+    </div>
   );
 }

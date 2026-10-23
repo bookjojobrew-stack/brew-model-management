@@ -1,4 +1,5 @@
 import { storagePath } from "./security-utils";
+import { modelPhotoUrl } from "./model-photo";
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
@@ -27,62 +28,30 @@ const MODEL_COLUMNS =
 
 const isRemote = (u: string) => /^https?:\/\//i.test(u);
 
-/**
- * Gallery photos live in a private bucket, so storage paths become short-lived signed URLs.
- * Signed links are resized and re-compressed on delivery so phones download far fewer bytes.
- */
-async function signPaths(
-  client: ReturnType<typeof publicClient>,
-  urls: (string | null | undefined)[],
-  transform: { width: number; quality: number } = { width: 900, quality: 68 },
-  bucket = "model-images",
-): Promise<Record<string, string>> {
-  const origin = process.env["SUPABASE_URL"] ?? "";
-  const entries = urls.flatMap((url) => {
-    if (!url) return [];
-    const path = storagePath(url, bucket, origin);
-    return path ? [{ url, path }] : [];
-  });
-  let paths = [...new Set(entries.map((entry) => entry.path))];
-  if (paths.length === 0) return {};
-  if (bucket === "model-images") {
-    const ids = [...new Set(paths.map((path) => path.split('/')[0]).filter((id): id is string => typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id)))];
-    if (!ids.length) return {};
-    const { data: visible, error } = await client.from("models").select("id").in("id", ids).eq("published", true).eq("archived", false);
-    if (error) { console.error('photo visibility check failed', error); throw new Error('Could not check model photos.'); }
-    const allowed = new Set((visible ?? []).map((model) => model.id));
-    paths = paths.filter((path) => allowed.has(path.split('/')[0] ?? ''));
-    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    client = supabaseAdmin;
-  }
-  const map: Record<string, string> = {};
-  // Stored photos are normalised to a 3:4 portrait, so ask the image service for a
-  // proportional 3:4 box. Width alone makes the renderer crop instead of scale.
-  const sized = {
-    width: transform.width,
-    height: Math.round((transform.width * 4) / 3),
-    resize: "contain" as const,
-    quality: transform.quality,
-  };
-  // Do not probe each signed image with a second server-side HEAD request.
-  // Those probes kept SSR open through avoidable upstream connections and
-  // surfaced cancelled mobile navigations as Node's `abortIncoming` error.
-  const results = await Promise.all(
-    paths.map(async (path) => {
-      const { data, error: signingError } = await client.storage
-        .from(bucket)
-        .createSignedUrl(path, 60 * 60, { transform: sized });
+const supabaseOrigin = () => process.env["SUPABASE_URL"] ?? "";
 
-      if (data?.signedUrl) return [path, data.signedUrl] as const;
-      const { data: plain, error: plainError } = await client.storage.from(bucket).createSignedUrl(path, 60 * 60);
-      if (plainError) console.error('photo signing failed', plainError, signingError);
-      return [path, plain?.signedUrl ?? null] as const;
-    }),
-  );
-  for (const [path, url] of results) if (url) for (const entry of entries) if (entry.path === path) map[entry.url] = url;
+/**
+ * Model videos live in the private bucket and are not resized, so they still get
+ * short-lived signed links. Photos use stable URLs from modelPhotoUrl instead.
+ */
+async function signModelVideos(modelId: string, urls: string[]): Promise<Record<string, string>> {
+  const entries = urls.flatMap((url) => {
+    const path = storagePath(url, "model-images", supabaseOrigin());
+    return path && path.split("/")[0] === modelId ? [{ url, path }] : [];
+  });
+  if (entries.length === 0) return {};
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.storage
+    .from("model-images")
+    .createSignedUrls(entries.map((entry) => entry.path), 60 * 60);
+  if (error) console.error("video signing failed", error);
+  const map: Record<string, string> = {};
+  (data ?? []).forEach((row, i) => {
+    const entry = entries[i];
+    if (entry && row.signedUrl) map[entry.url] = row.signedUrl;
+  });
   return map;
 }
-
 
 export const listPublicModels = createServerFn({ method: "GET" }).handler(async () => {
   const client = publicClient();
@@ -106,13 +75,9 @@ export const listPublicModels = createServerFn({ method: "GET" }).handler(async 
       .order("sort_order", { ascending: true });
     for (const i of imgs ?? []) if (!firstImg[i.model_id]) firstImg[i.model_id] = i.url;
   }
-  const rows = base.map((m) => ({ ...m, cover_image: m.cover_image ?? firstImg[m.id] ?? null }));
-  const signed = await signPaths(client, rows.map((m) => m.cover_image), { width: 560, quality: 62 });
-  return rows.map((m) => ({
+  return base.map((m) => ({
     ...m,
-    cover_image: m.cover_image
-      ? (signed[m.cover_image] ?? (isRemote(m.cover_image) && !storagePath(m.cover_image, "model-images", process.env["SUPABASE_URL"] ?? "") ? m.cover_image : null))
-      : m.cover_image,
+    cover_image: modelPhotoUrl(m.id, m.cover_image ?? firstImg[m.id], 560, supabaseOrigin()),
   }));
 });
 
@@ -134,16 +99,17 @@ export const getPublicModel = createServerFn({ method: "GET" })
       .eq("model_id", model.id)
       .order("sort_order", { ascending: true });
     const rows = images ?? [];
-    const signed = await signPaths(supabase, [model.cover_image, ...rows.map((i) => i.url)], { width: 1200, quality: 72 });
+    const videos = await signModelVideos(model.id, rows.filter((i) => i.kind === "video").map((i) => i.url));
     return {
-      model: {
-        ...model,
-        cover_image: model.cover_image
-          ? (signed[model.cover_image] ?? (isRemote(model.cover_image) && !storagePath(model.cover_image, "model-images", process.env["SUPABASE_URL"] ?? "") ? model.cover_image : null))
-          : model.cover_image,
-      },
+      model: { ...model, cover_image: modelPhotoUrl(model.id, model.cover_image, 1200, supabaseOrigin()) },
       images: rows
-        .map((i) => ({ ...i, url: signed[i.url] ?? (isRemote(i.url) && !storagePath(i.url, "model-images", process.env["SUPABASE_URL"] ?? "") ? i.url : "") }))
+        .map((i) => ({
+          ...i,
+          url:
+            i.kind === "video"
+              ? (videos[i.url] ?? (isRemote(i.url) && !storagePath(i.url, "model-images", supabaseOrigin()) ? i.url : ""))
+              : (modelPhotoUrl(model.id, i.url, 1200, supabaseOrigin()) ?? ""),
+        }))
         .filter((i) => Boolean(i.url)),
     };
   });
@@ -238,4 +204,80 @@ export const listPublicWork = createServerFn({ method: "GET" }).handler(async ()
       }))
       .filter((g) => Boolean(g.url)),
   }));
+});
+
+const HOME_MODEL_COLUMNS = "id, slug, name, categories, location, cover_image, height, featured, new_face";
+
+/**
+ * Only what the home page shows: 12 board models, 3 new faces and 4 Our Work covers.
+ * Photo URLs are built without any storage calls, and project galleries are skipped.
+ */
+export const getHomeContent = createServerFn({ method: "GET" }).handler(async () => {
+  const client = publicClient();
+  const [modelsResult, workResult] = await Promise.all([
+    client
+      .from("models")
+      .select(HOME_MODEL_COLUMNS)
+      .eq("published", true).eq("archived", false)
+      .order("sort_order", { ascending: true })
+      .order("name", { ascending: true }),
+    client
+      .from("work_projects")
+      .select(WORK_COLUMNS)
+      .eq("published", true)
+      // Highlighted projects first, then the rest of the board.
+      .order("featured", { ascending: false })
+      .order("sort_order", { ascending: true })
+      .order("project_date", { ascending: false, nullsFirst: false })
+      .limit(4),
+  ]);
+  if (modelsResult.error) throw new Error(modelsResult.error.message);
+  if (workResult.error) throw new Error(workResult.error.message);
+
+  const models = modelsResult.data ?? [];
+  // Admin picks which profiles appear in the homepage grid (the "Homepage" toggle).
+  // With none chosen, the first models on the board are shown instead.
+  const chosen = models.filter((m) => m.featured);
+  const board = (chosen.length > 0 ? chosen : models).slice(0, 12);
+  const newFaces = models.filter((m) => m.new_face).slice(0, 3);
+
+  // Models without a chosen cover fall back to their first gallery photo.
+  const shown = [...new Map([...board, ...newFaces].map((m) => [m.id, m])).values()];
+  const missing = shown.filter((m) => !m.cover_image).map((m) => m.id);
+  const firstImg: Record<string, string> = {};
+  if (missing.length) {
+    const { data: imgs } = await client
+      .from("model_images")
+      .select("model_id, url, sort_order")
+      .in("model_id", missing)
+      .neq("kind", "video")
+      .order("sort_order", { ascending: true });
+    for (const i of imgs ?? []) if (!firstImg[i.model_id]) firstImg[i.model_id] = i.url;
+  }
+  const withPhoto = (m: (typeof models)[number]) => ({
+    ...m,
+    cover_image: modelPhotoUrl(m.id, m.cover_image ?? firstImg[m.id], 560, supabaseOrigin()),
+  });
+
+  const work = workResult.data ?? [];
+  const coverPaths = Array.from(
+    new Set(work.map((r) => r.cover_image).filter((u): u is string => typeof u === "string" && !isRemote(u))),
+  );
+  const signed: Record<string, string> = {};
+  if (coverPaths.length > 0) {
+    const { data: urls } = await client.storage.from("work-images").createSignedUrls(coverPaths, 60 * 60);
+    (urls ?? []).forEach((row, i) => {
+      const path = coverPaths[i];
+      if (path && row.signedUrl) signed[path] = row.signedUrl;
+    });
+  }
+
+  return {
+    board: board.map(withPhoto),
+    newFaces: newFaces.map(withPhoto),
+    work: work.map((r) => ({
+      ...r,
+      cover_image: r.cover_image ? (isRemote(r.cover_image) ? r.cover_image : (signed[r.cover_image] ?? null)) : null,
+    })),
+  };
 });

@@ -12,6 +12,22 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Load all env vars (including non-VITE_ server secrets) into process.env for server routes.
+// Photon's wasm must reach the Workers bundle as a compiled WebAssembly.Module. Vite's
+// server build cannot load `.wasm?module`, so it is left for Nitro's wasm support,
+// which turns the file path below into a Workers module import.
+const PHOTON_WASM = "@cf-wasm/photon/photon.wasm?module";
+const photonWasmModule = {
+  name: "photon-wasm-module",
+  enforce: "pre" as const,
+  resolveId(this: { environment?: { name: string } }, id: string) {
+    if (id !== PHOTON_WASM) return null;
+    if (this.environment?.name === "ssr") return { id, external: true };
+    return (
+      path.resolve(__dirname, "node_modules/@cf-wasm/photon/dist/lib/photon_rs_bg.wasm") + "?module"
+    );
+  },
+};
+
 const serverEnv = loadEnv(process.env["NODE_ENV"] || "development", process.cwd(), "");
 Object.assign(process.env, serverEnv);
 
@@ -22,6 +38,7 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
+    plugins: [photonWasmModule],
     resolve: {
       alias: {
         "entities/lib/decode.js": path.resolve(__dirname, "node_modules/entities/lib/decode.js"),
