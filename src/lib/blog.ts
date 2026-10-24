@@ -781,6 +781,213 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: "modeling-agencies-in-ghana-how-to-choose",
+    category: "Modeling Tips",
+    title: "Modeling Agencies in Ghana: How to Choose the Right One",
+    seoTitle: "Modeling Agencies in Ghana: How to Choose One | Brew Journal",
+    metaDescription:
+      "Looking for a modeling agency in Ghana? Learn what a real agency looks like, which questions to ask about fees and contracts, and how to apply safely in Accra.",
+    excerpt:
+      "Not every modeling agency in Ghana works the same way. Here is how to compare them and what to ask before you apply.",
+    date: "2026-10-24",
+    readMinutes: 5,
+    cta: "apply",
+    related: ["how-to-spot-modelling-scams", "how-to-become-a-model-in-ghana"],
+    takeaways: [
+      "A real agency has a public model board, visible client work and a physical office.",
+      "Ask what every fee covers and get the answer in writing.",
+      "Compare two or three agencies before you decide, and never feel rushed.",
+    ],
+    sections: [
+      {
+        h: "What a real modeling agency in Ghana looks like",
+        p: [
+          [
+            "A genuine agency represents models to paying clients. That means you can see its roster, its past campaigns and an address you can visit. You can check all three for Brew on our ",
+            { text: "model board", to: "/models" },
+            ", our ",
+            { text: "work page", to: "/work" },
+            " and our ",
+            { text: "Accra agency page", to: "/modeling-agency-ghana" },
+            ".",
+          ],
+        ],
+      },
+      {
+        h: "Questions to ask before you apply",
+        p: [
+          [
+            "Ask how the agency finds work for its models, who its clients are and how quickly it replies to applications. Ask whether there is any fee, what it covers and whether it is refundable. Ask for the contract before you pay or sign anything. A good agency answers these plainly.",
+          ],
+        ],
+      },
+      {
+        h: "Understand how fees work",
+        p: [
+          [
+            "Fees differ between agencies, so compare them honestly. At Brew, models applying in Ghana or working in Ghana pay a fee of GHS 600, and models applying from outside Ghana pay no fees. The details are on our ",
+            { text: "Ghana page", to: "/modeling-agency-ghana" },
+            ". Whatever agency you pick, make sure you know exactly what you are paying for.",
+          ],
+        ],
+      },
+      {
+        h: "Check for warning signs",
+        p: [
+          [
+            "Pressure to pay today, no visible model board and contact only through private messages are all reasons to slow down. Read our guide to ",
+            { text: "spotting modelling scams", post: "how-to-spot-modelling-scams" },
+            " before you send money to anyone.",
+          ],
+        ],
+      },
+      {
+        h: "Prepare your application",
+        p: [
+          [
+            "Send clear, natural photos with no filters and accurate measurements. Our ",
+            { text: "phone digitals guide", post: "how-to-take-model-digitals-on-your-phone" },
+            " shows the simple setup agencies prefer.",
+          ],
+        ],
+      },
+      {
+        h: "Ready to apply?",
+        p: [[{ text: "Apply to Brew", to: "/become-a-model" }, " and our scouting team will review your submission."]],
+      },
+    ],
+  },
+  {
+    slug: "modelling-jobs-in-ghana",
+    category: "Castings Advice",
+    title: "Modelling Jobs in Ghana: Where the Work Comes From",
+    seoTitle: "Modelling Jobs in Ghana: Types of Work and How to Get Booked | Brew Journal",
+    metaDescription:
+      "What modelling jobs are available in Ghana? Learn about fashion, commercial and runway work in Accra and how signed models get booked for castings.",
+    excerpt:
+      "Fashion, commercial, runway and e-commerce work all exist in Ghana. Here is how models get booked for them.",
+    date: "2026-10-24",
+    readMinutes: 5,
+    cta: "apply",
+    related: ["commercial-vs-high-fashion-modeling", "accra-fashion-week-2026-casting-guide"],
+    takeaways: [
+      "Most modelling jobs in Ghana come through agencies and their client relationships.",
+      "Commercial, fashion and runway work each ask for different looks and skills.",
+      "Being on time, prepared and easy to work with leads to repeat bookings.",
+    ],
+    sections: [
+      {
+        h: "Types of modelling work in Ghana",
+        p: [
+          [
+            "Brands in Accra hire models for fashion editorials, e-commerce catalogues, commercials and runway shows. Each type suits different strengths, which we explain in our guide to ",
+            { text: "commercial and high fashion modeling", post: "commercial-vs-high-fashion-modeling" },
+            ".",
+          ],
+        ],
+      },
+      {
+        h: "How models find work",
+        p: [
+          [
+            "Clients usually contact an agency with a brief, and the agency puts forward suitable models. That is why signing with a real agency matters more than searching for one-off gigs online. You can see what our models have shot on the ",
+            { text: "work page", to: "/work" },
+            ".",
+          ],
+        ],
+      },
+      {
+        h: "Castings and fashion week",
+        p: [
+          [
+            "Seasonal events bring extra casting activity. Read our ",
+            { text: "Accra fashion week casting guide", post: "accra-fashion-week-2026-casting-guide" },
+            " and keep an eye on the ",
+            { text: "casting calendar", to: "/casting-calendar" },
+            " for upcoming dates.",
+          ],
+        ],
+      },
+      {
+        h: "What gets models booked again",
+        p: [
+          [
+            "Arrive on time, follow the brief and stay professional with the team. Clients remember reliable models. Our guide on ",
+            { text: "what to bring to a casting", post: "what-to-bring-to-a-model-casting" },
+            " covers the practical details.",
+          ],
+        ],
+      },
+      {
+        h: "Start with an application",
+        p: [[{ text: "Send your application", to: "/become-a-model" }, " with clear digitals so our team can consider you for upcoming work."]],
+      },
+    ],
+  },
+  {
+    slug: "do-you-need-modelling-school-in-ghana",
+    category: "Modeling Tips",
+    title: "Do You Need Modelling School in Ghana?",
+    seoTitle: "Do You Need Modelling School in Ghana? What Agencies Say | Brew Journal",
+    metaDescription:
+      "Thinking about modelling school in Ghana? Learn what agencies actually look for, when training helps and why you can apply to an agency without it.",
+    excerpt:
+      "Many aspiring models wonder if they must pay for modelling school first. Here is an honest look at what agencies want.",
+    date: "2026-10-24",
+    readMinutes: 4,
+    cta: "apply",
+    related: ["how-to-spot-modelling-scams", "what-casting-directors-look-for"],
+    takeaways: [
+      "You do not need modelling school to apply to an agency.",
+      "Agencies look at your look, your photos and how you carry yourself.",
+      "Be careful of anyone who says you must pay for training to be signed.",
+    ],
+    sections: [
+      {
+        h: "Is modelling school required?",
+        p: [
+          [
+            "No. Agencies scout new faces who have never had training. What they review first are your natural photos and your measurements. Our ",
+            { text: "guide to becoming a model", to: "/how-to-become-a-model" },
+            " explains what to prepare.",
+          ],
+        ],
+      },
+      {
+        h: "When training can help",
+        p: [
+          [
+            "Classes in posing, walking or confidence can be useful if you want extra practice. They are optional and they do not replace a place on an agency's board. Treat them as a personal choice, not a requirement.",
+          ],
+        ],
+      },
+      {
+        h: "Be careful with paid promises",
+        p: [
+          [
+            "Be wary of anyone who guarantees representation or work if you pay for a course. Read our ",
+            { text: "scam warning signs", post: "how-to-spot-modelling-scams" },
+            " and ask for everything in writing.",
+          ],
+        ],
+      },
+      {
+        h: "What agencies actually look for",
+        p: [
+          [
+            "Clear photos, honest measurements and a professional attitude matter most. Read ",
+            { text: "what casting directors look for", post: "what-casting-directors-look-for" },
+            " to see how selections are made.",
+          ],
+        ],
+      },
+      {
+        h: "Apply without any training",
+        p: [[{ text: "Apply to Brew", to: "/become-a-model" }, " with simple, natural digitals. No experience or course is needed."]],
+      },
+    ],
+  },
 ];
 
 export const getPost = (slug: string) => BLOG_POSTS.find((p) => p.slug === slug);
