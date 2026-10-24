@@ -216,6 +216,12 @@ function Home() {
               >
                 Book a Model
               </Link>
+              <Link
+                to="/become-a-model"
+                className="inline-flex h-12 items-center justify-center border border-paper px-8 brew-eyebrow text-paper transition-colors hover:bg-paper hover:text-ink"
+              >
+                Become a Model
+              </Link>
             </div>
           </div>
         </div>
@@ -483,12 +489,20 @@ function Home() {
             <p className="mt-6 max-w-lg text-sm opacity-70 md:text-base">
               Book a model for your next campaign, editorial, commercial or production.
             </p>
-            <Link
-              to="/book"
-              className="mt-10 inline-flex h-12 items-center justify-center bg-paper px-8 brew-eyebrow text-ink transition-opacity hover:opacity-85"
-            >
-              Book a Model
-            </Link>
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+              <Link
+                to="/book"
+                className="inline-flex h-12 items-center justify-center bg-paper px-8 brew-eyebrow text-ink transition-opacity hover:opacity-85"
+              >
+                Book a Model
+              </Link>
+              <Link
+                to="/become-a-model"
+                className="inline-flex h-12 items-center justify-center border border-paper px-8 brew-eyebrow text-paper transition-colors hover:bg-paper hover:text-ink"
+              >
+                Become a Model
+              </Link>
+            </div>
           </Reveal>
         </div>
       </section>

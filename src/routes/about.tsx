@@ -64,8 +64,14 @@ function AboutPage() {
 
       <div className="mt-20 flex flex-wrap gap-4">
         <Link
-          to="/models"
+          to="/become-a-model"
           className="inline-flex h-12 items-center justify-center bg-foreground px-8 brew-eyebrow text-background"
+        >
+          Become a Model
+        </Link>
+        <Link
+          to="/models"
+          className="inline-flex h-12 items-center justify-center border border-foreground px-8 brew-eyebrow"
         >
           View the board
         </Link>
