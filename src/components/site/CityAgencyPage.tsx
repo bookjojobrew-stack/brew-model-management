@@ -48,7 +48,7 @@ export function cityHead(c: CityConfig) {
               name: `Brew Model Management, ${c.city}`,
               description: c.description,
               url,
-              telephone: "+27 66 200 2161",
+              telephone: "+27 79 020 6474",
               email: "info@brewmodels.com",
               image: SHARE_IMAGES.editorial,
               areaServed: c.areas.split(", ").map((area) => ({ "@type": "Place", name: area })),
