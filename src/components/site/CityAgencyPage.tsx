@@ -148,7 +148,7 @@ export function CityAgencyPage({ config: c, models }: { config: CityConfig; mode
         <div>
           <p className="brew-eyebrow text-muted-foreground">Contact</p>
           <p className="mt-4 text-sm">
-            <a href="tel:+27662002161" className="hover:underline">+27 66 200 2161</a>
+            <a href="tel:+27790206474" className="hover:underline">+27 79 020 6474</a>
           </p>
           <p className="text-sm">
             <a href="mailto:info@brewmodels.com" className="hover:underline">info@brewmodels.com</a>
