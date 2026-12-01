@@ -10,798 +10,1197 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
-      categories: {
+      account_requests: {
         Row: {
+          admin_notes: string | null
           created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_token: string
+          email: string
+          full_name: string | null
           id: string
-          name: string
-          slug: string
-          sort_order: number
+          status: string
+          updated_at: string
+          user_id: string | null
+          verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
+          admin_notes?: string | null
           created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_token?: string
+          email: string
+          full_name?: string | null
           id?: string
-          name: string
-          slug: string
-          sort_order?: number
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+          verified_at?: string | null
         }
         Update: {
+          admin_notes?: string | null
           created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_token?: string
+          email?: string
+          full_name?: string | null
           id?: string
-          name?: string
-          slug?: string
-          sort_order?: number
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+          verified_at?: string | null
         }
         Relationships: []
       }
-      comments: {
+      applications: {
+        Row: {
+          admin_notes: string | null
+          age: string | null
+          availability: string | null
+          bust: string | null
+          city: string | null
+          country: string | null
+          created_at: string
+          date_of_birth: string | null
+          email: string
+          experience: string | null
+          extra_urls: string[]
+          eyes: string | null
+          full_name: string
+          fullbody_original_url: string | null
+          fullbody_url: string | null
+          gender: string | null
+          guardian_consent: boolean
+          guardian_email: string | null
+          guardian_full_name: string | null
+          guardian_phone: string | null
+          hair: string | null
+          headshot_original_url: string | null
+          headshot_url: string | null
+          height: string | null
+          hips: string | null
+          id: string
+          instagram: string | null
+          languages: string | null
+          motivation: string | null
+          phone: string | null
+          prior_agency: string | null
+          profile_url: string | null
+          shoe: string | null
+          status: string
+          tiktok: string | null
+          updated_at: string
+          user_id: string | null
+          waist: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string | null
+          age?: string | null
+          availability?: string | null
+          bust?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          email: string
+          experience?: string | null
+          extra_urls?: string[]
+          eyes?: string | null
+          full_name: string
+          fullbody_original_url?: string | null
+          fullbody_url?: string | null
+          gender?: string | null
+          guardian_consent?: boolean
+          guardian_email?: string | null
+          guardian_full_name?: string | null
+          guardian_phone?: string | null
+          hair?: string | null
+          headshot_original_url?: string | null
+          headshot_url?: string | null
+          height?: string | null
+          hips?: string | null
+          id?: string
+          instagram?: string | null
+          languages?: string | null
+          motivation?: string | null
+          phone?: string | null
+          prior_agency?: string | null
+          profile_url?: string | null
+          shoe?: string | null
+          status?: string
+          tiktok?: string | null
+          updated_at?: string
+          user_id?: string | null
+          waist?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          age?: string | null
+          availability?: string | null
+          bust?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          email?: string
+          experience?: string | null
+          extra_urls?: string[]
+          eyes?: string | null
+          full_name?: string
+          fullbody_original_url?: string | null
+          fullbody_url?: string | null
+          gender?: string | null
+          guardian_consent?: boolean
+          guardian_email?: string | null
+          guardian_full_name?: string | null
+          guardian_phone?: string | null
+          hair?: string | null
+          headshot_original_url?: string | null
+          headshot_url?: string | null
+          height?: string | null
+          hips?: string | null
+          id?: string
+          instagram?: string | null
+          languages?: string | null
+          motivation?: string | null
+          phone?: string | null
+          prior_agency?: string | null
+          profile_url?: string | null
+          shoe?: string | null
+          status?: string
+          tiktok?: string | null
+          updated_at?: string
+          user_id?: string | null
+          waist?: string | null
+        }
+        Relationships: []
+      }
+      bookings: {
+        Row: {
+          admin_notes: string | null
+          assigned_models: string | null
+          brand: string | null
+          budget_range: string | null
+          company: string
+          consent: boolean
+          contact_person: string
+          country: string | null
+          created_at: string
+          description: string | null
+          duration: string | null
+          email: string
+          id: string
+          model_id: string | null
+          models_required: string | null
+          phone: string | null
+          preferred_model: string | null
+          project_type: string | null
+          reference: string
+          reference_urls: string[]
+          shoot_date: string | null
+          shoot_location: string | null
+          status: string
+          updated_at: string
+          usage_rights: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string | null
+          assigned_models?: string | null
+          brand?: string | null
+          budget_range?: string | null
+          company: string
+          consent?: boolean
+          contact_person: string
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          email: string
+          id?: string
+          model_id?: string | null
+          models_required?: string | null
+          phone?: string | null
+          preferred_model?: string | null
+          project_type?: string | null
+          reference?: string
+          reference_urls?: string[]
+          shoot_date?: string | null
+          shoot_location?: string | null
+          status?: string
+          updated_at?: string
+          usage_rights?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          assigned_models?: string | null
+          brand?: string | null
+          budget_range?: string | null
+          company?: string
+          consent?: boolean
+          contact_person?: string
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          duration?: string | null
+          email?: string
+          id?: string
+          model_id?: string | null
+          models_required?: string | null
+          phone?: string | null
+          preferred_model?: string | null
+          project_type?: string | null
+          reference?: string
+          reference_urls?: string[]
+          shoot_date?: string | null
+          shoot_location?: string | null
+          status?: string
+          updated_at?: string
+          usage_rights?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      castings: {
+        Row: {
+          casting_date: string
+          client: string | null
+          country: string
+          created_at: string
+          criteria: string | null
+          description: string | null
+          end_date: string | null
+          id: string
+          location: string | null
+          published: boolean
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          casting_date: string
+          client?: string | null
+          country?: string
+          created_at?: string
+          criteria?: string | null
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          location?: string | null
+          published?: boolean
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          casting_date?: string
+          client?: string | null
+          country?: string
+          created_at?: string
+          criteria?: string | null
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          location?: string | null
+          published?: boolean
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      contact_messages: {
+        Row: {
+          category: string
+          created_at: string
+          email: string
+          id: string
+          message: string
+          name: string
+          status: string
+          subject: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+          status?: string
+          subject?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          status?: string
+          subject?: string | null
+        }
+        Relationships: []
+      }
+      jobs: {
+        Row: {
+          client: string | null
+          created_at: string
+          currency: string
+          end_date: string | null
+          end_time_of_day: string | null
+          id: string
+          job_date: string | null
+          location: string | null
+          model_id: string
+          notes: string | null
+          project_type: string | null
+          rate_amount: number
+          start_time: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          client?: string | null
+          created_at?: string
+          currency?: string
+          end_date?: string | null
+          end_time_of_day?: string | null
+          id?: string
+          job_date?: string | null
+          location?: string | null
+          model_id: string
+          notes?: string | null
+          project_type?: string | null
+          rate_amount?: number
+          start_time?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          client?: string | null
+          created_at?: string
+          currency?: string
+          end_date?: string | null
+          end_time_of_day?: string | null
+          id?: string
+          job_date?: string | null
+          location?: string | null
+          model_id?: string
+          notes?: string | null
+          project_type?: string | null
+          rate_amount?: number
+          start_time?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jobs_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
         Row: {
           body: string
           created_at: string
           id: string
-          is_hidden: boolean
-          user_id: string
-          video_id: string
+          model_id: string
+          read_at: string | null
+          sender_id: string | null
+          sender_name: string | null
+          sender_role: string
+          updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
           id?: string
-          is_hidden?: boolean
-          user_id: string
-          video_id: string
+          model_id: string
+          read_at?: string | null
+          sender_id?: string | null
+          sender_name?: string | null
+          sender_role: string
+          updated_at?: string
         }
         Update: {
           body?: string
           created_at?: string
           id?: string
-          is_hidden?: boolean
-          user_id?: string
-          video_id?: string
+          model_id?: string
+          read_at?: string | null
+          sender_id?: string | null
+          sender_name?: string | null
+          sender_role?: string
+          updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "comments_user_id_fkey"
-            columns: ["user_id"]
+            foreignKeyName: "messages_model_id_fkey"
+            columns: ["model_id"]
             isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "comments_video_id_fkey"
-            columns: ["video_id"]
-            isOneToOne: false
-            referencedRelation: "videos"
+            referencedRelation: "models"
             referencedColumns: ["id"]
           },
         ]
       }
-      creator_verifications: {
+      model_calendar_events: {
         Row: {
-          document_path: string | null
+          created_at: string
+          created_by: string | null
+          end_date: string | null
           id: string
-          legal_name: string | null
-          provider: string | null
-          provider_reference: string | null
-          review_notes: string | null
-          reviewed_at: string | null
-          reviewed_by: string | null
-          status: Database["public"]["Enums"]["verification_status"]
-          submitted_at: string
+          kind: string
+          model_id: string
+          notes: string | null
+          start_date: string
+          start_time: string | null
+          status: string
+          title: string | null
           updated_at: string
-          user_id: string
         }
+        ComputedFields: never
         Insert: {
-          document_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          end_date?: string | null
           id?: string
-          legal_name?: string | null
-          provider?: string | null
-          provider_reference?: string | null
-          review_notes?: string | null
-          reviewed_at?: string | null
-          reviewed_by?: string | null
-          status?: Database["public"]["Enums"]["verification_status"]
-          submitted_at?: string
+          kind?: string
+          model_id: string
+          notes?: string | null
+          start_date: string
+          start_time?: string | null
+          status?: string
+          title?: string | null
           updated_at?: string
-          user_id: string
         }
         Update: {
-          document_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          end_date?: string | null
           id?: string
-          legal_name?: string | null
-          provider?: string | null
-          provider_reference?: string | null
-          review_notes?: string | null
-          reviewed_at?: string | null
-          reviewed_by?: string | null
-          status?: Database["public"]["Enums"]["verification_status"]
-          submitted_at?: string
+          kind?: string
+          model_id?: string
+          notes?: string | null
+          start_date?: string
+          start_time?: string | null
+          status?: string
+          title?: string | null
           updated_at?: string
-          user_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "creator_verifications_reviewed_by_fkey"
-            columns: ["reviewed_by"]
+            foreignKeyName: "model_calendar_events_model_id_fkey"
+            columns: ["model_id"]
             isOneToOne: false
-            referencedRelation: "profiles"
+            referencedRelation: "models"
             referencedColumns: ["id"]
           },
+        ]
+      }
+      model_contracts: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          model_id: string
+          signed_at: string | null
+          signed_by: string | null
+          signed_name: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          model_id: string
+          signed_at?: string | null
+          signed_by?: string | null
+          signed_name?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          model_id?: string
+          signed_at?: string | null
+          signed_by?: string | null
+          signed_name?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
           {
-            foreignKeyName: "creator_verifications_user_id_fkey"
-            columns: ["user_id"]
+            foreignKeyName: "model_contracts_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      model_images: {
+        Row: {
+          alt: string | null
+          created_at: string
+          id: string
+          kind: string
+          model_id: string
+          sort_order: number
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          alt?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          model_id: string
+          sort_order?: number
+          url: string
+        }
+        Update: {
+          alt?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          model_id?: string
+          sort_order?: number
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "model_images_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "models"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      model_payout_details: {
+        Row: {
+          bank_account_name: string | null
+          bank_account_number: string | null
+          bank_branch_code: string | null
+          bank_name: string | null
+          created_at: string
+          mobile_money_number: string | null
+          model_id: string
+          payout_notes: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          bank_branch_code?: string | null
+          bank_name?: string | null
+          created_at?: string
+          mobile_money_number?: string | null
+          model_id: string
+          payout_notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          bank_branch_code?: string | null
+          bank_name?: string | null
+          created_at?: string
+          mobile_money_number?: string | null
+          model_id?: string
+          payout_notes?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "model_payout_details_model_id_fkey"
+            columns: ["model_id"]
             isOneToOne: true
-            referencedRelation: "profiles"
+            referencedRelation: "models"
             referencedColumns: ["id"]
           },
         ]
       }
-      favorites: {
+      models: {
         Row: {
+          age: string | null
+          archived: boolean
+          availability: string
+          bio: string | null
+          bust: string | null
+          categories: string[]
+          cover_image: string | null
           created_at: string
-          user_id: string
-          video_id: string
+          dress_size: string | null
+          email: string | null
+          eyes: string | null
+          facebook: string | null
+          featured: boolean
+          hair: string | null
+          height: string | null
+          hips: string | null
+          id: string
+          instagram: string | null
+          location: string
+          name: string
+          new_face: boolean
+          published: boolean
+          shoe: string | null
+          show_availability: boolean
+          slug: string
+          sort_order: number
+          tiktok: string | null
+          updated_at: string
+          user_id: string | null
+          video_url: string | null
+          waist: string | null
+          website: string | null
+          x_url: string | null
+          youtube: string | null
         }
+        ComputedFields: never
         Insert: {
+          age?: string | null
+          archived?: boolean
+          availability?: string
+          bio?: string | null
+          bust?: string | null
+          categories?: string[]
+          cover_image?: string | null
           created_at?: string
-          user_id: string
-          video_id: string
+          dress_size?: string | null
+          email?: string | null
+          eyes?: string | null
+          facebook?: string | null
+          featured?: boolean
+          hair?: string | null
+          height?: string | null
+          hips?: string | null
+          id?: string
+          instagram?: string | null
+          location?: string
+          name: string
+          new_face?: boolean
+          published?: boolean
+          shoe?: string | null
+          show_availability?: boolean
+          slug: string
+          sort_order?: number
+          tiktok?: string | null
+          updated_at?: string
+          user_id?: string | null
+          video_url?: string | null
+          waist?: string | null
+          website?: string | null
+          x_url?: string | null
+          youtube?: string | null
         }
         Update: {
+          age?: string | null
+          archived?: boolean
+          availability?: string
+          bio?: string | null
+          bust?: string | null
+          categories?: string[]
+          cover_image?: string | null
           created_at?: string
-          user_id?: string
-          video_id?: string
+          dress_size?: string | null
+          email?: string | null
+          eyes?: string | null
+          facebook?: string | null
+          featured?: boolean
+          hair?: string | null
+          height?: string | null
+          hips?: string | null
+          id?: string
+          instagram?: string | null
+          location?: string
+          name?: string
+          new_face?: boolean
+          published?: boolean
+          shoe?: string | null
+          show_availability?: boolean
+          slug?: string
+          sort_order?: number
+          tiktok?: string | null
+          updated_at?: string
+          user_id?: string | null
+          video_url?: string | null
+          waist?: string | null
+          website?: string | null
+          x_url?: string | null
+          youtube?: string | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "favorites_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "favorites_video_id_fkey"
-            columns: ["video_id"]
-            isOneToOne: false
-            referencedRelation: "videos"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
-      likes: {
-        Row: {
-          created_at: string
-          user_id: string
-          video_id: string
-        }
-        Insert: {
-          created_at?: string
-          user_id: string
-          video_id: string
-        }
-        Update: {
-          created_at?: string
-          user_id?: string
-          video_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "likes_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "likes_video_id_fkey"
-            columns: ["video_id"]
-            isOneToOne: false
-            referencedRelation: "videos"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      notifications: {
+      news: {
         Row: {
           body: string | null
+          cover_image: string | null
           created_at: string
+          excerpt: string | null
           id: string
-          link: string | null
-          read: boolean
+          published: boolean
+          published_at: string | null
+          slug: string
           title: string
-          user_id: string
+          updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
+          cover_image?: string | null
           created_at?: string
+          excerpt?: string | null
           id?: string
-          link?: string | null
-          read?: boolean
+          published?: boolean
+          published_at?: string | null
+          slug: string
           title: string
-          user_id: string
+          updated_at?: string
         }
         Update: {
           body?: string | null
+          cover_image?: string | null
           created_at?: string
+          excerpt?: string | null
           id?: string
-          link?: string | null
-          read?: boolean
+          published?: boolean
+          published_at?: string | null
+          slug?: string
           title?: string
-          user_id?: string
+          updated_at?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "notifications_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
-      playlist_items: {
+      payments: {
         Row: {
-          added_at: string
-          playlist_id: string
-          video_id: string
-        }
-        Insert: {
-          added_at?: string
-          playlist_id: string
-          video_id: string
-        }
-        Update: {
-          added_at?: string
-          playlist_id?: string
-          video_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "playlist_items_playlist_id_fkey"
-            columns: ["playlist_id"]
-            isOneToOne: false
-            referencedRelation: "playlists"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "playlist_items_video_id_fkey"
-            columns: ["video_id"]
-            isOneToOne: false
-            referencedRelation: "videos"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      playlists: {
-        Row: {
+          amount: number
+          approved_at: string | null
+          approved_by: string | null
           created_at: string
+          currency: string
           id: string
-          name: string
-          user_id: string
+          job_id: string | null
+          method: string | null
+          model_id: string
+          notes: string | null
+          paid_at: string | null
+          payout_destination: string | null
+          status: string
+          updated_at: string
         }
+        ComputedFields: never
         Insert: {
+          amount?: number
+          approved_at?: string | null
+          approved_by?: string | null
           created_at?: string
+          currency?: string
           id?: string
-          name: string
-          user_id: string
+          job_id?: string | null
+          method?: string | null
+          model_id: string
+          notes?: string | null
+          paid_at?: string | null
+          payout_destination?: string | null
+          status?: string
+          updated_at?: string
         }
         Update: {
+          amount?: number
+          approved_at?: string | null
+          approved_by?: string | null
           created_at?: string
+          currency?: string
           id?: string
-          name?: string
-          user_id?: string
+          job_id?: string | null
+          method?: string | null
+          model_id?: string
+          notes?: string | null
+          paid_at?: string | null
+          payout_destination?: string | null
+          status?: string
+          updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "playlists_user_id_fkey"
-            columns: ["user_id"]
+            foreignKeyName: "payments_job_id_fkey"
+            columns: ["job_id"]
             isOneToOne: false
-            referencedRelation: "profiles"
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_model_id_fkey"
+            columns: ["model_id"]
+            isOneToOne: false
+            referencedRelation: "models"
             referencedColumns: ["id"]
           },
         ]
       }
       profiles: {
         Row: {
-          age_verified_at: string | null
-          avatar_path: string | null
-          banner_path: string | null
-          bio: string | null
-          country: string | null
           created_at: string
-          display_name: string | null
-          handle: string
+          email: string | null
+          full_name: string | null
           id: string
-          subscription_price_cents: number
-          tagline: string | null
+          welcomed_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+          welcomed_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          welcomed_at?: string | null
+        }
+        Relationships: []
+      }
+      public_submission_events: {
+        Row: {
+          created_at: string
+          email_hash: string
+          id: string
+          ip_hash: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          age_verified_at?: string | null
-          avatar_path?: string | null
-          banner_path?: string | null
-          bio?: string | null
-          country?: string | null
           created_at?: string
-          display_name?: string | null
-          handle: string
-          id: string
-          subscription_price_cents?: number
-          tagline?: string | null
+          email_hash: string
+          id?: string
+          ip_hash: string
           updated_at?: string
         }
         Update: {
-          age_verified_at?: string | null
-          avatar_path?: string | null
-          banner_path?: string | null
-          bio?: string | null
-          country?: string | null
           created_at?: string
-          display_name?: string | null
-          handle?: string
+          email_hash?: string
           id?: string
-          subscription_price_cents?: number
-          tagline?: string | null
+          ip_hash?: string
           updated_at?: string
         }
         Relationships: []
       }
-      purchases: {
+      scout_applications: {
         Row: {
-          amount_cents: number
+          about: string | null
+          admin_notes: string | null
+          city: string | null
+          country: string | null
           created_at: string
-          currency: string
+          email: string
+          experience: string | null
+          full_name: string
           id: string
-          provider: string | null
-          provider_reference: string | null
-          status: Database["public"]["Enums"]["payment_status"]
-          user_id: string
-          video_id: string
+          instagram: string | null
+          phone: string | null
+          status: string
+          updated_at: string
+          user_id: string | null
         }
+        ComputedFields: never
         Insert: {
-          amount_cents: number
+          about?: string | null
+          admin_notes?: string | null
+          city?: string | null
+          country?: string | null
           created_at?: string
-          currency?: string
+          email: string
+          experience?: string | null
+          full_name: string
           id?: string
-          provider?: string | null
-          provider_reference?: string | null
-          status?: Database["public"]["Enums"]["payment_status"]
-          user_id: string
-          video_id: string
+          instagram?: string | null
+          phone?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
         }
         Update: {
-          amount_cents?: number
+          about?: string | null
+          admin_notes?: string | null
+          city?: string | null
+          country?: string | null
           created_at?: string
-          currency?: string
+          email?: string
+          experience?: string | null
+          full_name?: string
           id?: string
-          provider?: string | null
-          provider_reference?: string | null
-          status?: Database["public"]["Enums"]["payment_status"]
-          user_id?: string
-          video_id?: string
+          instagram?: string | null
+          phone?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "purchases_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "purchases_video_id_fkey"
-            columns: ["video_id"]
-            isOneToOne: false
-            referencedRelation: "videos"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
-      reports: {
+      scout_contracts: {
         Row: {
-          comment_id: string | null
+          body: string
           created_at: string
-          details: string | null
           id: string
-          reason: string
-          reporter_id: string | null
-          resolution_notes: string | null
-          reviewed_by: string | null
-          status: Database["public"]["Enums"]["report_status"]
-          video_id: string | null
-        }
-        Insert: {
-          comment_id?: string | null
-          created_at?: string
-          details?: string | null
-          id?: string
-          reason: string
-          reporter_id?: string | null
-          resolution_notes?: string | null
-          reviewed_by?: string | null
-          status?: Database["public"]["Enums"]["report_status"]
-          video_id?: string | null
-        }
-        Update: {
-          comment_id?: string | null
-          created_at?: string
-          details?: string | null
-          id?: string
-          reason?: string
-          reporter_id?: string | null
-          resolution_notes?: string | null
-          reviewed_by?: string | null
-          status?: Database["public"]["Enums"]["report_status"]
-          video_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "reports_comment_id_fkey"
-            columns: ["comment_id"]
-            isOneToOne: false
-            referencedRelation: "comments"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "reports_reporter_id_fkey"
-            columns: ["reporter_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "reports_reviewed_by_fkey"
-            columns: ["reviewed_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "reports_video_id_fkey"
-            columns: ["video_id"]
-            isOneToOne: false
-            referencedRelation: "videos"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      subscriptions: {
-        Row: {
-          created_at: string
-          creator_id: string
-          currency: string
-          current_period_end: string | null
-          id: string
-          price_cents: number
-          provider: string | null
-          provider_reference: string | null
-          status: Database["public"]["Enums"]["subscription_status"]
-          subscriber_id: string
+          scout_id: string
+          signed_at: string | null
+          signed_by: string | null
+          signed_name: string | null
+          status: string
+          title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
+          body: string
           created_at?: string
-          creator_id: string
-          currency?: string
-          current_period_end?: string | null
           id?: string
-          price_cents?: number
-          provider?: string | null
-          provider_reference?: string | null
-          status?: Database["public"]["Enums"]["subscription_status"]
-          subscriber_id: string
+          scout_id: string
+          signed_at?: string | null
+          signed_by?: string | null
+          signed_name?: string | null
+          status?: string
+          title: string
           updated_at?: string
         }
         Update: {
+          body?: string
           created_at?: string
-          creator_id?: string
-          currency?: string
-          current_period_end?: string | null
           id?: string
-          price_cents?: number
-          provider?: string | null
-          provider_reference?: string | null
-          status?: Database["public"]["Enums"]["subscription_status"]
-          subscriber_id?: string
+          scout_id?: string
+          signed_at?: string | null
+          signed_by?: string | null
+          signed_name?: string | null
+          status?: string
+          title?: string
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "subscriptions_creator_id_fkey"
-            columns: ["creator_id"]
+            foreignKeyName: "scout_contracts_scout_id_fkey"
+            columns: ["scout_id"]
             isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "subscriptions_subscriber_id_fkey"
-            columns: ["subscriber_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
+            referencedRelation: "scout_applications"
             referencedColumns: ["id"]
           },
         ]
       }
-      tips: {
+      site_settings: {
         Row: {
-          amount_cents: number
-          created_at: string
-          currency: string
-          from_user_id: string
-          id: string
-          message: string | null
-          provider: string | null
-          provider_reference: string | null
-          status: Database["public"]["Enums"]["payment_status"]
-          to_creator_id: string
-          video_id: string | null
+          key: string
+          updated_at: string
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
-          amount_cents: number
-          created_at?: string
-          currency?: string
-          from_user_id: string
-          id?: string
-          message?: string | null
-          provider?: string | null
-          provider_reference?: string | null
-          status?: Database["public"]["Enums"]["payment_status"]
-          to_creator_id: string
-          video_id?: string | null
+          key: string
+          updated_at?: string
+          value?: NonNullable<Json>
         }
         Update: {
-          amount_cents?: number
-          created_at?: string
-          currency?: string
-          from_user_id?: string
-          id?: string
-          message?: string | null
-          provider?: string | null
-          provider_reference?: string | null
-          status?: Database["public"]["Enums"]["payment_status"]
-          to_creator_id?: string
-          video_id?: string | null
+          key?: string
+          updated_at?: string
+          value?: NonNullable<Json>
         }
-        Relationships: [
-          {
-            foreignKeyName: "tips_from_user_id_fkey"
-            columns: ["from_user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "tips_to_creator_id_fkey"
-            columns: ["to_creator_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "tips_video_id_fkey"
-            columns: ["video_id"]
-            isOneToOne: false
-            referencedRelation: "videos"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
+      }
+      submission_upload_batches: {
+        Row: {
+          created_at: string
+          expires_at: string
+          folder: string
+          id: string
+          paths: string[]
+          token_hash: string
+          updated_at: string
+          used_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          folder: string
+          id?: string
+          paths: string[]
+          token_hash: string
+          updated_at?: string
+          used_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          folder?: string
+          id?: string
+          paths?: string[]
+          token_hash?: string
+          updated_at?: string
+          used_at?: string | null
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {
-          granted_at: string
+          created_at: string
+          id: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          granted_at?: string
+          created_at?: string
+          id?: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Update: {
-          granted_at?: string
+          created_at?: string
+          id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
         }
         Relationships: []
       }
-      video_performers: {
+      work_project_images: {
         Row: {
-          consent_document_path: string | null
+          alt: string | null
           created_at: string
           id: string
-          legal_name: string
-          performer_profile_id: string | null
-          reviewed_by: string | null
-          status: Database["public"]["Enums"]["verification_status"]
-          verified_at: string | null
-          video_id: string
+          project_id: string
+          sort_order: number
+          url: string
         }
+        ComputedFields: never
         Insert: {
-          consent_document_path?: string | null
+          alt?: string | null
           created_at?: string
           id?: string
-          legal_name: string
-          performer_profile_id?: string | null
-          reviewed_by?: string | null
-          status?: Database["public"]["Enums"]["verification_status"]
-          verified_at?: string | null
-          video_id: string
+          project_id: string
+          sort_order?: number
+          url: string
         }
         Update: {
-          consent_document_path?: string | null
+          alt?: string | null
           created_at?: string
           id?: string
-          legal_name?: string
-          performer_profile_id?: string | null
-          reviewed_by?: string | null
-          status?: Database["public"]["Enums"]["verification_status"]
-          verified_at?: string | null
-          video_id?: string
+          project_id?: string
+          sort_order?: number
+          url?: string
         }
         Relationships: [
           {
-            foreignKeyName: "video_performers_performer_profile_id_fkey"
-            columns: ["performer_profile_id"]
+            foreignKeyName: "work_project_images_project_id_fkey"
+            columns: ["project_id"]
             isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "video_performers_reviewed_by_fkey"
-            columns: ["reviewed_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "video_performers_video_id_fkey"
-            columns: ["video_id"]
-            isOneToOne: false
-            referencedRelation: "videos"
+            referencedRelation: "work_projects"
             referencedColumns: ["id"]
           },
         ]
       }
-      videos: {
+      work_projects: {
         Row: {
-          category_id: string | null
+          category: string
+          client: string | null
+          cover_image: string | null
           created_at: string
-          creator_id: string
-          currency: string
           description: string | null
-          duration_seconds: number | null
+          featured: boolean
           id: string
-          like_count: number
-          price_cents: number
-          published_at: string | null
-          rejection_reason: string | null
-          status: Database["public"]["Enums"]["video_status"]
-          thumbnail_path: string | null
+          project_date: string | null
+          published: boolean
+          slug: string
+          sort_order: number
           title: string
           updated_at: string
-          video_path: string | null
-          view_count: number
-          visibility: Database["public"]["Enums"]["video_visibility"]
+          video_url: string | null
         }
+        ComputedFields: never
         Insert: {
-          category_id?: string | null
+          category?: string
+          client?: string | null
+          cover_image?: string | null
           created_at?: string
-          creator_id: string
-          currency?: string
           description?: string | null
-          duration_seconds?: number | null
+          featured?: boolean
           id?: string
-          like_count?: number
-          price_cents?: number
-          published_at?: string | null
-          rejection_reason?: string | null
-          status?: Database["public"]["Enums"]["video_status"]
-          thumbnail_path?: string | null
+          project_date?: string | null
+          published?: boolean
+          slug: string
+          sort_order?: number
           title: string
           updated_at?: string
-          video_path?: string | null
-          view_count?: number
-          visibility?: Database["public"]["Enums"]["video_visibility"]
+          video_url?: string | null
         }
         Update: {
-          category_id?: string | null
+          category?: string
+          client?: string | null
+          cover_image?: string | null
           created_at?: string
-          creator_id?: string
-          currency?: string
           description?: string | null
-          duration_seconds?: number | null
+          featured?: boolean
           id?: string
-          like_count?: number
-          price_cents?: number
-          published_at?: string | null
-          rejection_reason?: string | null
-          status?: Database["public"]["Enums"]["video_status"]
-          thumbnail_path?: string | null
+          project_date?: string | null
+          published?: boolean
+          slug?: string
+          sort_order?: number
           title?: string
           updated_at?: string
-          video_path?: string | null
-          view_count?: number
-          visibility?: Database["public"]["Enums"]["video_visibility"]
+          video_url?: string | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "videos_category_id_fkey"
-            columns: ["category_id"]
-            isOneToOne: false
-            referencedRelation: "categories"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "videos_creator_id_fkey"
-            columns: ["creator_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      watch_history: {
-        Row: {
-          user_id: string
-          video_id: string
-          watched_at: string
-        }
-        Insert: {
-          user_id: string
-          video_id: string
-          watched_at?: string
-        }
-        Update: {
-          user_id?: string
-          video_id?: string
-          watched_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "watch_history_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "watch_history_video_id_fkey"
-            columns: ["video_id"]
-            isOneToOne: false
-            referencedRelation: "videos"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      can_watch: { Args: { _video_id: string }; Returns: boolean }
-      creator_directory: {
-        Args: { _handle?: string; _limit?: number }
-        Returns: {
-          avatar_path: string
-          banner_path: string
-          bio: string
-          country: string
-          display_name: string
-          handle: string
-          id: string
-          joined_at: string
-          subscriber_count: number
-          subscription_price_cents: number
-          tagline: string
-          verified: boolean
-          video_count: number
-        }[]
+      claim_model_profile: { Args: Record<PropertyKey, never>; Returns: string }
+      claim_public_submission: {
+        Args: { _email_hash: string; _ip_hash: string }
+        Returns: boolean
       }
+      claim_scout_profile: { Args: Record<PropertyKey, never>; Returns: string }
+      current_model_id: { Args: Record<PropertyKey, never>; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -809,23 +1208,30 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_admin: { Args: never; Returns: boolean }
-      is_privileged: { Args: never; Returns: boolean }
-      record_view: { Args: { _video_id: string }; Returns: undefined }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_scout: { Args: Record<PropertyKey, never>; Returns: boolean }
+      scout_bookings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          model_name: string
+          project_type: string
+          shoot_date: string
+          shoot_location: string
+          status: string
+        }[]
+      }
+      sign_model_contract: {
+        Args: { _contract_id: string; _name: string }
+        Returns: undefined
+      }
+      sign_scout_contract: {
+        Args: { _contract_id: string; _name: string }
+        Returns: undefined
+      }
     }
     Enums: {
-      app_role: "user" | "creator" | "admin"
-      payment_status: "pending" | "succeeded" | "failed" | "refunded"
-      report_status: "open" | "reviewing" | "resolved" | "dismissed"
-      subscription_status: "active" | "past_due" | "canceled" | "expired"
-      verification_status: "unstarted" | "pending" | "approved" | "rejected"
-      video_status:
-        | "draft"
-        | "pending_review"
-        | "published"
-        | "rejected"
-        | "removed"
-      video_visibility: "public" | "subscribers" | "paid"
+      app_role: "admin" | "staff"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -953,19 +1359,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["user", "creator", "admin"],
-      payment_status: ["pending", "succeeded", "failed", "refunded"],
-      report_status: ["open", "reviewing", "resolved", "dismissed"],
-      subscription_status: ["active", "past_due", "canceled", "expired"],
-      verification_status: ["unstarted", "pending", "approved", "rejected"],
-      video_status: [
-        "draft",
-        "pending_review",
-        "published",
-        "rejected",
-        "removed",
-      ],
-      video_visibility: ["public", "subscribers", "paid"],
+      app_role: ["admin", "staff"],
     },
   },
 } as const
