@@ -4,11 +4,9 @@ import { listPublicModels } from "@/lib/public.functions";
 import { retryOnNetworkError } from "@/lib/loader-retry";
 import type { PublicModel } from "@/lib/brew";
 
-const URL = "https://www.brewmodels.com/how-to-become-a-model";
-const TITLE = "How to Become a Model in Ghana and South Africa | Brew";
+const TITLE = "How to Become a Model: A Step-by-Step Guide | Brew";
 const DESCRIPTION =
-  "A practical guide to becoming a model in Accra, Cape Town and Johannesburg: the photos you need, measurements, how to get scouted on Instagram, how to get signed by an agency, and how to apply to Brew Model Management.";
-
+  "How to become a model with or without experience: digitals, measurements, getting scouted, spotting a legit agency and applying to Brew.";
 const STEPS = [
   {
     h: "1. Take simple digitals",
