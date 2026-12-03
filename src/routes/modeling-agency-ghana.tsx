@@ -11,9 +11,9 @@ import { submitContactMessage } from "@/lib/submissions.functions";
 import type { PublicModel } from "@/lib/brew";
 
 const URL = "https://www.brewmodels.com/modeling-agency-ghana";
-const TITLE = "Model Agencies in Ghana | Brew Model Management, Accra";
+const TITLE = "Modelling Agencies in Ghana | Brew Model Management";
 const DESCRIPTION =
-  "Looking for model agencies in Ghana? Brew Model Management is a modeling agency in Accra representing women, men and new faces for campaigns, editorial, runway and commercial work across Accra, Kumasi, Takoradi, Tema and Cape Coast. Book a model or apply online.";
+  "Brew Model Management is a modelling agency in Accra. Apply as a model, book models for a campaign, or learn how to choose a legit modeling agency in Ghana.";
 
 const AREAS = [
   { name: "Accra", detail: "Osu, East Legon, Airport Residential, Cantonments, Labadi" },
@@ -22,6 +22,29 @@ const AREAS = [
   { name: "Takoradi", detail: "Western Region editorial and events work" },
   { name: "Cape Coast", detail: "Heritage, tourism and lifestyle productions" },
   { name: "Tamale", detail: "Northern Region scouting and brand activations" },
+];
+
+const CHECKLIST = [
+  {
+    title: "Ask for a written contract",
+    text: "A real agency gives you the agreement in writing before you pay or sign anything. Read it, ask questions, and take advice if you are unsure.",
+  },
+  {
+    title: "Know every fee up front",
+    text: "Fees should be named, with the amount and what they cover. Be careful with any agency that is vague about money or asks you to pay for each booking or introduction.",
+  },
+  {
+    title: "Expect no promises of work",
+    text: "No agency can guarantee jobs or a fixed income. Be wary of anyone who does.",
+  },
+  {
+    title: "Check who they work with",
+    text: "Look for real clients, real campaigns and a real office address and phone number you can contact.",
+  },
+  {
+    title: "Trust your own judgement",
+    text: "You should never feel rushed, and you should always be able to leave a situation that feels unsafe.",
+  },
 ];
 
 const FAQS = [
@@ -35,7 +58,11 @@ const FAQS = [
   },
   {
     q: "What are the fees for models joining in Ghana?",
-    a: "For models applying or working in Ghana, the fee is GHS 600. Models applying from outside Ghana, including South Africa and international applicants, pay no fees.",
+    a: "For models applying or working in Ghana, the fee is GHS 600. It covers admin and paperwork, including portfolio processing and comp card production. Models applying from outside Ghana, including South Africa and international applicants, pay no fees.",
+  },
+  {
+    q: "Do I need experience to join a modelling agency in Ghana?",
+    a: "No. New faces are welcome. Send clean, natural digitals taken in daylight, your measurements and your contact details, and our scouting team reviews every submission.",
   },
   {
     q: "How do I book a model in Accra?",
@@ -122,7 +149,7 @@ export const Route = createFileRoute("/modeling-agency-ghana")({
                   name: "Home",
                   item: "https://www.brewmodels.com/",
                 },
-                { "@type": "ListItem", position: 2, name: "Modeling Agency in Ghana", item: URL },
+                { "@type": "ListItem", position: 2, name: "Modelling Agencies in Ghana", item: URL },
               ],
             },
           ],
@@ -142,12 +169,12 @@ function GhanaPage() {
   return (
     <main className="mx-auto max-w-[1600px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
       <p className="brew-eyebrow text-muted-foreground">Accra, Ghana</p>
-      <h1 className="brew-display mt-4 text-4xl md:text-7xl">Model Agencies in Ghana</h1>
+      <h1 className="brew-display mt-4 text-4xl md:text-7xl">Modelling Agencies in Ghana</h1>
       <p className="mt-8 max-w-3xl text-xl leading-relaxed md:text-2xl md:leading-[1.4]">
-        Among the model agencies in Ghana, Brew Model Management scouts, develops and places
-        Ghanaian models with the brands, photographers and productions shooting in Accra and beyond.
-        Our board covers women, men and new faces across fashion, commercial, runway and campaign
-        work.
+        Brew Model Management is a modeling agency in Accra. We scout, develop and place models
+        with the brands, photographers and productions shooting in Ghana and beyond. Our board
+        covers women, men and new faces across fashion, commercial, runway and campaign work, and
+        we welcome applicants of every look, age (18 and over) and background.
       </p>
 
       <div className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-3">
@@ -189,6 +216,30 @@ function GhanaPage() {
           </p>
         </div>
       </div>
+
+      <section className="mt-20 border-t border-border pt-12">
+        <h2 className="brew-display text-3xl md:text-4xl">
+          How to choose a legit modelling agency in Ghana
+        </h2>
+        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+          Scams are common in this industry, so check any agency, including us, against this list
+          before you send photos or pay anything.
+        </p>
+        <ol className="mt-8 grid gap-6 md:grid-cols-2">
+          {CHECKLIST.map((item, i) => (
+            <li key={item.title} className="border border-border p-6">
+              <p className="brew-eyebrow opacity-60">{String(i + 1).padStart(2, "0")}</p>
+              <h3 className="mt-2 text-lg font-medium">{item.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+          How Brew handles this: every model receives a written agreement before work begins, and
+          the fee for Ghana models is stated on this page. We never ask for payment for bookings or
+          introductions.
+        </p>
+      </section>
 
       <section className="mt-20 border-t border-border pt-12">
         <h2 className="brew-display text-2xl">Upcoming model castings in Accra</h2>
@@ -251,7 +302,7 @@ function GhanaPage() {
 
       <section className="mt-20 border-t border-border pt-12">
         <h2 className="brew-display text-3xl md:text-4xl">
-          Questions about model agencies in Ghana
+          Questions about modelling agencies in Ghana
         </h2>
         <div className="mt-8 grid gap-8 md:grid-cols-2">
           {FAQS.map((f) => (
