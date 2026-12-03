@@ -174,7 +174,7 @@ function GhanaPage() {
         Brew Model Management is a modeling agency in Accra. We scout, develop and place models
         with the brands, photographers and productions shooting in Ghana and beyond. Our board
         covers women, men and new faces across fashion, commercial, runway and campaign work, and
-        we welcome applicants of every look, age (18 and over) and background.
+        we welcome applicants of every look, age and background.
       </p>
 
       <div className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-3">
