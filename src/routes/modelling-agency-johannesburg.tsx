@@ -6,15 +6,15 @@ import type { PublicModel } from "@/lib/brew";
 const config: CityConfig = {
   city: "Johannesburg",
   path: "/modelling-agency-johannesburg",
-  title: "Modelling Agency in Johannesburg | Model Agency Johannesburg, Brew",
+  title: "Modelling Agency in Johannesburg | Brew Model Management",
   description:
-    "Brew is a modelling agency in Johannesburg representing women, men and new faces for campaigns, editorials, commercials and runway across Gauteng. Book Johannesburg models or apply for free.",
+    "Brew is a modelling agency (modeling agency) in Johannesburg representing women, men and new faces across Gauteng. Apply for free, or book Johannesburg models for your campaign.",
   region: "ZA-GP",
   lat: -26.2041,
   lng: 28.0473,
   areas: "Sandton, Rosebank, Melrose Arch, Braamfontein, Fourways, Midrand, Pretoria and wider Gauteng",
   intro:
-    "Brew Model Management is a modelling agency in Johannesburg representing models for the campaigns, editorials, commercials and runway shows produced across Gauteng, from Sandton and Rosebank studios to Melrose Arch and Braamfontein locations. Our Johannesburg board covers women, men and new faces, with digitals, measurements and availability kept current.",
+    "Brew Model Management is a modelling agency in Johannesburg representing models for the campaigns, editorials, commercials and runway shows produced across Gauteng, from Sandton and Rosebank studios to Melrose Arch and Braamfontein locations. Our Johannesburg board covers women, men and new faces of every look and background, with digitals, measurements and availability kept current.",
   blocks: [
     {
       heading: "Booking models in Johannesburg",
@@ -22,7 +22,7 @@ const config: CityConfig = {
     },
     {
       heading: "Scouting new faces in Johannesburg",
-      body: "We scout new faces across Johannesburg, Pretoria and wider Gauteng, including Sandton, Fourways, Midrand and Braamfontein. Applying is free: submit natural digitals, your measurements and contact details, and our team reviews every application.",
+      body: "We scout new faces across Johannesburg, Pretoria and wider Gauteng, including Sandton, Fourways, Midrand and Braamfontein. You do not need to wait for an open call: apply any time. Applying is free. Submit natural digitals, your measurements and contact details, and our team reviews every application.",
     },
     {
       heading: "Modelling jobs in Johannesburg",
@@ -36,7 +36,19 @@ const config: CityConfig = {
     },
     {
       q: "Do you charge models to join?",
-      a: "No. Brew Model Management never charges an application or registration fee. Legitimate agencies earn commission from paid bookings, not from signing models.",
+      a: "No. For models in South Africa, Brew Model Management does not charge an application or registration fee. Legitimate agencies earn commission from paid bookings, not from signing models. Fees only apply to models applying or working in Ghana.",
+    },
+    {
+      q: "Is Brew Model Management a legit modelling agency?",
+      a: "You should always check. Ask any agency for a written agreement before you sign, know every fee in advance, and be careful with promises of guaranteed work. Brew gives every model a written agreement, and you can reach our team at info@brewmodels.com or +27 79 020 6474 before you apply.",
+    },
+    {
+      q: "Are there open model calls in Johannesburg?",
+      a: "You do not have to wait for one. Brew reviews applications all year, and upcoming castings and fashion week dates are listed on our casting calendar.",
+    },
+    {
+      q: "Do I need experience or a portfolio to apply?",
+      a: "No. New faces are welcome. Natural digitals taken in daylight, with no makeup or filters, are enough to start. Applicants under 18 need a parent or guardian to give consent.",
     },
     {
       q: "How do I book a model in Johannesburg?",
