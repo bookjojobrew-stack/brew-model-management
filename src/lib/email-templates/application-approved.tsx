@@ -1,58 +1,52 @@
 import * as React from 'react'
-import { Button, Heading, Hr, Text } from '@react-email/components'
-import { BrandLayout, SITE_URL, styles } from './brand'
+import { Heading, Hr, Link, Text } from '@react-email/components'
+import { BrandLayout, SITE_URL, ADMIN_EMAIL, styles } from './brand'
 import type { TemplateEntry } from './registry'
 
-interface ApplicationApprovedProps {
+interface ApplicationApprovedGhanaProps {
   full_name?: string
   detail?: string
 }
 
-function ApplicationApproved({ full_name, detail }: ApplicationApprovedProps) {
+function ApplicationApprovedGhana({ full_name, detail }: ApplicationApprovedGhanaProps) {
   const first = full_name ? full_name.trim().split(' ')[0] : ''
   return (
-    <BrandLayout preview="Welcome to Brew Model Management, your model portal is ready">
-      <Text style={styles.eyebrow}>Welcome to the family</Text>
-      <Heading style={styles.h1}>{first ? `Congratulations, ${first}!` : 'Congratulations!'}</Heading>
+    <BrandLayout preview="Congratulations, your application to Brew Models has been successful">
+      <Heading style={styles.h1}>Congratulations!</Heading>
       <Text style={styles.text}>{first ? `Hi ${first},` : 'Hi there,'}</Text>
       <Text style={styles.text}>
-        We're so happy to tell you that you've been accepted by Brew Model Management. Welcome to
-        the family! Everyone on the team loved your application, and we can't wait to start this
-        journey together.
+        Congratulations, your application has been successful! We're thrilled to welcome you into
+        the Brew Models family. We loved what we saw and can't wait to start this journey with you.
       </Text>
+      <Text style={styles.text}>
+        Just one practical note before we dive in: there's a one-time registration fee of GHS600,
+        which covers the admin and paperwork side of getting you fully set up in our system, things
+        like your portfolio processing and comp card production.
+      </Text>
+      <Text style={styles.text}>Let us know if you agree to the terms.</Text>
       {detail ? <Text style={styles.text}>{detail}</Text> : null}
       <Text style={styles.text}>
-        To get you started, you have your own space in the Brew model portal. It's where you'll
-        review and sign your contract, complete your profile, and see your castings, bookings and
-        messages from us, all in one place.
+        We'll follow up shortly with the full agreement and next steps so you know exactly what to
+        expect. In the meantime, welcome aboard!
       </Text>
-      <Text style={styles.text}>
-        Tap the button below and sign in with this email address to set up your account. It only
-        takes a minute.
-      </Text>
-      <Text style={styles.text}>
-        Your contract will be waiting in the portal. There's no rush, read it in your own time, and
-        if anything isn't clear, message us right there.
-      </Text>
-      <Button style={styles.button} href={`${SITE_URL}/auth`}>
-        Set up my account
-      </Button>
       <Text style={{ ...styles.text, marginTop: '28px' }}>
-        With love and excitement,
-        <br />
-        The whole Brew Model Management team
+        Brew Models Team
       </Text>
       <Hr style={styles.hr} />
       <Text style={styles.footer}>
-        Brew Model Management, Accra · Cape Town · Johannesburg
+        Brew Models<br />
+        Email: <Link href={`mailto:${ADMIN_EMAIL}`} style={styles.link}>{ADMIN_EMAIL}</Link><br />
+        Phone: +233 53 557 7736<br />
+        Web: <Link href={SITE_URL} style={styles.link}>brewmodels.com</Link><br />
+        Accra · Cape Town · Johannesburg
       </Text>
     </BrandLayout>
   )
 }
 
 export const template = {
-  component: ApplicationApproved,
-  displayName: 'Application approved',
-  subject: "Congratulations, you've been accepted by Brew Model Management",
-  previewData: { full_name: 'Houda K.', detail: 'Our scouting team will be in touch about your first casting.' },
+  component: ApplicationApprovedGhana,
+  displayName: 'Application approved (Ghana)',
+  subject: 'Congratulations! Your Application is Successful',
+  previewData: { full_name: 'Houda K.' },
 } satisfies TemplateEntry
