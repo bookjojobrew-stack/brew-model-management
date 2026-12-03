@@ -6,15 +6,15 @@ import type { PublicModel } from "@/lib/brew";
 const config: CityConfig = {
   city: "Cape Town",
   path: "/modelling-agency-cape-town",
-  title: "Modelling Agency in Cape Town | Model Agency Cape Town, Brew",
+  title: "Modelling Agency in Cape Town | Brew Model Management",
   description:
-    "Brew is a modelling agency in Cape Town representing women, men and new faces for campaigns, editorials, commercials and runway across the Western Cape. Book Cape Town models or apply for free.",
+    "Brew is a modelling agency (modeling agency) in Cape Town representing women, men and new faces across the Western Cape. Apply for free, or book Cape Town models for your campaign.",
   region: "ZA-WC",
   lat: -33.9249,
   lng: 18.4241,
   areas: "Cape Town City Centre, Camps Bay, the V&A Waterfront, Sea Point, Woodstock, Claremont, Stellenbosch and the wider Western Cape",
   intro:
-    "Brew Model Management is a modelling agency in Cape Town representing models for the campaigns, editorials, commercials and catalogue shoots produced across the Western Cape, from the V&A Waterfront and Camps Bay to Woodstock studios and Stellenbosch locations. Our Cape Town board covers women, men and new faces, with digitals, measurements and availability kept current.",
+    "Brew Model Management is a modelling agency in Cape Town representing models for the campaigns, editorials, commercials and catalogue shoots produced across the Western Cape, from the V&A Waterfront and Camps Bay to Woodstock studios and Stellenbosch locations. Our Cape Town board covers women, men and new faces of every look and background, with digitals, measurements and availability kept current.",
   blocks: [
     {
       heading: "Booking models in Cape Town",
@@ -22,7 +22,7 @@ const config: CityConfig = {
     },
     {
       heading: "Scouting new faces in Cape Town",
-      body: "We scout new faces across Cape Town and the Western Cape, including Sea Point, Claremont, Woodstock and Stellenbosch. Applying is free: submit natural digitals, your measurements and contact details, and our team reviews every application.",
+      body: "We scout new faces across Cape Town and the Western Cape, including Sea Point, Claremont, Woodstock and Stellenbosch. You do not need to wait for an open call: apply any time. Applying is free. Submit natural digitals, your measurements and contact details, and our team reviews every application.",
     },
     {
       heading: "Modelling jobs in Cape Town",
@@ -36,7 +36,19 @@ const config: CityConfig = {
     },
     {
       q: "Do you charge models to join?",
-      a: "No. Brew Model Management never charges an application or registration fee. Legitimate agencies earn commission from paid bookings, not from signing models.",
+      a: "No. For models in South Africa, Brew Model Management does not charge an application or registration fee. Legitimate agencies earn commission from paid bookings, not from signing models. Fees only apply to models applying or working in Ghana.",
+    },
+    {
+      q: "Is Brew Model Management a legit modelling agency?",
+      a: "You should always check. Ask any agency for a written agreement before you sign, know every fee in advance, and be careful with promises of guaranteed work. Brew gives every model a written agreement, and you can reach our team at info@brewmodels.com or +27 79 020 6474 before you apply.",
+    },
+    {
+      q: "Are there open model calls in Cape Town?",
+      a: "You do not have to wait for one. Brew reviews applications all year, and upcoming castings and fashion week dates are listed on our casting calendar.",
+    },
+    {
+      q: "Do I need experience or a portfolio to apply?",
+      a: "No. New faces are welcome. Natural digitals taken in daylight, with no makeup or filters, are enough to start. Applicants under 18 need a parent or guardian to give consent.",
     },
     {
       q: "How do I book a model in Cape Town?",
