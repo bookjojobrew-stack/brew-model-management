@@ -5,9 +5,24 @@ import { ModelCard } from "@/components/site/ModelCard";
 import type { PublicModel } from "@/lib/brew";
 
 const URL = "https://www.brewmodels.com/modeling-agency-south-africa";
-const TITLE = "Modelling Agency in South Africa | Brew, Cape Town & Johannesburg";
+const TITLE = "Modelling Agency in South Africa | Brew Model Management";
 const DESCRIPTION =
-  "Brew Model Management is a modelling agency in Cape Town and Johannesburg, South Africa, representing women, men and new faces for campaigns, editorial, runway and commercial productions. Book a model or apply.";
+  "Brew Model Management is a modelling agency (modeling agency) in Cape Town and Johannesburg, South Africa, representing women, men and new faces. Apply for free or book a model.";
+
+const FAQS = [
+  {
+    q: "Do you charge models to join in South Africa?",
+    a: "No. For models in South Africa, Brew Model Management does not charge an application or registration fee. Legitimate agencies earn commission from paid bookings, not from signing models. Fees only apply to models applying or working in Ghana.",
+  },
+  {
+    q: "How do I join a modelling agency in South Africa?",
+    a: "Apply online through our Become a Model form with a clear headshot, a full-length photo, your age and measurements. Every application is reviewed by our scouting team, and you can apply any time without waiting for an open call.",
+  },
+  {
+    q: "Is Brew Model Management a legit modelling agency?",
+    a: "You should always check. Ask any agency for a written agreement before you sign, know every fee in advance, and be careful with promises of guaranteed work. Brew gives every model a written agreement, and you can reach our team at info@brewmodels.com or +27 79 020 6474 before you apply.",
+  },
+];
 
 export const Route = createFileRoute("/modeling-agency-south-africa")({
   loader: () => listPublicModels(),
@@ -35,7 +50,7 @@ export const Route = createFileRoute("/modeling-agency-south-africa")({
               description: DESCRIPTION,
               url: URL,
               areaServed: { "@type": "Country", name: "South Africa" },
-              telephone: "+27 66 200 2161",
+              telephone: "+27 79 020 6474",
               email: "info@brewmodels.com",
               image: SHARE_IMAGES.editorial,
               address: {
@@ -51,6 +66,14 @@ export const Route = createFileRoute("/modeling-agency-south-africa")({
                   closes: "18:00",
                 },
               ],
+            },
+            {
+              "@type": "FAQPage",
+              mainEntity: FAQS.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a },
+              })),
             },
             {
               "@type": "BreadcrumbList",
@@ -89,7 +112,8 @@ function SouthAfricaPage() {
       <p className="mt-8 max-w-3xl text-xl leading-relaxed md:text-2xl md:leading-[1.4]">
         Brew Model Management represents models in Cape Town and Johannesburg for the campaigns,
         editorials, catalogue shoots and runway shows produced across South Africa. Our board covers
-        women, men and new faces, with digitals, measurements and availability kept current.
+        women, men and new faces of every look and background, with digitals, measurements and
+        availability kept current.
       </p>
 
       <div className="mt-16 grid gap-10 border-t border-border pt-12 md:grid-cols-3">
@@ -143,6 +167,20 @@ function SouthAfricaPage() {
         </section>
       )}
 
+      <section className="mt-20 border-t border-border pt-12">
+        <h2 className="brew-display text-3xl md:text-4xl">
+          Questions about modelling agencies in South Africa
+        </h2>
+        <div className="mt-8 grid gap-8 md:grid-cols-2">
+          {FAQS.map((f) => (
+            <div key={f.q}>
+              <h3 className="text-lg font-medium">{f.q}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="mt-20 grid gap-8 border-t border-border pt-12 md:grid-cols-3">
         <div>
           <h2 className="brew-display text-2xl">Cape Town and Johannesburg offices</h2>
@@ -153,8 +191,8 @@ function SouthAfricaPage() {
         <div>
           <p className="brew-eyebrow text-muted-foreground">Contact</p>
           <p className="mt-4 text-sm">
-            <a href="tel:+27662002161" className="hover:underline">
-              +27 66 200 2161
+            <a href="tel:+27790206474" className="hover:underline">
+              +27 79 020 6474
             </a>
           </p>
           <p className="text-sm">
