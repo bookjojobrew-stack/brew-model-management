@@ -1,5 +1,6 @@
 import { shareImageMeta, SHARE_IMAGES } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { HREFLANG_LINKS } from "@/lib/hreflang";
 
 const URL = "https://www.brewmodels.com/become-a-model-uk";
 const TITLE = "How to Become a Model in the UK | Brew Model Management";
@@ -61,7 +62,7 @@ export const Route = createFileRoute("/become-a-model-uk")({
       { property: "og:url", content: URL },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: URL }],
+    links: [{ rel: "canonical", href: URL }, ...HREFLANG_LINKS],
     scripts: [
       {
         type: "application/ld+json",
