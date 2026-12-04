@@ -3,7 +3,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { listPublicModels } from "@/lib/public.functions";
 import { retryOnNetworkError } from "@/lib/loader-retry";
 import type { PublicModel } from "@/lib/brew";
-URL = "https://www.brewmodels.com/how-to-become-a-model";
+
+
+const URL = "https://www.brewmodels.com/how-to-become-a-model";
 const TITLE = "How to Become a Model: A Step-by-Step Guide | Brew";
 const DESCRIPTION =
   "How to become a model with or without experience: digitals, measurements, getting scouted, spotting a legit agency and applying to Brew.";
