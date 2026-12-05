@@ -229,8 +229,19 @@ function GuidePage() {
           </div>
         </section>
       )}
-
       <section className="mt-20 border-t border-border pt-12">
+        <h2 className="brew-display text-2xl">Applying from another country?</h2>
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          Country guides for new models:
+        </p>
+        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
+          <Link to="/become-a-model-uk" className="brew-eyebrow underline">United Kingdom</Link>
+          <Link to="/become-a-model-usa" className="brew-eyebrow underline">United States</Link>
+          <Link to="/devenir-mannequin" className="brew-eyebrow underline">France</Link>
+          <Link to="/como-ser-modelo" className="brew-eyebrow underline">España</Link>
+          <Link to="/diventare-modello" className="brew-eyebrow underline">Italia</Link>
+        </div>
+      </section>      <section className="mt-20 border-t border-border pt-12">
         <h2 className="brew-display text-2xl">Find us in your city</h2>
         <div className="mt-8 grid gap-10 md:grid-cols-3">
           {cityPicks.map((c) => {
