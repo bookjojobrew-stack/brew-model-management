@@ -18,10 +18,6 @@ function ApplicationApproved({ full_name, detail }: ApplicationApprovedProps) {
         Congratulations, your application has been successful! We're thrilled to welcome you into
         the Brew Models family. We loved what we saw and can't wait to start this journey with you.
       </Text>
-      <Text style={styles.text}>
-        There is no registration fee for models signing outside Ghana. We only earn commission
-        from the paid work we book for you.
-      </Text>
       {detail ? <Text style={styles.text}>{detail}</Text> : null}
       <Text style={styles.text}>
         We'll send the full written agreement and next steps shortly, so you know exactly what to
@@ -43,7 +39,7 @@ function ApplicationApproved({ full_name, detail }: ApplicationApprovedProps) {
 
 export const template = {
   component: ApplicationApproved,
-  displayName: 'Application approved (no fee)',
+  displayName: 'Application approved',
   subject: 'Congratulations! Your Application is Successful',
   previewData: { full_name: 'Houda K.' },
 } satisfies TemplateEntry
