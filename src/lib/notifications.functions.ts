@@ -58,20 +58,27 @@ export const notifyApplicationDecision = createServerFn({ method: 'POST' })
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server')
     const { data: app, error: appReadError } = await supabaseAdmin
       .from('applications')
-      .select('id, full_name, email')
+         .select('id, full_name, email, city, country')
       .eq('id', data.application_id)
       .maybeSingle()
     if (appReadError) { console.error('notification record lookup failed', appReadError); throw new Error('Could not read notification details.') }
     if (!app?.email) return { sent: false as const }
 
-    const { sendTemplateEmail } = await import('./email-templates/send-email')
+     const { sendTemplateEmail } = await import('./email-templates/send-email')
+    const place = `${app.city ?? ''} ${app.country ?? ''}`
+    const isGhana = /accra|ghana|kumasi|tema|takoradi|tamale|spintex/i.test(place)
     try {
       await sendTemplateEmail(
-        data.decision === 'approved' ? 'application-approved' : 'application-rejected',
+        data.decision === 'approved'
+          ? isGhana
+            ? 'application-approved-ghana'
+            : 'application-approved'
+          : 'application-rejected',
         app.email,
         {
           templateData: { full_name: app.full_name ?? '', detail: data.detail ?? '' },
           idempotencyKey: `application-${data.decision}-${app.id}`,
+          replyTo: 'info@brewmodels.com',
         },
       )
     } catch (error) {
